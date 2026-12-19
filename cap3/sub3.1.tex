@@ -1,0 +1,15 @@
+\subsection{Modelo de función de costos}
+
+El análisis de la estructura de costos de las empresas prestadoras se basa en la estimación de una función de costos derivada del problema de minimización de costos sujeto a una tecnología de producción. Bajo este enfoque, se asume que la empresa elige la combinación de insumos que minimiza el costo de producir un determinado nivel de producto, dados los precios de los insumos y la tecnología disponible. En términos generales, la función de costos puede representarse como:
+
+\begin{equation}
+C = C(y, w, z, t, f)
+\end{equation}
+
+donde $y$ es el vector de productos, $w$ el vector de precios de los insumos, $z$ un conjunto de variables de control, $t$ recoge cambios tecnológicos a lo largo del tiempo, y $f$ captura efectos específicos de cada empresa.
+
+En el caso de los servicios de agua potable y saneamiento, la producción es inherentemente multidimensional, por lo que el vector de productos depende tanto de las actividades desarrolladas como de la disponibilidad de información. En este estudio se consideran como outputs el volumen total de agua producido ($y_{ws}$) y el volumen de aguas residuales tratadas ($y_{ww}$), los cuales representan las principales actividades operativas del sector.
+
+Los principales insumos utilizados en la producción incluyen trabajo, energía, servicios contratados externamente y otros gastos operativos. Si bien el problema estándar de minimización de costos supone que todos los insumos son variables, esta hipótesis resulta poco realista en sectores de infraestructura, donde el capital presenta rigideces en el corto plazo. En consecuencia, siguiendo la práctica empírica en la literatura, se adopta una función de costos de corto plazo, en la cual el capital se considera un insumo cuasi-fijo y la empresa minimiza únicamente los costos asociados a los insumos variables \citep{caves1981}. En este contexto, el costo $C$ representa el costo variable total, mientras que el stock de capital se aproxima mediante la longitud de la red de distribución ($len$).
+
+Adicionalmente, las empresas prestadoras operan en entornos geográficos y operativos heterogéneos que pueden afectar su estructura de costos. Para capturar estas diferencias, la función de costos incorpora un conjunto de variables de control que reflejan características del servicio, condiciones operativas y factores asociados a la calidad de la prestación. En general, se espera que mayores niveles de calidad del servicio —por ejemplo, en términos de continuidad o control del consumo— se asocien con mayores costos operativos.

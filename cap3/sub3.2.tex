@@ -1,0 +1,33 @@
+
+\subsection{Economías de escala y densidad}
+
+El sector de agua potable corresponde a una industria de red en la que los costos no dependen únicamente del volumen producido, sino también de cómo se distribuye la demanda en el espacio y de las características de la infraestructura que conecta a la empresa con usuarios geográficamente dispersos. Como señalan \citet{caves1984economies} y \citet{roberts1986economies}, el output de este tipo de industrias puede aumentar de maneras cualitativamente distintas —por mayor demanda de los clientes existentes, por incorporación de nuevos clientes dentro del área servida o por expansión del área geográfica atendida— y cada una de estas formas de crecimiento tiene efectos diferenciados sobre los costos unitarios. En el caso específico del sector agua potable y saneamiento, \citet{ferro2011economies} realizan una revisión de la literatura empírica partiendo de la pregunta sobre qué debe medirse al analizar economías de escala en esta industria. Para ello, presentan la medición a partir de una función de costos que considera el producto, el número de clientes o conexiones y el área servida, lo que permite distinguir entre economías de densidad de producto, economías de densidad de clientes y economías de escala. Esta distinción es relevante porque dichos conceptos quedarían confundidos si el tamaño de operación del prestador se aproximara mediante una única dimensión.
+
+Las \textit{economías de densidad de producción} (EPD) reflejan cómo varían los costos cuando aumenta el volumen producido ($y$), manteniendo constantes el número de conexiones ($cnx$), el área servida ($area$) y otras variables relevantes:
+
+\begin{equation}
+EPD = \left( \frac{\partial \ln C}{\partial \ln y} \right)^{-1}
+\label{eq:epd}
+\end{equation}
+
+Un valor $EPD > 1$ indica que los costos crecen menos que proporcionalmente ante un incremento del volumen producido con la red existente, lo que refleja un mayor aprovechamiento de la infraestructura instalada.
+
+Las \textit{economías de densidad de clientes} (EDC) capturan el comportamiento de los costos cuando aumentan simultáneamente el volumen producido y el número de conexiones, manteniendo constante el tamaño del área servida:
+
+\begin{equation}
+EDC = \left( \frac{\partial \ln C}{\partial \ln y} + \frac{\partial \ln C}{\partial \ln cnx} \right)^{-1}
+\label{eq:ecd}
+\end{equation}
+
+Su existencia ($EDC > 1$) implica que los costos crecen menos que proporcionalmente frente al incremento conjunto del producto y del número de usuarios, lo que es típico de áreas con alta concentración espacial de clientes, donde el agua se distribuye mediante tuberías relativamente cortas \citep{torres2006driving}.
+
+Las \textit{economías de escala} (ES) miden la variación de los costos cuando el producto, el número de conexiones y el área de servicio aumentan de manera proporcional:
+
+\begin{equation}
+ES = \left( \frac{\partial \ln C}{\partial \ln y} + \frac{\partial \ln C}{\partial \ln cnx} + \frac{\partial \ln C}{\partial \ln area} \right)^{-1}
+\label{eq:es}
+\end{equation}
+
+La existencia de economías de escala ($ES > 1$) indica que el costo promedio disminuye conforme se expande simultáneamente la producción, el número de usuarios y el área de operación. En contraste, valores de $ES < 1$ señalan deseconomías de escala, lo que implica que la expansión territorial del sistema eleva los costos medios. Esta distinción es particularmente relevante para la política de integración, pues permite separar los beneficios de densificar la red existente —capturados por EPD y EDC— de los efectos de incorporar sistemas geográficamente dispersos, que son los que determinarán si una fusión entre prestadores reduce o no los costos medios.
+
+La escala mínima eficiente (EME) corresponde al nivel de operación a partir del cual el costo medio alcanza su valor mínimo, considerando conjuntamente las tres dimensiones del sistema. En este estudio, dado que la función translog genera medidas de ES que varían a lo largo de la distribución muestral, la escala eficiente se evalúa a partir de la distribución del indicador ES por percentiles, identificando el rango de tamaño en el que dicho indicador se aproxima a la unidad.

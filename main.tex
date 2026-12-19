@@ -1,0 +1,123 @@
+\RequirePackage{etex}
+\documentclass{pas}
+\raggedbottom
+%=================================================================
+% Idioma y citas
+%=================================================================
+\usepackage[spanish]{babel}
+\usepackage[authoryear]{natbib}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+%=================================================================
+% Tablas, números y formato
+%=================================================================
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{
+  group-separator = {,},
+  group-minimum-digits = 4
+}
+
+%=================================================================
+% Matemáticas y símbolos
+%=================================================================
+\let\gtrsim\relax
+\let\lesssim\relax
+\usepackage{amsmath, amssymb, amsfonts}
+\newtheorem{proposition}{Proposición}[section]
+
+%=================================================================
+% Otros paquetes útiles
+%=================================================================
+\usepackage{needspace}
+\usepackage{svg}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}% Espaciado de párrafos (más moderado)
+\setlength{\parskip}{0.3ex}
+\setlength{\parindent}{1.5em}
+
+\usepackage{stfloats}
+
+\usepackage{titlesec}
+
+% {indent}{before}{after}
+\titlespacing*{\section}{0pt}{1.0ex plus 0.3ex minus 0.2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.8ex plus 0.2ex minus 0.2ex}{0.4ex}
+
+%=================================================================
+% Parche para mostrar "Figura" y "Tabla" en lugar de "Figure" y "Table"
+%=================================================================
+\AtBeginDocument{%
+  \renewcommand{\figurename}{Figura}%
+  \renewcommand{\tablename}{Tabla}%
+}
+
+\makeatletter
+\def\fnum@figure{\figcaptionnumfont{\figurename}~\thefigure}
+\def\tabnum{\tablecaptionnumfont\uppercase{\tablename}~\thetable}
+\makeatother
+
+% (Opcional, si usas hipervínculos y \autoref)
+% \usepackage{hyperref}
+% \renewcommand{\figureautorefname}{Figura}
+% \renewcommand{\tableautorefname}{Tabla}
+
+%=================================================================
+\begin{document}
+
+\jnlPage{1}{13}
+\jnlDoiYr{2026}
+% \doival{10.1017/pasa.xxxx.xx}
+
+%=================================================================
+% Datos del artículo
+%=================================================================
+\title{Economías de escala y densidad en el sector saneamiento peruano: implicancias para la política de integración de prestadores}
+\author{David Terreros Ingaruca}
+\affil{Dirección de Políticas y Normas (DPN) -- Sunass}
+\corresp{A. David Terreros, Email: dterreros@sunass.gob.pe}
+
+%=================================================================
+% Resumen y palabras clave
+%=================================================================
+\begin{abstract}
+Este estudio estima una función de costos translog mediante un sistema de ecuaciones aparentemente no relacionadas (SUR) para analizar la estructura de costos de las empresas prestadoras de servicios de agua potable y saneamiento en el Perú durante el periodo 2013--2023. A diferencia de estudios previos para el sector, el modelo incorpora simultáneamente el volumen de agua producido, el número de conexiones y el área servida, lo que permite distinguir entre economías de densidad de producción, economías de densidad de clientes y economías de escala en sentido estricto. Los resultados muestran la presencia de economías de densidad de producción en toda la muestra, lo que evidencia un mejor aprovechamiento de la infraestructura existente ante mayores volúmenes producidos. Sin embargo, las economías de densidad de clientes son más limitadas y, para la mayor parte de la distribución, se observan deseconomías de escala cuando la expansión implica incrementos simultáneos en producción, conexiones y área servida. Asimismo, se encuentra evidencia de progreso tecnológico sostenido, con una reducción promedio de costos cercana al 0.8\% anual, sin que este haya modificado significativamente la escala eficiente de operación. Estos resultados sugieren que los procesos de integración de prestadores no deberían sustentarse exclusivamente en la existencia de economías de escala, sino considerar explícitamente la densidad de usuarios, la estructura espacial de los sistemas y las condiciones territoriales bajo las cuales se amplía la prestación del servicio.
+\end{abstract}
+
+\begin{keywords}
+Economías de escala, economías de densidad, función de costos translog, política de integración
+\end{keywords}
+\maketitle
+
+%=================================================================
+% Contenido del artículo
+%=================================================================
+\input{cap1}
+\input{cap2}
+\input{cap3}
+\input{cap4}
+\input{cap5}
+\input{cap6}
+\input{cap7}
+\input{cap8}
+\input{cap9}
+%=================================================================
+% Bibliografía
+%=================================================================
+\bibliographystyle{apalike}
+\bibliography{cap10_ref}
+
+\input{cap11}
+
+\end{document}
