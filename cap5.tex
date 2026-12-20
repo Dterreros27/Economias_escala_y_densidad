@@ -1,8 +1,10 @@
-\section{Metodología}
+\section{Metodología y datos}
 
-Para evaluar empíricamente la presencia de economías de escala considerando simultáneamente las distintas dimensiones del servicio, se estima una función de costos translog multiproducto mediante un sistema de ecuaciones aparentemente no relacionadas (SUR). En esta sección se describe el modelo de función de costos utilizado, las medidas de economías de escala y densidad empleadas, y la metodología para la estimación del progreso tecnológico.
+Para evaluar empíricamente la presencia de economías de escala considerando simultáneamente las distintas dimensiones del servicio, se estima una función de costos translog multiproducto mediante un sistema de ecuaciones aparentemente no relacionadas (SUR). En esta sección se describe la especificación de la función de costos, el procedimiento de estimación, el análisis del progreso tecnológico y los datos y variables utilizados.
 
 
+
+\subsection{Especificación y estimación de la función de costos}
 
 La elección de la forma funcional es un aspecto central en la estimación empírica de funciones de costos. De acuerdo con \citet{saal2013scale}, una especificación adecuada debe cumplir propiedades teóricas como homogeneidad lineal en precios, concavidad respecto a estos y no decrecencia en los niveles de producción, además de ser suficientemente flexible para no imponer restricciones a priori sobre las economías de escala o las complementariedades entre productos. La forma funcional Cobb--Douglas no satisface este requisito, ya que impone economías de escala constantes y no permite capturar interacciones entre outputs. En contraste, la especificación Translog, introducida por \citet{christensen1973transcendental}, constituye una aproximación de segundo orden a una función de costos arbitraria y permite que las elasticidades de sustitución y las economías de escala varíen con el nivel de producción. Por estas razones, la función de costos Translog se ha consolidado como la especificación más utilizada en estudios empíricos del sector de agua potable y saneamiento \citep{saal2013scale}, y es la adoptada en este estudio.
 
@@ -114,6 +116,8 @@ M_{mn}
 \end{equation}
 
 Así, $M_{mn}$ mide el cambio porcentual en la razón de uso entre el insumo $m$ y el insumo $n$ ante un incremento porcentual en el precio del insumo $n$. Un valor positivo indica sustitución en esa dirección. A diferencia de otras medidas, las elasticidades de Morishima no son simétricas —en general $M_{mn} \neq M_{nm}$—, propiedad relevante cuando el grado de sustitución difiere según cuál sea el precio del factor que cambia. Dado que la función translog genera elasticidades variables según el punto de evaluación, tanto las elasticidades-precio de demanda condicionada como las de Morishima se calculan en la mediana muestral. Los errores estándar se obtienen mediante el método delta.
+
+\subsection{Medición del cambio tecnológico}
 
 Adicionalmente, la especificación incorpora una tendencia temporal para controlar por el cambio técnico a lo largo del periodo analizado, siguiendo el enfoque de \citet{baltagi1988general}. El cambio técnico se define como la derivada de la función de costos con respecto al tiempo:
 
