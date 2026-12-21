@@ -5,10 +5,50 @@
 
 clear all
 
-* Ruta de GitHub: argumento opcional o global repo previamente definida.
-* Ejemplo: do "ruta/EE_desagregado.do" "ruta/del/repositorio"
+* Localizar el repositorio antes de cambiar al directorio de datos.
+* Permite ejecutar directamente desde el editor de do-files (sin argumentos).
+* Una ruta explícita o la global repo tienen prioridad sobre la búsqueda.
 args repo_root
 if "`repo_root'" == "" local repo_root "$repo"
+
+if "`repo_root'" == "" {
+    local userhome : env USERPROFILE
+    local onedrive : env OneDrive
+    local nombre_repo "Economias_escala_y_densidad"
+    foreach candidato in "`c(pwd)'" ///
+        "`userhome'/Documents/GitHub/`nombre_repo'" ///
+        "`userhome'/Documentos/GitHub/`nombre_repo'" ///
+        "`onedrive'/Documents/GitHub/`nombre_repo'" ///
+        "`onedrive'/Documentos/GitHub/`nombre_repo'" {
+        capture confirm file "`candidato'/Exportar_LaTeX.do"
+        if _rc == 0 {
+            capture confirm file "`candidato'/Tablas/economias.tex"
+            if _rc == 0 {
+                local repo_root "`candidato'"
+                continue, break
+            }
+        }
+    }
+}
+
+* Validar el destino antes de iniciar la estimación.
+if "`repo_root'" == "" {
+    display as error "No se localizó el repositorio de GitHub."
+    display as error "Defina la global repo con la ruta de la carpeta del repositorio y vuelva a ejecutar."
+    exit 601
+}
+capture confirm file "`repo_root'/Exportar_LaTeX.do"
+if _rc {
+    display as error "No se encontró Exportar_LaTeX.do en: `repo_root'"
+    exit 601
+}
+capture confirm file "`repo_root'/Tablas/economias.tex"
+if _rc {
+    display as error "No se encontró la carpeta de tablas del paper en: `repo_root'"
+    exit 601
+}
+global repo "`repo_root'"
+display as text "Repositorio de GitHub: `repo_root'"
 
 cd "H:\Mi unidad\Investigaciones\Eficiencia Saneamiento\estimación"
 
@@ -931,12 +971,7 @@ matrix rownames EE_DESC = cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 ///
 matrix colnames EE_DESC = N mediana media DE minimo maximo
 
 *===================================================================
-* EXPORTACIÓN DE RESULTADOS A LATEX (OPCIONAL)
+* EXPORTACIÓN AUTOMÁTICA DE RESULTADOS A LATEX
 *===================================================================
 * El módulo utiliza las matrices calculadas arriba; no reestima.
-if "`repo_root'" != "" {
-    do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
-}
-else {
-    display as text "Matrices disponibles. Para exportar ejecute Exportar_LaTeX.do con la ruta del repositorio."
-}
+do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
