@@ -4,6 +4,12 @@
 *===================================================================
 
 clear all
+
+* Ruta de GitHub: argumento opcional o global repo previamente definida.
+* Ejemplo: do "ruta/EE_desagregado.do" "ruta/del/repositorio"
+args repo_root
+if "`repo_root'" == "" local repo_root "$repo"
+
 cd "H:\Mi unidad\Investigaciones\Eficiencia Saneamiento\estimación"
 
 * Carga de datos
@@ -497,6 +503,11 @@ nlcom ///
     (eta_43: `g34'/`s4' + `s3') ///
     (eta_44: `g44'/`s4' + `s4' - 1)
 
+* Conservar resultados para las tablas (sin repetir nlcom).
+matrix EE_ETA = r(table)
+matrix EE_ETA_b = r(b)
+matrix EE_ETA_V = r(V)
+
 * B. Elasticidades de Morishima: M_ij = eta_ij - eta_jj
 nlcom ///
     (M_12: (`g12'/`s1' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
@@ -511,6 +522,10 @@ nlcom ///
     (M_41: (`g14'/`s4' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
     (M_42: (`g24'/`s4' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
     (M_43: (`g34'/`s4' + `s3') - (`g33'/`s3' + `s3' - 1))
+
+matrix EE_MOR = r(table)
+matrix EE_MOR_b = r(b)
+matrix EE_MOR_V = r(V)
 
 *---------------------------------------------------*
 * 5. Elasticidad del costo respecto al producto
@@ -546,6 +561,7 @@ replace EPD = 1 / elas_costo_y if elas_costo_y > 0
 
 label variable EPD "Economias de densidad de produccion"
 summarize EPD, detail
+matrix EE_EPD = (r(N), r(p10), r(p25), r(p50), r(p75), r(p90))
 
 *---------------------------------------------------*
 * 7. Elasticidad del costo respecto a conexiones
@@ -580,6 +596,7 @@ replace ECD = 1 / suma_elast_ECD if suma_elast_ECD > 0
 
 label variable ECD "Economias de densidad de clientes"
 summarize ECD, detail
+matrix EE_ECD = (r(N), r(p10), r(p25), r(p50), r(p75), r(p90))
 
 *---------------------------------------------------*
 * 9. Elasticidad del costo respecto al área servida
@@ -615,11 +632,16 @@ replace ES = 1 / suma_elast_ES if suma_elast_ES > 0
 
 label variable ES "Economias de escala"
 summarize ES, detail
+matrix EE_ES = (r(N), r(p10), r(p25), r(p50), r(p75), r(p90))
 
 *---------------------------------------------------*
 * 11. Resumen final
 *---------------------------------------------------*
-summarize EPD ECD ES, detail
+* Resumen de percentiles ya calculados
+matrix EE_SCALE = (EE_EPD \ EE_ECD \ EE_ES)
+matrix rownames EE_SCALE = EPD ECD ES
+matrix colnames EE_SCALE = N P10 P25 P50 P75 P90
+matrix list EE_SCALE
 
 preserve
 collapse ///
@@ -657,6 +679,7 @@ display as text "Prueba 1: componente no neutral (precios)"
 test ([ln_C_norm]ln_p1_norm_t = 0) ///
      ([ln_C_norm]ln_p2_norm_t = 0) ///
      ([ln_C_norm]ln_p3_norm_t = 0)
+matrix EE_TC1 = (r(F), r(chi2), r(p))
 
 * 2. H0: ausencia de interacción tecnológica con la estructura
 *    productiva (volumen, conexiones y área servida)
@@ -664,11 +687,13 @@ display as text "Prueba 2: interacción con la estructura productiva"
 test ([ln_C_norm]ln_y1_norm_t = 0) ///
      ([ln_C_norm]ln_z1_norm_t = 0) ///
      ([ln_C_norm]ln_z2_norm_t = 0)
+matrix EE_TC2 = (r(F), r(chi2), r(p))
 
 * 3. H0: ausencia del componente neutral
 display as text "Prueba 3: componente neutral"
 test ([ln_C_norm]t = 0) ///
      ([ln_C_norm]t2 = 0)
+matrix EE_TC3 = (r(F), r(chi2), r(p))
 
 * 4. H0: ausencia de cambio tecnológico en toda la función de costos
 display as text "Prueba 4: cambio tecnológico total"
@@ -680,6 +705,13 @@ test ([ln_C_norm]t = 0) ///
      ([ln_C_norm]ln_p3_norm_t = 0) ///
      ([ln_C_norm]ln_z1_norm_t = 0) ///
      ([ln_C_norm]ln_z2_norm_t = 0)
+matrix EE_TC4 = (r(F), r(chi2), r(p))
+
+* Matriz de pruebas conjuntas (F o chi-cuadrado y probabilidad).
+matrix EE_TECH = (EE_TC1 \ EE_TC2 \ EE_TC3 \ EE_TC4)
+matrix rownames EE_TECH = no_neutral estructura neutral total
+matrix colnames EE_TECH = F chi2 p
+matrix list EE_TECH
 
 *---------------------------------------------------*
 * 10. Progreso tecnologico
@@ -886,6 +918,25 @@ summarize y1 z1 z2, detail
 * RESUMEN ESTADÍSTICO DE LAS VARIABLES (2013–2023)
 *===================================================================
 
-edit year id cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub S1 S2 S3 S4 ln_y1_norm ln_p1_norm ln_p2_norm ln_p3_norm ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm t EPD
-asdoc tabstat cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub S1 S2 S3 S4, ///
-    label stat(N p50 mean sd min max) using summary_desagregado.doc, replace
+* Calcular estadísticas descriptivas una sola vez en la muestra SUR.
+estimates restore modelo_sur
+tabstat cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 ///
+    region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 ///
+    d_sup d_sub S1 S2 S3 S4 if e(sample), ///
+    stat(N p50 mean sd min max) columns(statistics) save
+matrix EE_DESC = r(StatTotal)'
+matrix rownames EE_DESC = cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 ///
+    region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 ///
+    d_sup d_sub S1 S2 S3 S4
+matrix colnames EE_DESC = N mediana media DE minimo maximo
+
+*===================================================================
+* EXPORTACIÓN DE RESULTADOS A LATEX (OPCIONAL)
+*===================================================================
+* El módulo utiliza las matrices calculadas arriba; no reestima.
+if "`repo_root'" != "" {
+    do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
+}
+else {
+    display as text "Matrices disponibles. Para exportar ejecute Exportar_LaTeX.do con la ruta del repositorio."
+}
