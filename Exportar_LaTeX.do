@@ -39,22 +39,59 @@ if _rc {
 }
 scalar drop `guard'
 assert e(sample) == 1
-* Comprobar que los resultados de los cálculos existen y tienen
-* las dimensiones esperadas antes de generar archivos.
-foreach mat in EE_DESC EE_SCALE EE_ETA EE_MOR EE_TECH {
+* Validar los resultados almacenados, informando qué matriz falla.
+foreach mat in EE_DESC EE_SCALE EE_TECH EE_ETA_b EE_ETA_V EE_MOR_b EE_MOR_V {
     capture confirm matrix `mat'
     if _rc {
         display as error "Falta la matriz `mat'; ejecute el do-file de estimación actualizado."
         exit 498
     }
+    display as text "`mat': " rowsof(`mat') " x " colsof(`mat')
 }
-if rowsof(EE_DESC) != 21 | colsof(EE_DESC) != 6 | ///
-    rowsof(EE_SCALE) != 3 | colsof(EE_SCALE) != 6 | ///
-    rowsof(EE_ETA) < 4 | colsof(EE_ETA) != 16 | ///
-    rowsof(EE_MOR) < 4 | colsof(EE_MOR) != 12 | ///
-    rowsof(EE_TECH) != 4 | colsof(EE_TECH) != 3 {
-    display as error "Las dimensiones de las matrices no son las esperadas."
-    exit 498
+foreach mat in EE_DESC EE_SCALE EE_TECH {
+    if "`mat'" == "EE_DESC" {
+        local nr = 21
+        local nc = 6
+    }
+    else if "`mat'" == "EE_SCALE" {
+        local nr = 3
+        local nc = 6
+    }
+    else {
+        local nr = 4
+        local nc = 3
+    }
+    if rowsof(`mat') != `nr' | colsof(`mat') != `nc' {
+        display as error "Dimensiones incorrectas en `mat': se esperaba `nr' x `nc'."
+        exit 498
+    }
+}
+
+* Presentar elasticidades desde r(b) y r(V) guardadas por nlcom.
+* No depender de las dimensiones de r(table), ni volver a ejecutar nlcom.
+* Se conserva la inferencia normal bilateral de la exportación original.
+foreach mat in EE_ETA EE_MOR {
+    if "`mat'" == "EE_ETA" {
+        local n = 16
+    }
+    else {
+        local n = 12
+    }
+    if rowsof(`mat'_b) != 1 | colsof(`mat'_b) != `n' | ///
+        rowsof(`mat'_V) != `n' | colsof(`mat'_V) != `n' {
+        display as error "Dimensiones incorrectas en `mat'_b o `mat'_V."
+        exit 498
+    }
+    matrix `mat' = J(4, `n', .)
+    forvalues j = 1/`n' {
+        matrix `mat'[1,`j'] = el(`mat'_b,1,`j')
+        matrix `mat'[2,`j'] = sqrt(el(`mat'_V,`j',`j'))
+        if el(`mat',2,`j') > 0 & el(`mat',2,`j') < . {
+            matrix `mat'[3,`j'] = el(`mat',1,`j') / el(`mat',2,`j')
+            matrix `mat'[4,`j'] = 2*normal(-abs(el(`mat',3,`j')))
+        }
+    }
+    matrix rownames `mat' = b se z p
 }
 
 * Los archivos se crean primero en temporales; se copian al final.
