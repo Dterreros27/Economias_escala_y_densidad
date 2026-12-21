@@ -1,50 +1,7 @@
 \section{Resultados}
 
-Esta sección presenta los resultados de la estimación de la función de costos translog y sus implicancias para el análisis de economías de escala y progreso tecnológico en el sector de agua potable y saneamiento en el Perú. En primer lugar, se discuten los coeficientes estimados y las propiedades de la función de costos. A continuación, se presentan las medidas de economías de densidad y de escala calculadas a partir de dichos parámetros. Finalmente, se analiza la evidencia sobre cambio tecnológico durante el periodo 2013--2023.
+Esta sección presenta los resultados de la función de costos translog. Primero se examinan los parámetros y las elasticidades de demanda de insumos. A continuación, se analizan las economías de densidad y escala, su significancia estadística, su relación con el tamaño de las empresas y las trayectorias de expansión. Finalmente, se estudia el cambio tecnológico durante 2013--2023.
 
 \input{cap5/sub5.1}
 \input{cap5/sub5.2}
 \input{cap5/sub5.3}
-
-
-
-% Los resultados complementarios se incorporan una vez generados en Stata.
-% La compilación sigue siendo posible antes de ejecutar los do-files.
-\IfFileExists{Tablas/escala_tamano.tex}{
-\subsection{Heterogeneidad y trayectorias de expansión}
-La Tabla~\ref{tab:escala_tamano} distingue las economías de densidad y escala según el tamaño de las empresas, definido a partir del número de conexiones en su último año observado. La clasificación permanece fija durante el periodo analizado, de modo que los grupos reflejan diferencias entre empresas y no reclasificaciones anuales.
-\input{Tablas/escala_tamano}
-}{}
-
-\IfFileExists{Tablas/inferencia_economias.tex}{
-La Tabla~\ref{tab:inferencia_economias} contrasta la igualdad a uno de las elasticidades de costos asociadas a las tres trayectorias de expansión. Los resultados corresponden a pruebas puntuales de cada observación empresa-año basadas en la matriz de covarianza del modelo SUR; la ausencia de rechazo no equivale a demostrar rendimientos constantes.
-\input{Tablas/inferencia_economias}
-}{}
-
-\IfFileExists{Imagen/es_conexiones.pdf}{
-La Figura~\ref{fig:escala_conexiones} permite examinar la asociación entre el tamaño operativo y el indicador de economías de escala, sin imponer una relación monótona entre ambas variables.
-\begin{figure}[htbp]
-    \centering
-    \caption{Economías de escala según el número de conexiones}
-    \label{fig:escala_conexiones}
-    \includegraphics[width=\columnwidth]{Imagen/es_conexiones.pdf}
-    \begin{minipage}{\columnwidth}
-        \raggedright
-        {\footnotesize \textit{Nota:} Cada punto corresponde a una observación empresa-año. La línea horizontal señala rendimientos constantes. Elaboración propia.\par}
-    \end{minipage}
-\end{figure}
-}{}
-
-\IfFileExists{Imagen/costo_trayectorias.pdf}{
-La Figura~\ref{fig:costo_trayectorias} compara el costo medio relativo ante una expansión del volumen, del volumen y las conexiones, y de las tres dimensiones de escala. El punto de referencia corresponde a las medianas de las variables normalizadas, con tendencia centrada; los demás precios y controles se mantienen constantes. Se utiliza un rango común de variación dentro de los límites marginales observados de volumen, conexiones y área servida. Este ejercicio es ilustrativo de las trayectorias del modelo y no constituye una simulación de fusiones.
-\begin{figure}[htbp]
-    \centering
-    \caption{Costo medio relativo según trayectoria de expansión}
-    \label{fig:costo_trayectorias}
-    \includegraphics[width=\columnwidth]{Imagen/costo_trayectorias.pdf}
-    \begin{minipage}{\columnwidth}
-        \raggedright
-        {\footnotesize \textit{Nota:} Índice de costo medio con base 100 en el punto de referencia de la estimación. Elaboración propia.\par}
-    \end{minipage}
-\end{figure}
-}{}

@@ -17,8 +17,10 @@ collapse (count) N_EPD=EPD N_ECD=ECD N_ES=ES ///
     (p25) ES_p25=ES (p75) ES_p75=ES, by(year)
 sort year
 list, sep(0)
-twoway (rarea ES_p25 ES_p75 year, color(gs13) lcolor(none)) ///
+assert ES_p25 <= ES_p50 & ES_p50 <= ES_p75 if !missing(ES_p25,ES_p50,ES_p75)
+twoway (rarea ES_p75 ES_p25 year, fcolor(gs12) lcolor(gs12) lwidth(none)) ///
     (connected ES_p50 year, lcolor(navy) mcolor(navy) msymbol(O) msize(small)), ///
+    yscale(range(1.01)) ylabel(, format(%4.2f) angle(horizontal)) ///
     yline(1, lcolor(maroon) lpattern(dash)) ///
     xlabel(2013(2)2023) xtitle("Año") ytitle("Economías de escala") ///
     legend(order(2 "Mediana" 1 "P25-P75") rows(1) size(small)) ///
@@ -116,10 +118,21 @@ gen double EPD = 1/eps_EPD if eps_EPD>0 & eps_EPD<.
 gen double ECD = 1/eps_ECD if eps_ECD>0 & eps_ECD<.
 gen double ES = 1/eps_ES if eps_ES>0 & eps_ES<.
 assert abs(CM_EPD-100)<1e-8 & abs(CM_ECD-100)<1e-8 & abs(CM_ES-100)<1e-8 if ln_lambda==0
+quietly summarize volumen, meanonly
+local vmin = r(min)
+local vmax = r(max)
+local qref = scalar(`q0')
+local ticks ""
+foreach tick in .01 .03 .1 .3 1 3 10 30 100 300 1000 3000 10000 {
+    if inrange(`tick',`vmin',`vmax') local ticks "`ticks' `tick'"
+}
+if "`ticks'" == "" local ticks "`qref'"
 twoway (line CM_EPD volumen, lcolor(navy) lpattern(solid)) ///
     (line CM_ECD volumen, lcolor(forest_green) lpattern(dash)) ///
     (line CM_ES volumen, lcolor(maroon) lpattern(dot) lwidth(medthick)), ///
-    xscale(log) yline(100, lcolor(gs10) lpattern(shortdash)) ///
+    xscale(log) xlabel(`ticks', format(%9.0g) labsize(small)) ///
+    xline(`qref', lcolor(gs10) lpattern(shortdash)) ///
+    yline(100, lcolor(gs10) lpattern(shortdash)) ylabel(, angle(horizontal)) ///
     xtitle("Volumen producido (mill. m{sup:3}, escala logarítmica)") ///
     ytitle("Costo medio relativo (referencia = 100)") ///
     legend(order(1 "Densidad de producción" 2 "Densidad de clientes" 3 "Escala") ///

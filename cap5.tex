@@ -21,22 +21,26 @@ La forma funcional general de la función de costos translog puede expresarse co
 &+ \sum_{m=1}^{M} \gamma_{ym} \ln y \ln w_m
 + \sum_{l=1}^{L} \phi_{yl} \ln y \ln z_l
 + \sum_{m=1}^{M} \sum_{l=1}^{L} \eta_{ml} \ln w_m \ln z_l \\
-&+ \delta_1 t + \delta_2 t^2
+&+ \delta_1 t + \frac{1}{2}\delta_2 t^2
 + \lambda (\ln y)\, t
-+ \sum_{m=1}^{M} \varphi_m (\ln w_m)\, t
++ \sum_{m=1}^{M} \varphi_m (\ln w_m)\, t \\
+&+ \sum_{l=1}^{L}\psi_l(\ln z_l)t + \sum_{r=1}^{R}\kappa_r D_r
 \end{aligned}
 \label{eq:translog_cost}
 \end{equation}
 
-donde $C$ representa el costo total, $y$ el nivel de producción, $w_m$ los precios de los insumos, $z_l$ un conjunto de variables estructurales que caracterizan el sistema de prestación del servicio y $t$ una tendencia temporal que permite capturar cambio técnico.
+donde $C$ representa el costo total, $y$ el nivel de producción, $w_m$ los precios de los insumos, $z_l$ un conjunto de variables estructurales que caracterizan el sistema de prestación del servicio, $D_r$ un conjunto de controles dicotómicos y $t$ una tendencia temporal centrada que permite capturar cambio técnico. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida.
 
 Para que la función de costos sea homogénea de grado uno en los precios de los insumos deben cumplirse las siguientes restricciones:
 
 \begin{equation}
-\sum_{m=1}^{M} \gamma_m = 1, \qquad
-\sum_{j=1}^{M} \gamma_{ij} = 0, \qquad
-\sum_{m=1}^{M} \gamma_{ym} = 0, \qquad
-\sum_{m=1}^{M} \eta_{ml} = 0.
+\begin{aligned}
+\sum_{m=1}^{M} \gamma_m &= 1, \quad
+\sum_{j=1}^{M} \gamma_{ij} = 0,\\
+\sum_{m=1}^{M} \gamma_{ym} &= 0, \quad
+\sum_{m=1}^{M} \eta_{ml} = 0,\\
+\sum_{m=1}^{M}\varphi_m &= 0.
+\end{aligned}
 \end{equation}
 
 Una forma común de imponer esta restricción consiste en normalizar los costos y los precios de los insumos por el precio de uno de ellos, denotado como $w_o$. Esta normalización permite incorporar la homogeneidad directamente en la especificación estimada, evitando la necesidad de restricciones lineales adicionales durante la estimación. Definiendo los precios relativos como $p_m = w_m / w_o$, la función de costos puede reescribirse como:
@@ -60,12 +64,13 @@ Una forma común de imponer esta restricción consiste en normalizar los costos 
 \phi_{yl}\ln y \ln z_l \\
 &+ \sum_{m=1}^{M-1}\sum_{l=1}^{L}
 \eta_{ml}\ln p_m \ln z_l
-+ \delta_1 t + \delta_2 t^2 \\
++ \delta_1 t + \frac{1}{2}\delta_2 t^2 \\
 &+ \lambda(\ln y)t
 + \sum_{m=1}^{M-1}
 \varphi_m(\ln p_m)t
 + \sum_{l=1}^{L}
-\psi_l(\ln z_l)t.
+\psi_l(\ln z_l)t
++ \sum_{r=1}^{R}\kappa_r D_r.
 \end{aligned}
 \label{eq:normalized_cost}
 \end{equation}
@@ -88,7 +93,7 @@ S_m =
 + \varphi_m t
 \end{equation}
 
-En la estimación empírica se considera un sistema compuesto por la ecuación de costos y las ecuaciones de participación de los insumos, el cual se estima conjuntamente mediante SUR. Esta estrategia permite incorporar la información contenida en las participaciones de costos e imponer de manera consistente las restricciones de simetría y homogeneidad.
+En la estimación empírica se considera un sistema compuesto por la ecuación de costos y tres ecuaciones de participación de insumos --trabajo, capital y servicios de terceros--, el cual se estima conjuntamente mediante SUR iterado. La participación del resto de insumos se recupera por la condición de suma a uno. Esta estrategia permite incorporar la información contenida en las participaciones de costos e imponer de manera consistente las restricciones de simetría y homogeneidad.
 
 A partir de los parámetros estimados también es posible calcular las elasticidades-precio de la demanda condicionada de insumos, las cuales miden la respuesta de la cantidad demandada del insumo $m$ ante una variación en el precio del insumo $n$, manteniendo constante el nivel de producción y las demás variables del modelo. En el caso de una función de costos translog, estas elasticidades se obtienen a partir de los parámetros asociados a los precios de los insumos y de las participaciones de costos:
 
@@ -117,22 +122,30 @@ M_{mn}
 
 Así, $M_{mn}$ mide el cambio porcentual en la razón de uso entre el insumo $m$ y el insumo $n$ ante un incremento porcentual en el precio del insumo $n$. Un valor positivo indica sustitución en esa dirección. A diferencia de otras medidas, las elasticidades de Morishima no son simétricas —en general $M_{mn} \neq M_{nm}$—, propiedad relevante cuando el grado de sustitución difiere según cuál sea el precio del factor que cambia. Dado que la función translog genera elasticidades variables según el punto de evaluación, tanto las elasticidades-precio de demanda condicionada como las de Morishima se calculan en la mediana muestral. Los errores estándar se obtienen mediante el método delta.
 
+Los indicadores de densidad de producción, densidad de clientes y escala se calculan para cada observación empresa-año a partir de las respectivas elasticidades de costos. Para distinguir las estimaciones puntuales de aquellas que difieren estadísticamente de los rendimientos constantes, se contrasta, en cada observación, la hipótesis nula de que la elasticidad de costos asociada a cada trayectoria de expansión es igual a uno. Los errores estándar se obtienen a partir de la matriz de varianzas y covarianzas del sistema SUR. Con pruebas bilaterales al nivel de significancia del 5\%, se identifican economías cuando la elasticidad de costos es significativamente menor que uno y deseconomías cuando es significativamente mayor. El no rechazo no constituye evidencia de igualdad exacta a uno. La inferencia es puntual, condicionada a la especificación y covarianza del SUR, sin ajuste por pruebas múltiples.
+
 \subsection{Medición del cambio tecnológico}
 
-Adicionalmente, la especificación incorpora una tendencia temporal para controlar por el cambio técnico a lo largo del periodo analizado, siguiendo el enfoque de \citet{baltagi1988general}. El cambio técnico se define como la derivada de la función de costos con respecto al tiempo:
+Adicionalmente, la especificación incorpora una tendencia temporal para controlar por el cambio técnico a lo largo del periodo analizado, siguiendo el enfoque de \citet{baltagi1988general}. Se define el indicador de progreso técnico con el signo opuesto a la derivada de la función de costos con respecto al tiempo:
 
 \begin{equation}
-TC = \frac{\partial \ln C}{\partial t}
-= \delta_1 + 2\delta_2 t + \lambda \ln y + \sum_{m=1}^{M-1} \varphi_m \ln p_m + \sum_{l=1}^{L} \psi_l \ln z_l
+\begin{aligned}
+TC &= -\frac{\partial \ln C}{\partial t}\\
+&= -\left(\delta_1 + \delta_2 t + \lambda\ln y
++ \sum_{m=1}^{M-1}\varphi_m\ln p_m
++ \sum_{l=1}^{L}\psi_l\ln z_l\right).
+\end{aligned}
 \label{eq:technical_change}
 \end{equation}
 
-Un valor negativo de $TC$ indica progreso tecnológico, ya que implica una reducción de los costos para un nivel dado de producción. Para interpretar los mecanismos detrás de este cambio, el indicador se descompone en tres componentes:
+Un valor positivo de $TC$ indica una reducción de costos, manteniendo constantes las demás variables del modelo. Para interpretar los mecanismos detrás de este cambio, el indicador se descompone en tres componentes:
 
 \begin{equation}
-T_1 = \delta_1 + 2\delta_2 t, \qquad
-T_2 = \sum_{m=1}^{M-1} \varphi_m \ln p_m, \qquad
-T_3 = \lambda \ln y + \sum_{l=1}^{L} \psi_l \ln z_l
+\begin{aligned}
+T_1 &= -(\delta_1+\delta_2t),\\
+T_2 &= -\sum_{m=1}^{M-1}\varphi_m\ln p_m,\\
+T_3 &= -\left(\lambda\ln y+\sum_{l=1}^{L}\psi_l\ln z_l\right).
+\end{aligned}
 \end{equation}
 
-El primer componente, $T_1$, representa el cambio tecnológico neutral en el sentido de Hicks, el cual desplaza la función de costos a lo largo del tiempo sin alterar las proporciones óptimas de uso de los insumos, recogiendo factores como mejoras en la gestión operativa, aprendizaje organizacional o adopción de mejores prácticas. El segundo componente, $T_2$, captura el cambio tecnológico sesgado respecto a los factores: valores positivos (negativos) de $\varphi_m$ indican que el progreso tecnológico induce un mayor (menor) uso relativo del insumo $m$, siendo la neutralidad Hicksiana —$\varphi_m = 0$ para todo $m$— una hipótesis evaluable empíricamente. El tercer componente, $T_3$, recoge el efecto del cambio tecnológico sobre la escala eficiente de producción: si $\lambda < 0$ ($\lambda > 0$), el nivel de producción que minimiza los costos aumenta (disminuye) a lo largo del tiempo, lo que permitiría detectar si el progreso técnico ha alterado el tamaño óptimo de operación durante el periodo analizado.
+El primer componente, $T_1$, representa el cambio tecnológico neutral en el sentido de Hicks, que desplaza la función de costos a lo largo del tiempo sin alterar las proporciones óptimas de uso de los insumos. El segundo componente, $T_2$, captura el cambio tecnológico sesgado respecto de los factores, asociado con variaciones en las participaciones de costos. El tercer componente, $T_3$, recoge las interacciones del tiempo con el volumen producido, las conexiones y el área servida. Su significancia informa sobre cambios en la relación entre los costos y la estructura productiva, pero no identifica por sí sola la trayectoria temporal de la combinación que minimiza el costo medio. Se evalúan restricciones conjuntas de Wald para los distintos componentes y se reporta el promedio anual de los indicadores, expresado en porcentaje.

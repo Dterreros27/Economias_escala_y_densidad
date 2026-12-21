@@ -1,16 +1,16 @@
 \subsection{Economías de escala y densidad}
 
-La Tabla~\ref{tab:escala} presenta las estimaciones de los indicadores de economías de densidad de producción, densidad de clientes y economías de escala, calculados a partir de los parámetros estimados de la función de costos y evaluados en distintos percentiles de la distribución muestral. Los resultados muestran un patrón consistente con la literatura: las economías de densidad de producción son considerablemente mayores que las obtenidas al incorporar las conexiones y el área servida. Los percentiles reportados corresponden a la distribución de cada indicador, no a grupos de empresas ordenados por tamaño.
-
+La Tabla~\ref{tab:escala} presenta la distribución de las economías de densidad de producción, densidad de clientes y escala estimadas para las 484 observaciones empresa-año. Los percentiles se calculan sobre la distribución de cada indicador y no corresponden a grupos de empresas ordenados por tamaño.
 \input{Tablas/economias}
 
-Las economías de densidad de producción presentan valores superiores a la unidad en todos los percentiles reportados. Esto implica que, manteniendo constantes las conexiones y el área cubierta, los costos crecen proporcionalmente menos que el volumen producido en los puntos de la distribución reportada.
+Las economías de densidad de producción son superiores a uno en todos los percentiles reportados, desde 1.69 en el percentil 10 hasta 2.95 en el percentil 90, con una mediana de 2.16. Manteniendo constantes las conexiones y el área servida, los costos aumentan proporcionalmente menos que la producción en los puntos reportados de la distribución. Las economías de densidad de clientes son menores, con una mediana de 0.89 y un percentil 90 de 1.03. Cuando la expansión incorpora también el área servida, las economías de escala presentan una mediana de 0.90 y un percentil 90 de 0.98. La mediana de escala es ligeramente mayor que la de densidad de clientes, por lo que no se observa una reducción estrictamente monótona entre ambos indicadores. En conjunto, incorporar las dimensiones de la red modifica sustancialmente la evaluación basada solo en volumen.
 
-Al incorporar el efecto conjunto del volumen producido y el número de conexiones, el indicador de densidad de clientes se reduce sustancialmente respecto del anterior. El valor mediano inferior a la unidad indica que los beneficios de densidad de producción no necesariamente se mantienen cuando aumenta también el número de conexiones.
+\IfFileExists{Tablas/inferencia_economias.tex}{
+La Tabla~\ref{tab:inferencia_economias} permite establecer si las elasticidades difieren estadísticamente de la unidad. Las 484 observaciones presentan economías de densidad de producción significativas al 5\%. En contraste, las deseconomías de densidad de clientes son significativas en el 74.4\% de las observaciones y las de escala en el 88.8\% (430 de 484). Solo el 6.2\% presenta economías de escala significativas y en el 5.0\% no se rechazan los rendimientos constantes. El predominio de deseconomías de escala no se limita, por tanto, a las estimaciones puntuales. Esta inferencia corresponde a pruebas individuales empresa-año condicionadas a la covarianza del SUR, no a una prueba conjunta de toda la muestra.
+\input{Tablas/inferencia_economias}
+}{}
 
-Al considerar conjuntamente la producción, las conexiones y el área servida, la distribución de las estimaciones puntuales sugiere un predominio de deseconomías de escala. Ello indica que una expansión proporcional de las tres dimensiones puede incrementar los costos medios. No obstante, la inferencia sobre las elasticidades de costos es necesaria para establecer en qué observaciones los rendimientos difieren estadísticamente de los constantes.
-
-El Gráfico~\ref{fig:economias_escala} complementa estos resultados al mostrar la evolución temporal de la mediana anual del indicador de economías de escala durante el periodo 2013--2023.
+La Figura~\ref{fig:economias_escala} presenta la evolución de la mediana anual de las economías de escala. Se mantiene aproximadamente entre 0.89 y 0.91 durante 2013--2023, con una caída en 2020 y una recuperación posterior, sin alcanzar el umbral de rendimientos constantes. Esta persistencia es descriptiva y no permite atribuir las variaciones anuales exclusivamente al cambio tecnológico.
 
 \begin{figure}[h]
     \centering
@@ -25,5 +25,41 @@ El Gráfico~\ref{fig:economias_escala} complementa estos resultados al mostrar l
     \end{minipage}
 \end{figure}
 
-Los resultados sobre densidad de producción y la presencia de deseconomías de escala son comparables con los de \citet{mercadier2016economies}, quienes también encuentran que las economías de densidad de producción y de clientes coexisten con la ausencia de economías de escala en sentido estricto para las empresas prestadoras peruanas. La evidencia en conjunto indica que los beneficios de densificar la red existente no necesariamente se mantienen cuando se amplían las dimensiones del sistema, lo que tiene implicancias directas para el diseño de la política de integración, discutidas en la siguiente sección.
+\IfFileExists{Tablas/escala_tamano.tex}{
+La Tabla~\ref{tab:escala_tamano} clasifica a las empresas según el número de conexiones en su último año observado, manteniendo fijo el grupo durante el periodo de análisis. La mediana del indicador de escala desciende de 0.95 entre las empresas pequeñas a 0.91 entre las medianas, 0.89 en el grupo Grande 2, 0.87 en Grande 1 y 0.85 en el grupo de un millón de conexiones o más. Las estimaciones puntuales superiores a uno se concentran en los dos primeros grupos: representan el 28.0\% de las observaciones de empresas pequeñas y el 1.8\% de las medianas, frente a ninguna en los grupos restantes. Estos resultados indican que las deseconomías de escala no son exclusivas de los operadores de mayor tamaño. El último grupo comprende una sola empresa, por lo que no es representativo de otros prestadores hipotéticos de tamaño similar.
+\input{Tablas/escala_tamano}
+}{}
 
+\IfFileExists{Imagen/es_conexiones.pdf}{
+La Figura~\ref{fig:escala_conexiones} complementa la clasificación por tamaño. Las observaciones con economías de escala se concentran en el tramo inferior de conexiones, aunque en ese mismo tramo predominan también las estimaciones inferiores a la unidad. A mayores tamaños, la nube de observaciones se concentra por debajo de uno. La dispersión entre empresas pequeñas muestra que el número de conexiones no determina por sí solo el comportamiento de los costos.
+\begin{figure}[htbp]
+    \centering
+    \caption{Economías de escala según el número de conexiones}
+    \label{fig:escala_conexiones}
+    \includegraphics[width=\columnwidth]{Imagen/es_conexiones.pdf}
+    \begin{minipage}{\columnwidth}
+        \raggedright
+        {\footnotesize \textit{Nota:} Cada punto corresponde a una observación empresa-año. La línea horizontal señala rendimientos constantes. Elaboración propia.\par}
+    \end{minipage}
+\end{figure}
+}{}
+
+
+
+
+\IfFileExists{Imagen/costo_trayectorias.pdf}{
+La Figura~\ref{fig:costo_trayectorias} compara el costo medio relativo ante una expansión del volumen, del volumen y las conexiones, y de las tres dimensiones de escala. El punto de referencia corresponde a las medianas de las variables normalizadas, con tendencia centrada; los demás precios y controles se mantienen constantes. Se utiliza un rango común de variación dentro de los límites marginales observados de volumen, conexiones y área servida. Alrededor del punto de referencia, el costo medio cae cuando solo aumenta el volumen, mientras que aumenta cuando crecen también las conexiones o las tres dimensiones. La trayectoria de densidad de clientes se eleva más que la de escala en el tramo superior de la rejilla, consistente con el efecto parcial estimado del área. Los mínimos de estas curvas son condicionales a cada trayectoria y no identifican una escala óptima única. El ejercicio no constituye una simulación de fusiones.
+\begin{figure}[htbp]
+    \centering
+    \caption{Costo medio relativo según trayectoria de expansión}
+    \label{fig:costo_trayectorias}
+    \includegraphics[width=\columnwidth]{Imagen/costo_trayectorias.pdf}
+    \begin{minipage}{\columnwidth}
+        \raggedright
+        {\footnotesize \textit{Nota:} Índice de costo medio con base 100 en el punto de referencia de la estimación (intersección de las tres curvas). Elaboración propia.\par}
+    \end{minipage}
+\end{figure}
+}{}
+
+
+Los resultados sobre densidad de producción y la presencia de deseconomías de escala son comparables con los de \citet{mercadier2016economies}. La evidencia indica que los beneficios de aumentar la utilización de la infraestructura existente no necesariamente se mantienen cuando se amplían simultáneamente las conexiones y el área de prestación, aspecto relevante para la política de integración.
