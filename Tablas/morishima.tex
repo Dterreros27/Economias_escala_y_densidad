@@ -1,25 +1,26 @@
-\begin{table}[htbp]
-\raggedright
+\begin{table*}[htbp]
+\centering
 \small
 \caption{Elasticidades de sustitución de Morishima}
 \label{tab:morishima}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \hline
-\textbf{Insumos} & \textbf{Trabajo} & \textbf{Capital} & \textbf{Otros insumos} \\
+\textbf{Insumos} & \textbf{Trabajo} & \textbf{Capital} & \textbf{Terceros} & \textbf{Resto} \\
 \hline
-Trabajo       & --    & 0.988 & 0.182 \\
-              &       & (0.046) & (0.018) \\
-Capital       & 0.940 & --    & 0.231 \\
-              & (0.046) &       & (0.021) \\
-Otros insumos & 0.505 & 0.665 & -- \\
-              & (0.027) & (0.033) &       \\
+Trabajo & -- & 1.108*** & 0.094*** & 0.185*** \\
+  &  & (0.072) & (0.020) & (0.016) \\
+Capital & 1.151*** & -- & 0.126*** & 0.110*** \\
+  & (0.081) &  & (0.019) & (0.015) \\
+Terceros & 0.598*** & 0.719*** & -- & 0.070*** \\
+  & (0.048) & (0.044) &  & (0.017) \\
+Resto & 0.705*** & 0.652*** & 0.030* & -- \\
+  & (0.044) & (0.042) & (0.018) &  \\
 \hline
 \end{tabular*}
-
 \vspace{1mm}
-\begin{minipage}{\columnwidth}
+\begin{minipage}{\textwidth}
 \footnotesize
-\textit{Nota:} Errores estándar entre paréntesis. Las elasticidades de Morishima son direccionales, por lo que el valor de $M_{ij}$ no necesariamente coincide con el de $M_{ji}$. Todas las elasticidades son estadísticamente significativas al 1\%. \\
+\textit{Nota:} Errores estándar entre paréntesis (método delta). Evaluadas en el punto de expansión; $M_{ij}=\eta_{ij}-\eta_{jj}$ es direccional. *, ** y *** indican significancia estadística al 10\%, 5\% y 1\%, respectivamente. \\
 \textit{Fuente:} Elaboración propia a partir de los resultados del modelo.
 \end{minipage}
-\end{table}
+\end{table*}

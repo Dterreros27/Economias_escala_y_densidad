@@ -1,25 +1,26 @@
-\begin{table}[htbp]
-\raggedright
+\begin{table*}[htbp]
+\centering
 \small
 \caption{Elasticidades-precio de demanda condicionada de insumos}
 \label{tab:elasticidades_precio_insumos}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \hline
-\textbf{Insumos} & \textbf{Trabajo} & \textbf{Capital} & \textbf{Otros insumos} \\
+\textbf{Insumos} & \textbf{Trabajo} & \textbf{Capital} & \textbf{Terceros} & \textbf{Resto} \\
 \hline
-Trabajo       & -0.455 & 0.402  & 0.053 \\
-              & (0.022) & (0.021) & (0.010) \\
-Capital       & 0.484  & -0.587 & 0.102 \\
-              & (0.026) & (0.029) & (0.013) \\
-Otros insumos & 0.050  & 0.079  & -0.128 \\
-              & (0.010) & (0.010) & (0.010) \\
+Trabajo & -0.560*** & 0.459*** & 0.023** & 0.078*** \\
+  & (0.037) & (0.032) & (0.011) & (0.007) \\
+Capital & 0.591*** & -0.649*** & 0.055*** & 0.003 \\
+  & (0.046) & (0.042) & (0.012) & (0.008) \\
+Terceros & 0.038** & 0.070*** & -0.071*** & -0.037*** \\
+  & (0.018) & (0.015) & (0.013) & (0.007) \\
+Resto & 0.145*** & 0.004 & -0.041*** & -0.107*** \\
+  & (0.014) & (0.012) & (0.008) & (0.011) \\
 \hline
 \end{tabular*}
-
 \vspace{1mm}
-\begin{minipage}{\columnwidth}
+\begin{minipage}{\textwidth}
 \footnotesize
-\textit{Nota:} Errores estándar entre paréntesis. Las elasticidades corresponden a la demanda condicionada de insumos y fueron computadas en la mediana muestral. Las elasticidades propias se ubican en la diagonal principal. Todas las elasticidades son estadísticamente significativas al 1\%. \\
+\textit{Nota:} Errores estándar entre paréntesis (método delta). Evaluadas en el punto de expansión. Las elasticidades propias se ubican en la diagonal principal. *, ** y *** indican significancia estadística al 10\%, 5\% y 1\%, respectivamente. \\
 \textit{Fuente:} Elaboración propia a partir de los resultados del modelo.
 \end{minipage}
-\end{table}
+\end{table*}
