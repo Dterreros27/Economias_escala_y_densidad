@@ -2,13 +2,15 @@
 * EXPORTACIÓN DE TABLAS DEL PAPER: MODELO DE CUATRO INSUMOS
 * Ejecutar después de EE_desagregado.do, en la misma sesión de Stata.
 * Uso: do "ruta/Exportar_LaTeX.do" "ruta/raiz/del/repositorio"
+* Sin argumentos, usa la global repo definida por EE_desagregado.do.
 * Solo presenta resultados almacenados por EE_desagregado.do.
 * No estima, no repite nlcom, test ni estadísticas descriptivas.
 *===================================================================
 
 args repo
+if "`repo'" == "" local repo "$repo"
 if "`repo'" == "" {
-    display as error "Indique la ruta del repositorio como argumento del do-file."
+    display as error "Ejecute primero EE_desagregado.do o indique la ruta del repositorio como argumento."
     exit 198
 }
 
