@@ -202,7 +202,7 @@ gen num_ids_completos = num_obs_completas / 11  // Cada empresa debe tener 11 ob
 di "El número de IDs con datos completos es: `=num_ids_completos'"
 
 * Paso 5: Filtrar empresas con datos completos y excluir outliers
-keep if datos_completos_periodo == 1 & !inlist(codep, 8, 9, 29, 47, 48,25) // 2,10,20,21,23,29,41,45,48 importante
+keep if datos_completos_periodo == 1 & !inlist(codep, 8, 9, 29, 47) // 2,10,20,21,23,29,41,45,48 importante
 assert datos_completos == 1
 bysort id (year): assert _N == 11
 if _N == 0 {
