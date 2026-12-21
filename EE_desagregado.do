@@ -648,6 +648,40 @@ count if suma_elast_ECD <= 0
 count if suma_elast_ES <= 0
 
 *---------------------------------------------------*
+* Pruebas conjuntas sobre el cambio tecnológico
+*---------------------------------------------------*
+estimates restore modelo_sur
+
+* 1. H0: ausencia de cambio tecnológico sesgado hacia insumos
+display as text "Prueba 1: componente no neutral (precios)"
+test ([ln_C_norm]ln_p1_norm_t = 0) ///
+     ([ln_C_norm]ln_p2_norm_t = 0) ///
+     ([ln_C_norm]ln_p3_norm_t = 0)
+
+* 2. H0: ausencia de interacción tecnológica con la estructura
+*    productiva (volumen, conexiones y área servida)
+display as text "Prueba 2: interacción con la estructura productiva"
+test ([ln_C_norm]ln_y1_norm_t = 0) ///
+     ([ln_C_norm]ln_z1_norm_t = 0) ///
+     ([ln_C_norm]ln_z2_norm_t = 0)
+
+* 3. H0: ausencia del componente neutral
+display as text "Prueba 3: componente neutral"
+test ([ln_C_norm]t = 0) ///
+     ([ln_C_norm]t2 = 0)
+
+* 4. H0: ausencia de cambio tecnológico en toda la función de costos
+display as text "Prueba 4: cambio tecnológico total"
+test ([ln_C_norm]t = 0) ///
+     ([ln_C_norm]t2 = 0) ///
+     ([ln_C_norm]ln_y1_norm_t = 0) ///
+     ([ln_C_norm]ln_p1_norm_t = 0) ///
+     ([ln_C_norm]ln_p2_norm_t = 0) ///
+     ([ln_C_norm]ln_p3_norm_t = 0) ///
+     ([ln_C_norm]ln_z1_norm_t = 0) ///
+     ([ln_C_norm]ln_z2_norm_t = 0)
+
+*---------------------------------------------------*
 * 10. Progreso tecnologico
 *---------------------------------------------------*
 estimates restore modelo_sur
