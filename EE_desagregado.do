@@ -544,7 +544,6 @@ nlcom ///
     (eta_44: `g44'/`s4' + `s4' - 1)
 
 * Conservar resultados para las tablas (sin repetir nlcom).
-matrix EE_ETA = r(table)
 matrix EE_ETA_b = r(b)
 matrix EE_ETA_V = r(V)
 
@@ -563,7 +562,6 @@ nlcom ///
     (M_42: (`g24'/`s4' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
     (M_43: (`g34'/`s4' + `s3') - (`g33'/`s3' + `s3' - 1))
 
-matrix EE_MOR = r(table)
 matrix EE_MOR_b = r(b)
 matrix EE_MOR_V = r(V)
 
