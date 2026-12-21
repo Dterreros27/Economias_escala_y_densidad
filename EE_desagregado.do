@@ -681,24 +681,7 @@ matrix rownames EE_SCALE = EPD ECD ES
 matrix colnames EE_SCALE = N P10 P25 P50 P75 P90
 matrix list EE_SCALE
 
-preserve
-collapse ///
-    (count) N=EPD ///
-    (p50)  EPD_mediana=EPD ///
-           ECD_mediana=ECD ///
-           ES_mediana=ES, by(year)
-
-list, sep(0)
-restore
-
-preserve
-collapse ///
-    (p25) ES_p25=ES ///
-    (p50) ES_p50=ES ///
-    (p75) ES_p75=ES, by(year)
-
-list, sep(0)
-restore
+* Las estadísticas anuales se calculan una sola vez en Exportar_Graficos.do.
 
 *---------------------------------------------------*
 * 12. Chequeos de regularidad
@@ -795,11 +778,7 @@ label variable T1 "Cambio tecnológico neutral"
 label variable T2 "Cambio tecnológico no neutral"
 label variable T3 "Efecto tecnológico sobre escala y estructura"
 
-preserve
-collapse (mean) TC T1 T2 T3, by(year)
-format TC T1 T2 T3 %9.5f
-list year TC T1 T2 T3, noobs sep(0)
-restore
+* La descomposición anual se exporta en Exportar_Graficos.do.
 
 *---------------------------------------------------*
 * Cálculo de y, z1 y z2 óptimos
@@ -973,3 +952,5 @@ matrix colnames EE_DESC = N mediana media DE minimo maximo
 *===================================================================
 * El módulo utiliza las matrices calculadas arriba; no reestima.
 do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
+do "`repo_root'/Exportar_Graficos.do" "`repo_root'"
+do "`repo_root'/Resultados_adicionales.do" "`repo_root'"
