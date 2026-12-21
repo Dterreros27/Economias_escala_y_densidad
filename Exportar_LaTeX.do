@@ -2,7 +2,8 @@
 * EXPORTACIÓN DE TABLAS DEL PAPER: MODELO DE CUATRO INSUMOS
 * Ejecutar después de EE_desagregado.do, en la misma sesión de Stata.
 * Uso: do "ruta/Exportar_LaTeX.do" "ruta/raiz/del/repositorio"
-* No modifica la base de datos ni reestima el modelo.
+* Solo presenta resultados almacenados por EE_desagregado.do.
+* No estima, no repite nlcom, test ni estadísticas descriptivas.
 *===================================================================
 
 args repo
@@ -36,12 +37,26 @@ if _rc {
 }
 scalar drop `guard'
 assert e(sample) == 1
-foreach var in cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub S1 S2 S3 S4 EPD ECD ES {
-    confirm numeric variable `var'
+* Comprobar que los resultados de los cálculos existen y tienen
+* las dimensiones esperadas antes de generar archivos.
+foreach mat in EE_DESC EE_SCALE EE_ETA EE_MOR EE_TECH {
+    capture confirm matrix `mat'
+    if _rc {
+        display as error "Falta la matriz `mat'; ejecute el do-file de estimación actualizado."
+        exit 498
+    }
+}
+if rowsof(EE_DESC) != 21 | colsof(EE_DESC) != 6 | ///
+    rowsof(EE_SCALE) != 3 | colsof(EE_SCALE) != 6 | ///
+    rowsof(EE_ETA) < 4 | colsof(EE_ETA) != 16 | ///
+    rowsof(EE_MOR) < 4 | colsof(EE_MOR) != 12 | ///
+    rowsof(EE_TECH) != 4 | colsof(EE_TECH) != 3 {
+    display as error "Las dimensiones de las matrices no son las esperadas."
+    exit 498
 }
 
 * Los archivos se crean primero en temporales; se copian al final.
-tempname fh Be Ve Bm Vm
+tempname fh
 tempfile td te tp tm ts tt
 local nobs = e(N)
 local df = e(df_r)
@@ -60,48 +75,27 @@ file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(9
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "textbf{Variables (datos anuales)} & " (char(92)) "textbf{N} & " (char(92)) "textbf{Mediana} & " (char(92)) "textbf{Media} & " (char(92)) "textbf{DE} & " (char(92)) "textbf{Mínimo} & " (char(92)) "textbf{Máximo} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-quietly summarize cto if e(sample), detail
-file write `fh' "Costo total (mill. S/) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize y1 if e(sample), detail
-file write `fh' "Volumen producido (mill. m" (char(36)) "^3" (char(36)) ") & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize w1 if e(sample), detail
-file write `fh' "Precio del trabajo (S/ trab./mes) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize w2 if e(sample), detail
-file write `fh' "Precio del capital (tasa anual) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize w3 if e(sample), detail
-file write `fh' "Precio terceros (S/ m" (char(36)) "^3" (char(36)) ") & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize w4 if e(sample), detail
-file write `fh' "Precio resto insumos (S/ m" (char(36)) "^3" (char(36)) ") & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize z1 if e(sample), detail
-file write `fh' "Conexiones (miles) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize z2 if e(sample), detail
-file write `fh' "Área servida (km" (char(36)) "^2" (char(36)) ") & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize z3 if e(sample), detail
-file write `fh' "Micromedición (" (char(92)) "%) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize z4 if e(sample), detail
-file write `fh' "Continuidad (h/día) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize z5 if e(sample), detail
-file write `fh' "Agua no facturada (" (char(92)) "%) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize region_sierra if e(sample), detail
-file write `fh' "Región Sierra (dummy) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize region_selva if e(sample), detail
-file write `fh' "Región Selva (dummy) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize dummy_tar_gt_0 if e(sample), detail
-file write `fh' "Tratamiento aguas (dummy) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize dummy_tar_gt_60 if e(sample), detail
-file write `fh' "Tratamiento " (char(36)) ">60" (char(36)) (char(92)) "% (dummy) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize d_sup if e(sample), detail
-file write `fh' "Fuente superficial (dummy) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize d_sub if e(sample), detail
-file write `fh' "Fuente subterránea (dummy) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize S1 if e(sample), detail
-file write `fh' "Cuota trabajo (proporción) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize S2 if e(sample), detail
-file write `fh' "Cuota capital (proporción) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize S3 if e(sample), detail
-file write `fh' "Cuota terceros (proporción) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize S4 if e(sample), detail
-file write `fh' "Cuota resto insumos (proporción) & " (strtrim(string(r(N),"%10.0f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(mean),"%10.2f"))) " & " (strtrim(string(r(sd),"%10.2f"))) " & " (strtrim(string(r(min),"%10.2f"))) " & " (strtrim(string(r(max),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Costo total (mill. S/) & " (strtrim(string(el(EE_DESC,1,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,1,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,1,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,1,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,1,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,1,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Volumen producido (mill. m" (char(36)) "^3" (char(36)) ") & " (strtrim(string(el(EE_DESC,2,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,2,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,2,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,2,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,2,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,2,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Precio del trabajo (S/ trab./mes) & " (strtrim(string(el(EE_DESC,3,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,3,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,3,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,3,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,3,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,3,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Precio del capital (tasa anual) & " (strtrim(string(el(EE_DESC,4,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,4,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,4,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,4,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,4,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,4,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Precio terceros (S/ m" (char(36)) "^3" (char(36)) ") & " (strtrim(string(el(EE_DESC,5,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,5,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,5,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,5,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,5,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,5,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Precio resto insumos (S/ m" (char(36)) "^3" (char(36)) ") & " (strtrim(string(el(EE_DESC,6,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,6,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,6,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,6,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,6,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,6,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Conexiones (miles) & " (strtrim(string(el(EE_DESC,7,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,7,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,7,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,7,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,7,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,7,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Área servida (km" (char(36)) "^2" (char(36)) ") & " (strtrim(string(el(EE_DESC,8,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,8,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,8,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,8,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,8,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,8,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Micromedición (" (char(92)) "%) & " (strtrim(string(el(EE_DESC,9,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,9,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,9,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,9,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,9,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,9,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Continuidad (h/día) & " (strtrim(string(el(EE_DESC,10,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,10,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,10,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,10,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,10,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,10,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Agua no facturada (" (char(92)) "%) & " (strtrim(string(el(EE_DESC,11,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,11,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,11,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,11,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,11,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,11,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Región Sierra (dummy) & " (strtrim(string(el(EE_DESC,12,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,12,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,12,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,12,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,12,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,12,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Región Selva (dummy) & " (strtrim(string(el(EE_DESC,13,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,13,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,13,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,13,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,13,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,13,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Tratamiento aguas (dummy) & " (strtrim(string(el(EE_DESC,14,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,14,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,14,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,14,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,14,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,14,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Tratamiento " (char(36)) ">60" (char(36)) (char(92)) "% (dummy) & " (strtrim(string(el(EE_DESC,15,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,15,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,15,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,15,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,15,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,15,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Fuente superficial (dummy) & " (strtrim(string(el(EE_DESC,16,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,16,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,16,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,16,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,16,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,16,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Fuente subterránea (dummy) & " (strtrim(string(el(EE_DESC,17,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,17,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,17,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,17,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,17,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,17,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Cuota trabajo (proporción) & " (strtrim(string(el(EE_DESC,18,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,18,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,18,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,18,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,18,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,18,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Cuota capital (proporción) & " (strtrim(string(el(EE_DESC,19,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,19,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,19,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,19,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,19,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,19,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Cuota terceros (proporción) & " (strtrim(string(el(EE_DESC,20,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,20,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,20,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,20,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,20,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,20,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+file write `fh' "Cuota resto insumos (proporción) & " (strtrim(string(el(EE_DESC,21,1),"%10.0f"))) " & " (strtrim(string(el(EE_DESC,21,2),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,21,3),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,21,4),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,21,5),"%10.2f"))) " & " (strtrim(string(el(EE_DESC,21,6),"%10.2f"))) " " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "end{tabular*}" _n
 file write `fh' (char(92)) "vspace{0.2cm}" _n
@@ -164,64 +158,7 @@ file write `fh' (char(92)) "end{tabular}" _n
 file write `fh' (char(92)) "end{table}" _n
 file close `fh'
 
-* 3-4. Recuperar las elasticidades y sus varianzas con método delta
-local s1 "_b[S1:_cons]"
-local s2 "_b[S2:_cons]"
-local s3 "_b[S3:_cons]"
-local s4 "(1 - _b[S1:_cons] - _b[S2:_cons] - _b[S3:_cons])"
-
-* Parámetros de precios estimados y recuperados por homogeneidad
-local g11 "_b[ln_C_norm:ln_p1_norm_2]"
-local g12 "_b[ln_C_norm:ln_p1_norm_ln_p2_norm]"
-local g13 "_b[ln_C_norm:ln_p1_norm_ln_p3_norm]"
-local g22 "_b[ln_C_norm:ln_p2_norm_2]"
-local g23 "_b[ln_C_norm:ln_p2_norm_ln_p3_norm]"
-local g33 "_b[ln_C_norm:ln_p3_norm_2]"
-local g14 "(-`g11' - `g12' - `g13')"
-local g24 "(-`g12' - `g22' - `g23')"
-local g34 "(-`g13' - `g23' - `g33')"
-local g44 "(`g11' + `g22' + `g33' + 2*(`g12' + `g13' + `g23'))"
-
-* A. Elasticidades-precio de demanda condicionada
-nlcom ///
-    (eta_11: `g11'/`s1' + `s1' - 1) ///
-    (eta_12: `g12'/`s1' + `s2') ///
-    (eta_13: `g13'/`s1' + `s3') ///
-    (eta_14: `g14'/`s1' + `s4') ///
-    (eta_21: `g12'/`s2' + `s1') ///
-    (eta_22: `g22'/`s2' + `s2' - 1) ///
-    (eta_23: `g23'/`s2' + `s3') ///
-    (eta_24: `g24'/`s2' + `s4') ///
-    (eta_31: `g13'/`s3' + `s1') ///
-    (eta_32: `g23'/`s3' + `s2') ///
-    (eta_33: `g33'/`s3' + `s3' - 1) ///
-    (eta_34: `g34'/`s3' + `s4') ///
-    (eta_41: `g14'/`s4' + `s1') ///
-    (eta_42: `g24'/`s4' + `s2') ///
-    (eta_43: `g34'/`s4' + `s3') ///
-    (eta_44: `g44'/`s4' + `s4' - 1)
-
-matrix `Be' = r(b)
-matrix `Ve' = r(V)
-
-* B. Elasticidades de Morishima: M_ij = eta_ij - eta_jj
-nlcom ///
-    (M_12: (`g12'/`s1' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
-    (M_13: (`g13'/`s1' + `s3') - (`g33'/`s3' + `s3' - 1)) ///
-    (M_14: (`g14'/`s1' + `s4') - (`g44'/`s4' + `s4' - 1)) ///
-    (M_21: (`g12'/`s2' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
-    (M_23: (`g23'/`s2' + `s3') - (`g33'/`s3' + `s3' - 1)) ///
-    (M_24: (`g24'/`s2' + `s4') - (`g44'/`s4' + `s4' - 1)) ///
-    (M_31: (`g13'/`s3' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
-    (M_32: (`g23'/`s3' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
-    (M_34: (`g34'/`s3' + `s4') - (`g44'/`s4' + `s4' - 1)) ///
-    (M_41: (`g14'/`s4' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
-    (M_42: (`g24'/`s4' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
-    (M_43: (`g34'/`s4' + `s3') - (`g33'/`s3' + `s3' - 1))
-
-matrix `Bm' = r(b)
-matrix `Vm' = r(V)
-
+* 3-4. Exportar las matrices de elasticidades calculadas en la estimación
 file open `fh' using "`tp'", write text replace
 file write `fh' (char(92)) "begin{table*}[htbp]" _n
 file write `fh' (char(92)) "centering" _n
@@ -232,14 +169,14 @@ file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(9
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "textbf{Insumos} & " (char(92)) "textbf{Trabajo} & " (char(92)) "textbf{Capital} & " (char(92)) "textbf{Terceros} & " (char(92)) "textbf{Resto} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' "Trabajo" " & " (strtrim(string(el(`Be',1,1),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,1)/sqrt(el(`Ve',1,1))))),"",cond(2*normal(-abs(el(`Be',1,1)/sqrt(el(`Ve',1,1))))<.01,"***",cond(2*normal(-abs(el(`Be',1,1)/sqrt(el(`Ve',1,1))))<.05,"**",cond(2*normal(-abs(el(`Be',1,1)/sqrt(el(`Ve',1,1))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,2),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,2)/sqrt(el(`Ve',2,2))))),"",cond(2*normal(-abs(el(`Be',1,2)/sqrt(el(`Ve',2,2))))<.01,"***",cond(2*normal(-abs(el(`Be',1,2)/sqrt(el(`Ve',2,2))))<.05,"**",cond(2*normal(-abs(el(`Be',1,2)/sqrt(el(`Ve',2,2))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,3),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,3)/sqrt(el(`Ve',3,3))))),"",cond(2*normal(-abs(el(`Be',1,3)/sqrt(el(`Ve',3,3))))<.01,"***",cond(2*normal(-abs(el(`Be',1,3)/sqrt(el(`Ve',3,3))))<.05,"**",cond(2*normal(-abs(el(`Be',1,3)/sqrt(el(`Ve',3,3))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,4),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,4)/sqrt(el(`Ve',4,4))))),"",cond(2*normal(-abs(el(`Be',1,4)/sqrt(el(`Ve',4,4))))<.01,"***",cond(2*normal(-abs(el(`Be',1,4)/sqrt(el(`Ve',4,4))))<.05,"**",cond(2*normal(-abs(el(`Be',1,4)/sqrt(el(`Ve',4,4))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Ve',1,1)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',2,2)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',3,3)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',4,4)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
-file write `fh' "Capital" " & " (strtrim(string(el(`Be',1,5),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,5)/sqrt(el(`Ve',5,5))))),"",cond(2*normal(-abs(el(`Be',1,5)/sqrt(el(`Ve',5,5))))<.01,"***",cond(2*normal(-abs(el(`Be',1,5)/sqrt(el(`Ve',5,5))))<.05,"**",cond(2*normal(-abs(el(`Be',1,5)/sqrt(el(`Ve',5,5))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,6),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,6)/sqrt(el(`Ve',6,6))))),"",cond(2*normal(-abs(el(`Be',1,6)/sqrt(el(`Ve',6,6))))<.01,"***",cond(2*normal(-abs(el(`Be',1,6)/sqrt(el(`Ve',6,6))))<.05,"**",cond(2*normal(-abs(el(`Be',1,6)/sqrt(el(`Ve',6,6))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,7),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,7)/sqrt(el(`Ve',7,7))))),"",cond(2*normal(-abs(el(`Be',1,7)/sqrt(el(`Ve',7,7))))<.01,"***",cond(2*normal(-abs(el(`Be',1,7)/sqrt(el(`Ve',7,7))))<.05,"**",cond(2*normal(-abs(el(`Be',1,7)/sqrt(el(`Ve',7,7))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,8),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,8)/sqrt(el(`Ve',8,8))))),"",cond(2*normal(-abs(el(`Be',1,8)/sqrt(el(`Ve',8,8))))<.01,"***",cond(2*normal(-abs(el(`Be',1,8)/sqrt(el(`Ve',8,8))))<.05,"**",cond(2*normal(-abs(el(`Be',1,8)/sqrt(el(`Ve',8,8))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Ve',5,5)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',6,6)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',7,7)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',8,8)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
-file write `fh' "Terceros" " & " (strtrim(string(el(`Be',1,9),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,9)/sqrt(el(`Ve',9,9))))),"",cond(2*normal(-abs(el(`Be',1,9)/sqrt(el(`Ve',9,9))))<.01,"***",cond(2*normal(-abs(el(`Be',1,9)/sqrt(el(`Ve',9,9))))<.05,"**",cond(2*normal(-abs(el(`Be',1,9)/sqrt(el(`Ve',9,9))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,10),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,10)/sqrt(el(`Ve',10,10))))),"",cond(2*normal(-abs(el(`Be',1,10)/sqrt(el(`Ve',10,10))))<.01,"***",cond(2*normal(-abs(el(`Be',1,10)/sqrt(el(`Ve',10,10))))<.05,"**",cond(2*normal(-abs(el(`Be',1,10)/sqrt(el(`Ve',10,10))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,11),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,11)/sqrt(el(`Ve',11,11))))),"",cond(2*normal(-abs(el(`Be',1,11)/sqrt(el(`Ve',11,11))))<.01,"***",cond(2*normal(-abs(el(`Be',1,11)/sqrt(el(`Ve',11,11))))<.05,"**",cond(2*normal(-abs(el(`Be',1,11)/sqrt(el(`Ve',11,11))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,12),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,12)/sqrt(el(`Ve',12,12))))),"",cond(2*normal(-abs(el(`Be',1,12)/sqrt(el(`Ve',12,12))))<.01,"***",cond(2*normal(-abs(el(`Be',1,12)/sqrt(el(`Ve',12,12))))<.05,"**",cond(2*normal(-abs(el(`Be',1,12)/sqrt(el(`Ve',12,12))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Ve',9,9)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',10,10)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',11,11)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',12,12)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
-file write `fh' "Resto" " & " (strtrim(string(el(`Be',1,13),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,13)/sqrt(el(`Ve',13,13))))),"",cond(2*normal(-abs(el(`Be',1,13)/sqrt(el(`Ve',13,13))))<.01,"***",cond(2*normal(-abs(el(`Be',1,13)/sqrt(el(`Ve',13,13))))<.05,"**",cond(2*normal(-abs(el(`Be',1,13)/sqrt(el(`Ve',13,13))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,14),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,14)/sqrt(el(`Ve',14,14))))),"",cond(2*normal(-abs(el(`Be',1,14)/sqrt(el(`Ve',14,14))))<.01,"***",cond(2*normal(-abs(el(`Be',1,14)/sqrt(el(`Ve',14,14))))<.05,"**",cond(2*normal(-abs(el(`Be',1,14)/sqrt(el(`Ve',14,14))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,15),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,15)/sqrt(el(`Ve',15,15))))),"",cond(2*normal(-abs(el(`Be',1,15)/sqrt(el(`Ve',15,15))))<.01,"***",cond(2*normal(-abs(el(`Be',1,15)/sqrt(el(`Ve',15,15))))<.05,"**",cond(2*normal(-abs(el(`Be',1,15)/sqrt(el(`Ve',15,15))))<.10,"*",""))))) " & " (strtrim(string(el(`Be',1,16),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Be',1,16)/sqrt(el(`Ve',16,16))))),"",cond(2*normal(-abs(el(`Be',1,16)/sqrt(el(`Ve',16,16))))<.01,"***",cond(2*normal(-abs(el(`Be',1,16)/sqrt(el(`Ve',16,16))))<.05,"**",cond(2*normal(-abs(el(`Be',1,16)/sqrt(el(`Ve',16,16))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Ve',13,13)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',14,14)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',15,15)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Ve',16,16)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Trabajo" " & " (strtrim(string(el(EE_ETA,1,1),"%10.3f"))) (cond(missing(el(EE_ETA,4,1)),"",cond(el(EE_ETA,4,1)<.01,"***",cond(el(EE_ETA,4,1)<.05,"**",cond(el(EE_ETA,4,1)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,2),"%10.3f"))) (cond(missing(el(EE_ETA,4,2)),"",cond(el(EE_ETA,4,2)<.01,"***",cond(el(EE_ETA,4,2)<.05,"**",cond(el(EE_ETA,4,2)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,3),"%10.3f"))) (cond(missing(el(EE_ETA,4,3)),"",cond(el(EE_ETA,4,3)<.01,"***",cond(el(EE_ETA,4,3)<.05,"**",cond(el(EE_ETA,4,3)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,4),"%10.3f"))) (cond(missing(el(EE_ETA,4,4)),"",cond(el(EE_ETA,4,4)<.01,"***",cond(el(EE_ETA,4,4)<.05,"**",cond(el(EE_ETA,4,4)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_ETA,2,1),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,2),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,3),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,4),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Capital" " & " (strtrim(string(el(EE_ETA,1,5),"%10.3f"))) (cond(missing(el(EE_ETA,4,5)),"",cond(el(EE_ETA,4,5)<.01,"***",cond(el(EE_ETA,4,5)<.05,"**",cond(el(EE_ETA,4,5)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,6),"%10.3f"))) (cond(missing(el(EE_ETA,4,6)),"",cond(el(EE_ETA,4,6)<.01,"***",cond(el(EE_ETA,4,6)<.05,"**",cond(el(EE_ETA,4,6)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,7),"%10.3f"))) (cond(missing(el(EE_ETA,4,7)),"",cond(el(EE_ETA,4,7)<.01,"***",cond(el(EE_ETA,4,7)<.05,"**",cond(el(EE_ETA,4,7)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,8),"%10.3f"))) (cond(missing(el(EE_ETA,4,8)),"",cond(el(EE_ETA,4,8)<.01,"***",cond(el(EE_ETA,4,8)<.05,"**",cond(el(EE_ETA,4,8)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_ETA,2,5),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,6),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,7),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,8),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Terceros" " & " (strtrim(string(el(EE_ETA,1,9),"%10.3f"))) (cond(missing(el(EE_ETA,4,9)),"",cond(el(EE_ETA,4,9)<.01,"***",cond(el(EE_ETA,4,9)<.05,"**",cond(el(EE_ETA,4,9)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,10),"%10.3f"))) (cond(missing(el(EE_ETA,4,10)),"",cond(el(EE_ETA,4,10)<.01,"***",cond(el(EE_ETA,4,10)<.05,"**",cond(el(EE_ETA,4,10)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,11),"%10.3f"))) (cond(missing(el(EE_ETA,4,11)),"",cond(el(EE_ETA,4,11)<.01,"***",cond(el(EE_ETA,4,11)<.05,"**",cond(el(EE_ETA,4,11)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,12),"%10.3f"))) (cond(missing(el(EE_ETA,4,12)),"",cond(el(EE_ETA,4,12)<.01,"***",cond(el(EE_ETA,4,12)<.05,"**",cond(el(EE_ETA,4,12)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_ETA,2,9),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,10),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,11),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,12),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Resto" " & " (strtrim(string(el(EE_ETA,1,13),"%10.3f"))) (cond(missing(el(EE_ETA,4,13)),"",cond(el(EE_ETA,4,13)<.01,"***",cond(el(EE_ETA,4,13)<.05,"**",cond(el(EE_ETA,4,13)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,14),"%10.3f"))) (cond(missing(el(EE_ETA,4,14)),"",cond(el(EE_ETA,4,14)<.01,"***",cond(el(EE_ETA,4,14)<.05,"**",cond(el(EE_ETA,4,14)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,15),"%10.3f"))) (cond(missing(el(EE_ETA,4,15)),"",cond(el(EE_ETA,4,15)<.01,"***",cond(el(EE_ETA,4,15)<.05,"**",cond(el(EE_ETA,4,15)<.10,"*",""))))) " & " (strtrim(string(el(EE_ETA,1,16),"%10.3f"))) (cond(missing(el(EE_ETA,4,16)),"",cond(el(EE_ETA,4,16)<.01,"***",cond(el(EE_ETA,4,16)<.05,"**",cond(el(EE_ETA,4,16)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_ETA,2,13),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,14),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,15),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_ETA,2,16),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "end{tabular*}" _n
 file write `fh' (char(92)) "vspace{1mm}" _n
@@ -261,14 +198,14 @@ file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(9
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "textbf{Insumos} & " (char(92)) "textbf{Trabajo} & " (char(92)) "textbf{Capital} & " (char(92)) "textbf{Terceros} & " (char(92)) "textbf{Resto} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' "Trabajo" " & " "--" " & " (strtrim(string(el(`Bm',1,1),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,1)/sqrt(el(`Vm',1,1))))),"",cond(2*normal(-abs(el(`Bm',1,1)/sqrt(el(`Vm',1,1))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,1)/sqrt(el(`Vm',1,1))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,1)/sqrt(el(`Vm',1,1))))<.10,"*",""))))) " & " (strtrim(string(el(`Bm',1,2),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,2)/sqrt(el(`Vm',2,2))))),"",cond(2*normal(-abs(el(`Bm',1,2)/sqrt(el(`Vm',2,2))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,2)/sqrt(el(`Vm',2,2))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,2)/sqrt(el(`Vm',2,2))))<.10,"*",""))))) " & " (strtrim(string(el(`Bm',1,3),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,3)/sqrt(el(`Vm',3,3))))),"",cond(2*normal(-abs(el(`Bm',1,3)/sqrt(el(`Vm',3,3))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,3)/sqrt(el(`Vm',3,3))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,3)/sqrt(el(`Vm',3,3))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "" " & " "(" (strtrim(string(sqrt(el(`Vm',1,1)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Vm',2,2)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Vm',3,3)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
-file write `fh' "Capital" " & " (strtrim(string(el(`Bm',1,4),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,4)/sqrt(el(`Vm',4,4))))),"",cond(2*normal(-abs(el(`Bm',1,4)/sqrt(el(`Vm',4,4))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,4)/sqrt(el(`Vm',4,4))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,4)/sqrt(el(`Vm',4,4))))<.10,"*",""))))) " & " "--" " & " (strtrim(string(el(`Bm',1,5),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,5)/sqrt(el(`Vm',5,5))))),"",cond(2*normal(-abs(el(`Bm',1,5)/sqrt(el(`Vm',5,5))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,5)/sqrt(el(`Vm',5,5))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,5)/sqrt(el(`Vm',5,5))))<.10,"*",""))))) " & " (strtrim(string(el(`Bm',1,6),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,6)/sqrt(el(`Vm',6,6))))),"",cond(2*normal(-abs(el(`Bm',1,6)/sqrt(el(`Vm',6,6))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,6)/sqrt(el(`Vm',6,6))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,6)/sqrt(el(`Vm',6,6))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Vm',4,4)),"%10.3f"))) ")" " & " "" " & " "(" (strtrim(string(sqrt(el(`Vm',5,5)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Vm',6,6)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
-file write `fh' "Terceros" " & " (strtrim(string(el(`Bm',1,7),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,7)/sqrt(el(`Vm',7,7))))),"",cond(2*normal(-abs(el(`Bm',1,7)/sqrt(el(`Vm',7,7))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,7)/sqrt(el(`Vm',7,7))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,7)/sqrt(el(`Vm',7,7))))<.10,"*",""))))) " & " (strtrim(string(el(`Bm',1,8),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,8)/sqrt(el(`Vm',8,8))))),"",cond(2*normal(-abs(el(`Bm',1,8)/sqrt(el(`Vm',8,8))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,8)/sqrt(el(`Vm',8,8))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,8)/sqrt(el(`Vm',8,8))))<.10,"*",""))))) " & " "--" " & " (strtrim(string(el(`Bm',1,9),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,9)/sqrt(el(`Vm',9,9))))),"",cond(2*normal(-abs(el(`Bm',1,9)/sqrt(el(`Vm',9,9))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,9)/sqrt(el(`Vm',9,9))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,9)/sqrt(el(`Vm',9,9))))<.10,"*",""))))) " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Vm',7,7)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Vm',8,8)),"%10.3f"))) ")" " & " "" " & " "(" (strtrim(string(sqrt(el(`Vm',9,9)),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
-file write `fh' "Resto" " & " (strtrim(string(el(`Bm',1,10),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,10)/sqrt(el(`Vm',10,10))))),"",cond(2*normal(-abs(el(`Bm',1,10)/sqrt(el(`Vm',10,10))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,10)/sqrt(el(`Vm',10,10))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,10)/sqrt(el(`Vm',10,10))))<.10,"*",""))))) " & " (strtrim(string(el(`Bm',1,11),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,11)/sqrt(el(`Vm',11,11))))),"",cond(2*normal(-abs(el(`Bm',1,11)/sqrt(el(`Vm',11,11))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,11)/sqrt(el(`Vm',11,11))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,11)/sqrt(el(`Vm',11,11))))<.10,"*",""))))) " & " (strtrim(string(el(`Bm',1,12),"%10.3f"))) (cond(missing(2*normal(-abs(el(`Bm',1,12)/sqrt(el(`Vm',12,12))))),"",cond(2*normal(-abs(el(`Bm',1,12)/sqrt(el(`Vm',12,12))))<.01,"***",cond(2*normal(-abs(el(`Bm',1,12)/sqrt(el(`Vm',12,12))))<.05,"**",cond(2*normal(-abs(el(`Bm',1,12)/sqrt(el(`Vm',12,12))))<.10,"*",""))))) " & " "--" " " (char(92)) (char(92)) _n
-file write `fh' " " " & " "(" (strtrim(string(sqrt(el(`Vm',10,10)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Vm',11,11)),"%10.3f"))) ")" " & " "(" (strtrim(string(sqrt(el(`Vm',12,12)),"%10.3f"))) ")" " & " "" " " (char(92)) (char(92)) _n
+file write `fh' "Trabajo" " & " "--" " & " (strtrim(string(el(EE_MOR,1,1),"%10.3f"))) (cond(missing(el(EE_MOR,4,1)),"",cond(el(EE_MOR,4,1)<.01,"***",cond(el(EE_MOR,4,1)<.05,"**",cond(el(EE_MOR,4,1)<.10,"*",""))))) " & " (strtrim(string(el(EE_MOR,1,2),"%10.3f"))) (cond(missing(el(EE_MOR,4,2)),"",cond(el(EE_MOR,4,2)<.01,"***",cond(el(EE_MOR,4,2)<.05,"**",cond(el(EE_MOR,4,2)<.10,"*",""))))) " & " (strtrim(string(el(EE_MOR,1,3),"%10.3f"))) (cond(missing(el(EE_MOR,4,3)),"",cond(el(EE_MOR,4,3)<.01,"***",cond(el(EE_MOR,4,3)<.05,"**",cond(el(EE_MOR,4,3)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "" " & " "(" (strtrim(string(el(EE_MOR,2,1),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_MOR,2,2),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_MOR,2,3),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Capital" " & " (strtrim(string(el(EE_MOR,1,4),"%10.3f"))) (cond(missing(el(EE_MOR,4,4)),"",cond(el(EE_MOR,4,4)<.01,"***",cond(el(EE_MOR,4,4)<.05,"**",cond(el(EE_MOR,4,4)<.10,"*",""))))) " & " "--" " & " (strtrim(string(el(EE_MOR,1,5),"%10.3f"))) (cond(missing(el(EE_MOR,4,5)),"",cond(el(EE_MOR,4,5)<.01,"***",cond(el(EE_MOR,4,5)<.05,"**",cond(el(EE_MOR,4,5)<.10,"*",""))))) " & " (strtrim(string(el(EE_MOR,1,6),"%10.3f"))) (cond(missing(el(EE_MOR,4,6)),"",cond(el(EE_MOR,4,6)<.01,"***",cond(el(EE_MOR,4,6)<.05,"**",cond(el(EE_MOR,4,6)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_MOR,2,4),"%10.3f"))) ")" " & " "" " & " "(" (strtrim(string(el(EE_MOR,2,5),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_MOR,2,6),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Terceros" " & " (strtrim(string(el(EE_MOR,1,7),"%10.3f"))) (cond(missing(el(EE_MOR,4,7)),"",cond(el(EE_MOR,4,7)<.01,"***",cond(el(EE_MOR,4,7)<.05,"**",cond(el(EE_MOR,4,7)<.10,"*",""))))) " & " (strtrim(string(el(EE_MOR,1,8),"%10.3f"))) (cond(missing(el(EE_MOR,4,8)),"",cond(el(EE_MOR,4,8)<.01,"***",cond(el(EE_MOR,4,8)<.05,"**",cond(el(EE_MOR,4,8)<.10,"*",""))))) " & " "--" " & " (strtrim(string(el(EE_MOR,1,9),"%10.3f"))) (cond(missing(el(EE_MOR,4,9)),"",cond(el(EE_MOR,4,9)<.01,"***",cond(el(EE_MOR,4,9)<.05,"**",cond(el(EE_MOR,4,9)<.10,"*",""))))) " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_MOR,2,7),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_MOR,2,8),"%10.3f"))) ")" " & " "" " & " "(" (strtrim(string(el(EE_MOR,2,9),"%10.3f"))) ")" " " (char(92)) (char(92)) _n
+file write `fh' "Resto" " & " (strtrim(string(el(EE_MOR,1,10),"%10.3f"))) (cond(missing(el(EE_MOR,4,10)),"",cond(el(EE_MOR,4,10)<.01,"***",cond(el(EE_MOR,4,10)<.05,"**",cond(el(EE_MOR,4,10)<.10,"*",""))))) " & " (strtrim(string(el(EE_MOR,1,11),"%10.3f"))) (cond(missing(el(EE_MOR,4,11)),"",cond(el(EE_MOR,4,11)<.01,"***",cond(el(EE_MOR,4,11)<.05,"**",cond(el(EE_MOR,4,11)<.10,"*",""))))) " & " (strtrim(string(el(EE_MOR,1,12),"%10.3f"))) (cond(missing(el(EE_MOR,4,12)),"",cond(el(EE_MOR,4,12)<.01,"***",cond(el(EE_MOR,4,12)<.05,"**",cond(el(EE_MOR,4,12)<.10,"*",""))))) " & " "--" " " (char(92)) (char(92)) _n
+file write `fh' " " " & " "(" (strtrim(string(el(EE_MOR,2,10),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_MOR,2,11),"%10.3f"))) ")" " & " "(" (strtrim(string(el(EE_MOR,2,12),"%10.3f"))) ")" " & " "" " " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "end{tabular*}" _n
 file write `fh' (char(92)) "vspace{1mm}" _n
@@ -291,15 +228,12 @@ file write `fh' (char(92)) "begin{tabular}{lccccc}" _n
 file write `fh' (char(92)) "hline" _n
 file write `fh' " & P10 & P25 & P50 & P75 & P90 " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-quietly summarize EPD if e(sample), detail
-local n_EPD = r(N)
-file write `fh' "Densidad de producción (" (char(36)) "E_{PD}" (char(36)) ")" " & " (strtrim(string(r(p10),"%10.2f"))) " & " (strtrim(string(r(p25),"%10.2f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(p75),"%10.2f"))) " & " (strtrim(string(r(p90),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize ECD if e(sample), detail
-local n_ECD = r(N)
-file write `fh' "Densidad de clientes (" (char(36)) "E_{CD}" (char(36)) ")" " & " (strtrim(string(r(p10),"%10.2f"))) " & " (strtrim(string(r(p25),"%10.2f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(p75),"%10.2f"))) " & " (strtrim(string(r(p90),"%10.2f"))) " " (char(92)) (char(92)) _n
-quietly summarize ES if e(sample), detail
-local n_ES = r(N)
-file write `fh' "Economías de escala (" (char(36)) "E_S" (char(36)) ")" " & " (strtrim(string(r(p10),"%10.2f"))) " & " (strtrim(string(r(p25),"%10.2f"))) " & " (strtrim(string(r(p50),"%10.2f"))) " & " (strtrim(string(r(p75),"%10.2f"))) " & " (strtrim(string(r(p90),"%10.2f"))) " " (char(92)) (char(92)) _n
+local n_EPD = el(EE_SCALE,1,1)
+file write `fh' "Densidad de producción (" (char(36)) "E_{PD}" (char(36)) ")" " & " (strtrim(string(el(EE_SCALE,1,2),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,1,3),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,1,4),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,1,5),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,1,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+local n_ECD = el(EE_SCALE,2,1)
+file write `fh' "Densidad de clientes (" (char(36)) "E_{CD}" (char(36)) ")" " & " (strtrim(string(el(EE_SCALE,2,2),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,2,3),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,2,4),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,2,5),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,2,6),"%10.2f"))) " " (char(92)) (char(92)) _n
+local n_ES = el(EE_SCALE,3,1)
+file write `fh' "Economías de escala (" (char(36)) "E_S" (char(36)) ")" " & " (strtrim(string(el(EE_SCALE,3,2),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,3,3),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,3,4),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,3,5),"%10.2f"))) " & " (strtrim(string(el(EE_SCALE,3,6),"%10.2f"))) " " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "multicolumn{6}{l}{" (char(92)) "footnotesize Observaciones válidas: EPD = " (strtrim(string(`n_EPD',"%8.0f"))) ", ECD = " (strtrim(string(`n_ECD',"%8.0f"))) ", ES = " (strtrim(string(`n_ES',"%8.0f"))) ".} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "multicolumn{6}{l}{" (char(92)) "footnotesize Fuente: Elaboración propia a partir de los resultados del modelo.}" _n
@@ -318,51 +252,35 @@ file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(9
 file write `fh' (char(92)) "hline" _n
 file write `fh' "Restricción (hipótesis nula) & Definición & Estadístico & Probabilidad " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-quietly test ([ln_C_norm]ln_p1_norm_t = 0) ///
-    ([ln_C_norm]ln_p2_norm_t = 0) ///
-    ([ln_C_norm]ln_p3_norm_t = 0)
-local p = r(p)
-local stat = r(F)
+local p = el(EE_TECH,1,3)
+local stat = el(EE_TECH,1,1)
 local kind "F"
 if missing(`stat') {
-    local stat = r(chi2)
+    local stat = el(EE_TECH,1,2)
     local kind "chi2"
 }
 file write `fh' "Ausencia de cambio tecnológico sesgado hacia insumos & " (char(36)) (char(92)) "varphi_{p1t}=" (char(92)) "varphi_{p2t}=" (char(92)) "varphi_{p3t}=0" (char(36)) " & " (cond("`kind'"=="F","F ",char(36)+char(92)+"chi^2"+char(36)+" ")) (strtrim(string(`stat',"%10.2f"))) " & " (cond(`p'<.001,char(36)+char(60)+"0.001"+char(36),strtrim(string(`p',"%7.3f")))) " " (char(92)) (char(92)) _n
-quietly test ([ln_C_norm]ln_y1_norm_t = 0) ///
-    ([ln_C_norm]ln_z1_norm_t = 0) ///
-    ([ln_C_norm]ln_z2_norm_t = 0)
-local p = r(p)
-local stat = r(F)
+local p = el(EE_TECH,2,3)
+local stat = el(EE_TECH,2,1)
 local kind "F"
 if missing(`stat') {
-    local stat = r(chi2)
+    local stat = el(EE_TECH,2,2)
     local kind "chi2"
 }
 file write `fh' "Ausencia de interacción tecnológica con la estructura del sistema & " (char(36)) (char(92)) "lambda_{yt}=" (char(92)) "psi_{z1t}=" (char(92)) "psi_{z2t}=0" (char(36)) " & " (cond("`kind'"=="F","F ",char(36)+char(92)+"chi^2"+char(36)+" ")) (strtrim(string(`stat',"%10.2f"))) " & " (cond(`p'<.001,char(36)+char(60)+"0.001"+char(36),strtrim(string(`p',"%7.3f")))) " " (char(92)) (char(92)) _n
-quietly test ([ln_C_norm]t = 0) ///
-    ([ln_C_norm]t2 = 0)
-local p = r(p)
-local stat = r(F)
+local p = el(EE_TECH,3,3)
+local stat = el(EE_TECH,3,1)
 local kind "F"
 if missing(`stat') {
-    local stat = r(chi2)
+    local stat = el(EE_TECH,3,2)
     local kind "chi2"
 }
 file write `fh' "Ausencia del componente neutral & " (char(36)) (char(92)) "delta_t=" (char(92)) "delta_{tt}=0" (char(36)) " & " (cond("`kind'"=="F","F ",char(36)+char(92)+"chi^2"+char(36)+" ")) (strtrim(string(`stat',"%10.2f"))) " & " (cond(`p'<.001,char(36)+char(60)+"0.001"+char(36),strtrim(string(`p',"%7.3f")))) " " (char(92)) (char(92)) _n
-quietly test ([ln_C_norm]t = 0) ///
-    ([ln_C_norm]t2 = 0) ///
-    ([ln_C_norm]ln_y1_norm_t = 0) ///
-    ([ln_C_norm]ln_p1_norm_t = 0) ///
-    ([ln_C_norm]ln_p2_norm_t = 0) ///
-    ([ln_C_norm]ln_p3_norm_t = 0) ///
-    ([ln_C_norm]ln_z1_norm_t = 0) ///
-    ([ln_C_norm]ln_z2_norm_t = 0)
-local p = r(p)
-local stat = r(F)
+local p = el(EE_TECH,4,3)
+local stat = el(EE_TECH,4,1)
 local kind "F"
 if missing(`stat') {
-    local stat = r(chi2)
+    local stat = el(EE_TECH,4,2)
     local kind "chi2"
 }
 file write `fh' "Ausencia de cambio tecnológico total & Todas las restricciones anteriores & " (cond("`kind'"=="F","F ",char(36)+char(92)+"chi^2"+char(36)+" ")) (strtrim(string(`stat',"%10.2f"))) " & " (cond(`p'<.001,char(36)+char(60)+"0.001"+char(36),strtrim(string(`p',"%7.3f")))) " " (char(92)) (char(92)) _n
