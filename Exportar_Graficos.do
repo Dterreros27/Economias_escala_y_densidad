@@ -14,7 +14,8 @@ local workbook "`c(pwd)'/datos_graficos_desagregado.xlsx"
 preserve
 collapse (count) N_EPD=EPD N_ECD=ECD N_ES=ES ///
     (p50) EPD_mediana=EPD ECD_mediana=ECD ES_p50=ES ///
-    (p25) ES_p25=ES (p75) ES_p75=ES, by(year)
+    (p25) EPD_p25=EPD ECD_p25=ECD ES_p25=ES ///
+    (p75) EPD_p75=EPD ECD_p75=ECD ES_p75=ES, by(year)
 sort year
 list, sep(0)
 assert ES_p25 <= ES_p50 & ES_p50 <= ES_p75 if !missing(ES_p25,ES_p50,ES_p75)
@@ -28,6 +29,31 @@ twoway (rarea ES_p75 ES_p25 year, fcolor(gs12) lcolor(gs12) lwidth(none)) ///
     name(ee_es_evol, replace)
 graph export "`repo'/Imagen/es_evol.png", width(2000) replace
 graph export "`repo'/Imagen/es_evol.pdf", replace
+* Panel de evolución: una escala vertical por indicador y franja P25-P75.
+foreach indicador in EPD ECD ES {
+    local mediana "`indicador'_mediana"
+    local titulo "(a) Densidad de producción"
+    if "`indicador'" == "ECD" local titulo "(b) Densidad de clientes"
+    if "`indicador'" == "ES" {
+        local mediana "ES_p50"
+        local titulo "(c) Economías de escala"
+    }
+    assert `indicador'_p25 <= `mediana' & `mediana' <= `indicador'_p75 ///
+        if !missing(`indicador'_p25,`mediana',`indicador'_p75)
+    twoway (rarea `indicador'_p75 `indicador'_p25 year, fcolor(gs12) lcolor(gs12) lwidth(none)) ///
+        (connected `mediana' year, lcolor(navy) mcolor(navy) msymbol(O) msize(small)), ///
+        yscale(range(1)) ylabel(, format(%5.2f) angle(horizontal) labsize(small)) ///
+        yline(1, lcolor(maroon) lpattern(dash)) ///
+        xlabel(2013 2016 2019 2023, labsize(small)) xtitle("Año", size(small)) ///
+        ytitle("`indicador'", size(small)) title("`titulo'", size(medsmall)) ///
+        legend(off) graphregion(color(white)) plotregion(color(white)) ///
+        scheme(s2color) name(ee_anual_`indicador', replace)
+}
+graph combine ee_anual_EPD ee_anual_ECD ee_anual_ES, cols(3) xcommon ///
+    xsize(10) ysize(3.5) graphregion(color(white)) imargin(1 1 1 1) ///
+    scheme(s2color) name(ee_panel_anual, replace)
+graph export "`repo'/Imagen/economias_evol.png", width(3000) replace
+graph export "`repo'/Imagen/economias_evol.pdf", replace
 capture noisily export excel using "`workbook'", sheet("escala_anual") firstrow(variables) replace
 if _rc display as error "No se pudo guardar Excel de gráficos; revise si está abierto."
 restore
@@ -67,6 +93,49 @@ twoway (scatter ES z1 if z1>0 & z1<., msymbol(O) msize(vsmall) mcolor(navy%50)),
     scheme(s2color) name(ee_es_conexiones, replace)
 graph export "`repo'/Imagen/es_conexiones.png", width(2000) replace
 graph export "`repo'/Imagen/es_conexiones.pdf", replace
+* Paneles comparables de dispersión: muestra SUR y eje X común dentro
+* de cada figura; se omiten valores no válidos de cada indicador.
+* Las escalas verticales se adaptan a cada indicador.
+* No se simulan cambios de tamaño ni se reestiman las elasticidades.
+foreach eje in conexiones volumen {
+    local xvar "z1"
+    local xtitulo "Conexiones (miles)"
+    if "`eje'" == "volumen" {
+        local xvar "y1"
+        local xtitulo "Volumen producido (mill. m{sup:3})"
+    }
+    quietly summarize `xvar' if `xvar'>0 & `xvar'<., meanonly
+    local n_x = r(N)
+    local xmin = r(min)
+    local xmax = r(max)
+    assert `n_x'>0
+    local ticks ""
+    foreach tick in .01 .1 1 10 100 1000 10000 {
+        if inrange(`tick',`xmin',`xmax') local ticks "`ticks' `tick'"
+    }
+    if "`ticks'" == "" local ticks "`xmin' `xmax'"
+    foreach indicador in EPD ECD ES {
+        local titulo "(a) Densidad de producción"
+        if "`indicador'" == "ECD" local titulo "(b) Densidad de clientes"
+        if "`indicador'" == "ES" local titulo "(c) Economías de escala"
+        quietly count if `xvar'>0 & `xvar'<. & !missing(`indicador')
+        assert r(N)>0
+        twoway (scatter `indicador' `xvar' if `xvar'>0 & `xvar'<. & !missing(`indicador'), ///
+            msymbol(O) msize(vsmall) mcolor(navy%50)), ///
+            xscale(log range(`xmin' `xmax')) xlabel(`ticks', format(%9.0g) labsize(small)) ///
+            yscale(range(1)) ylabel(, format(%5.2f) angle(horizontal) labsize(small)) ///
+            yline(1, lcolor(maroon) lpattern(dash)) ///
+            xtitle("`xtitulo'", size(small)) ytitle("`indicador'", size(small)) ///
+            title("`titulo'", size(medsmall)) legend(off) ///
+            graphregion(color(white)) plotregion(color(white)) scheme(s2color) ///
+            name(ee_`indicador'_`eje', replace)
+    }
+    graph combine ee_EPD_`eje' ee_ECD_`eje' ee_ES_`eje', cols(3) xcommon ///
+        xsize(10) ysize(3.5) graphregion(color(white)) imargin(1 1 1 1) ///
+        scheme(s2color) name(ee_panel_`eje', replace)
+    graph export "`repo'/Imagen/economias_`eje'.png", width(3000) replace
+    graph export "`repo'/Imagen/economias_`eje'.pdf", replace
+}
 capture noisily export excel using "`workbook'", sheet("empresa_anio") firstrow(variables) sheetreplace
 if _rc display as error "No se pudo guardar Excel empresa-año."
 restore
@@ -145,4 +214,4 @@ if _rc display as error "No se pudo guardar Excel de trayectorias."
 restore
 
 estimates restore modelo_sur
-display as result "Se actualizaron las cuatro figuras PDF/PNG en `repo'/Imagen."
+display as result "Se actualizaron las siete figuras PDF/PNG en `repo'/Imagen."
