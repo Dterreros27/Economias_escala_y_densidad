@@ -3,23 +3,23 @@
 
 El sector de agua potable corresponde a una industria de red en la que los costos no dependen únicamente del volumen producido, sino también de cómo se distribuye la demanda en el espacio y de las características de la infraestructura que conecta a la empresa con usuarios geográficamente dispersos. Como señalan \citet{caves1984economies} y \citet{roberts1986economies}, el output de este tipo de industrias puede aumentar de maneras cualitativamente distintas —por mayor demanda de los clientes existentes, por incorporación de nuevos clientes dentro del área servida o por expansión del área geográfica atendida— y cada una de estas formas de crecimiento tiene efectos diferenciados sobre los costos unitarios. En el caso específico del sector agua potable y saneamiento, \citet{ferro2011economies} realizan una revisión de la literatura empírica partiendo de la pregunta sobre qué debe medirse al analizar economías de escala en esta industria. Para ello, presentan la medición a partir de una función de costos que considera el producto, el número de clientes o conexiones y el área servida, lo que permite distinguir entre economías de densidad de producto, economías de densidad de clientes y economías de escala. Esta distinción es relevante porque dichos conceptos quedarían confundidos si el tamaño de operación del prestador se aproximara mediante una única dimensión.
 
-Las \textit{economías de densidad de producción} (EPD) reflejan cómo varían los costos cuando aumenta el volumen producido ($y$), manteniendo constantes el número de conexiones ($cnx$), el área servida ($area$) y otras variables relevantes:
+Las \textit{economías de densidad de producción} (EPD) reflejan cómo varían los costos cuando aumenta el volumen producido ($y$), manteniendo constantes el número de conexiones ($cnx$), el área servida ($area$), los precios de los insumos y los demás controles:
 
 \begin{equation}
 EPD = \left( \frac{\partial \ln C}{\partial \ln y} \right)^{-1}
 \label{eq:epd}
 \end{equation}
 
-Un valor $EPD > 1$ indica que los costos crecen menos que proporcionalmente ante un incremento del volumen producido con la red existente, lo que refleja un mayor aprovechamiento de la infraestructura instalada.
+Para elasticidades de costos positivas, un valor $EPD > 1$ indica que los costos crecen menos que proporcionalmente ante un incremento del volumen producido manteniendo constantes las conexiones y el área servida. En una función de costos totales, ello no implica que el stock de capital permanezca fijo.
 
-Las \textit{economías de densidad de clientes} (EDC) capturan el comportamiento de los costos cuando aumentan simultáneamente el volumen producido y el número de conexiones, manteniendo constante el tamaño del área servida:
+Las \textit{economías de densidad de clientes} (EDC) capturan el comportamiento de los costos cuando aumentan en la misma proporción el volumen producido y el número de conexiones, manteniendo constante el tamaño del área servida:
 
 \begin{equation}
 EDC = \left( \frac{\partial \ln C}{\partial \ln y} + \frac{\partial \ln C}{\partial \ln cnx} \right)^{-1}
 \label{eq:ecd}
 \end{equation}
 
-Su existencia ($EDC > 1$) implica que los costos crecen menos que proporcionalmente frente al incremento conjunto del producto y del número de usuarios, lo que es típico de áreas con alta concentración espacial de clientes, donde el agua se distribuye mediante tuberías relativamente cortas \citep{torres2006driving}.
+Su existencia ($EDC > 1$) implica que los costos crecen menos que proporcionalmente frente al incremento proporcional del producto y el número de conexiones dentro del mismo ámbito de prestación \citep{torres2006driving}.
 
 Las \textit{economías de escala} (ES) miden la variación de los costos cuando el producto, el número de conexiones y el área de servicio aumentan de manera proporcional:
 
@@ -28,7 +28,29 @@ ES = \left( \frac{\partial \ln C}{\partial \ln y} + \frac{\partial \ln C}{\parti
 \label{eq:es}
 \end{equation}
 
-La existencia de economías de escala ($ES > 1$) indica que el costo promedio disminuye conforme se expande simultáneamente la producción, el número de usuarios y el área de operación. En contraste, valores de $ES < 1$ señalan deseconomías de escala, lo que implica que la expansión territorial del sistema eleva los costos medios. Esta distinción es particularmente relevante para la política de integración, pues permite separar los beneficios de densificar la red existente —capturados por EPD y EDC— de los efectos asociados a una expansión territorial. Sin embargo, estos indicadores son medidas locales de elasticidad y no determinan por sí solos el cambio de costos resultante de una fusión específica.
+La existencia de economías de escala ($ES > 1$) indica que el costo medio por unidad producida disminuye ante una expansión proporcional del volumen producido, las conexiones y el área servida. En contraste, valores de $ES < 1$ (para una elasticidad de costos positiva) indican que los costos crecen más que proporcionalmente ante esa expansión conjunta. La Tabla~\ref{tab:trayectorias_expansion} sintetiza las distintas trayectorias de expansión que caracterizan los tres indicadores.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Trayectorias de expansión de los indicadores de densidad y escala}
+\label{tab:trayectorias_expansion}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lXXX@{}}
+\hline
+\textbf{Indicador} & \textbf{Volumen} & \textbf{Conexiones} & \textbf{Área servida} \\
+\hline
+EPD & Aumenta & Constante & Constante \\
+EDC & Aumenta & Aumenta & Constante \\
+ES & Aumenta & Aumenta & Aumenta \\
+\hline
+\end{tabularx}
+\vspace{1mm}
+\begin{minipage}{\columnwidth}
+\raggedright
+\textit{Nota:} Las dimensiones que aumentan lo hacen en la misma proporción. Los precios de los insumos y los demás controles se mantienen constantes.
+\end{minipage}
+\end{table}
 
 La escala mínima eficiente (EME) corresponde al menor nivel de operación que alcanza el costo medio mínimo, dada una trayectoria de expansión y las demás características del sistema. En una trayectoria de crecimiento proporcional del volumen, las conexiones y el área servida, un indicador de ES igual a la unidad constituye una condición de estacionariedad del costo medio; para identificar un mínimo se requiere examinar también su comportamiento en torno a dicho punto. En este estudio, la distribución del indicador ES por percentiles caracteriza la presencia de economías y deseconomías en la muestra, pero no identifica por sí misma un umbral de tamaño eficiente en número de conexiones.
 
@@ -43,4 +65,4 @@ La evaluación de la conveniencia productiva de integrar prestadores requiere un
 
 donde $C_A$ y $C_B$ corresponden a los costos de prestar los servicios por separado y $C_{AB}$ al costo de prestarlos conjuntamente, manteniendo comparables la cantidad y calidad de los servicios. La subaditividad se verifica para esa configuración cuando el costo conjunto no excede a la suma de los costos independientes. A diferencia de una expansión proporcional, la integración puede modificar de manera discreta y desigual el número de conexiones, el volumen producido, el área servida y las demás características operativas. Por ello, la comparación requiere especificar cómo se configuran estas variables en el prestador integrado.
 
-La evaluación económica de la integración tampoco se agota en esa comparación. Aun si se proyectara un mayor costo de prestación, la integración podría ser conveniente si genera beneficios adicionales que superan dicho sobrecosto y los costos de transición frente a alternativas de prestación independiente. Las economías de escala y la subaditividad constituyen insumos para evaluar su conveniencia productiva, sin sustituir una evaluación del beneficio social neto. El presente estudio estima indicadores de economías de escala y densidad; no simula fusiones concretas ni cuantifica sus beneficios adicionales.
+En consecuencia, mientras que las elasticidades de costos caracterizan la respuesta local de los costos ante una trayectoria de expansión, la subaditividad permite comparar los costos de configuraciones alternativas de prestación. La evaluación económica de la integración requiere, además, considerar otros beneficios potenciales y los costos de transición. Estas medidas responden a preguntas distintas y los indicadores estimados en este estudio no permiten por sí solos determinar la conveniencia de una fusión concreta.
