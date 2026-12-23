@@ -6,7 +6,7 @@ Para evaluar empíricamente la presencia de economías de escala considerando si
 
 \subsection{Especificación y estimación de la función de costos}
 
-La elección de la forma funcional es un aspecto central en la estimación empírica de funciones de costos. De acuerdo con \citet{saal2013scale}, una especificación adecuada debe cumplir propiedades teóricas como homogeneidad lineal en precios, concavidad respecto a estos y no decrecencia en los niveles de producción, además de ser suficientemente flexible para no imponer restricciones a priori sobre las economías de escala o las complementariedades entre productos. La forma funcional Cobb--Douglas no satisface este requisito, ya que impone economías de escala constantes y no permite capturar interacciones entre outputs. En contraste, la especificación Translog, introducida por \citet{christensen1973transcendental}, constituye una aproximación de segundo orden a una función de costos arbitraria y permite que las elasticidades de sustitución y las economías de escala varíen con el nivel de producción. Por estas razones, la función de costos Translog se ha consolidado como la especificación más utilizada en estudios empíricos del sector de agua potable y saneamiento \citep{saal2013scale}, y es la adoptada en este estudio.
+La elección de la forma funcional es un aspecto central en la estimación empírica de funciones de costos. De acuerdo con \citet{saal2013scale}, una especificación adecuada debe cumplir propiedades teóricas como homogeneidad lineal en precios, concavidad respecto a estos y no decrecencia en los niveles de producción, además de ser suficientemente flexible para no imponer restricciones a priori sobre las economías de escala o las complementariedades entre productos. La forma funcional Cobb--Douglas impone elasticidades de costos constantes respecto de las variables explicativas, por lo que restringe la posibilidad de identificar variaciones en las economías de escala según el tamaño y las características operativas de los prestadores. En contraste, la especificación Translog, introducida por \citet{christensen1973transcendental}, constituye una aproximación de segundo orden a una función de costos arbitraria y permite que las elasticidades de sustitución y las economías de escala varíen con el nivel de producción. Por estas razones, la función de costos Translog se ha consolidado como la especificación más utilizada en estudios empíricos del sector de agua potable y saneamiento \citep{saal2013scale}, y es la adoptada en este estudio.
 
 La forma funcional general de la función de costos translog puede expresarse como:
 
@@ -29,7 +29,7 @@ La forma funcional general de la función de costos translog puede expresarse co
 \label{eq:translog_cost}
 \end{equation}
 
-donde $C$ representa el costo total, $y$ el nivel de producción, $w_m$ los precios de los insumos, $z_l$ un conjunto de variables estructurales que caracterizan el sistema de prestación del servicio, $D_r$ un conjunto de controles dicotómicos y $t$ una tendencia temporal centrada que permite capturar cambio técnico. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida. La especificación estimada no incluye efectos fijos ni aleatorios individuales; los controles observables capturan parte de la heterogeneidad entre prestadores, sin descartar la incidencia de factores individuales no observados.
+donde $C$ representa el costo total, $y$ el volumen de agua producido y $w_m$ los precios de los cuatro insumos. El vector de variables continuas $z=(z_1,\ldots,z_5)$ comprende el número de conexiones de agua potable, el área servida, la micromedición, la continuidad y el agua no facturada, respectivamente. Estas variables ingresan en logaritmos, incluyendo términos cuadráticos e interacciones. El vector $D_r$ recoge los controles dicotómicos de tratamiento de aguas residuales, fuente de abastecimiento y región geográfica; $t$ es una tendencia temporal centrada que permite capturar el cambio técnico. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida. La especificación estimada no incluye efectos fijos ni aleatorios individuales; los controles observables capturan parte de la heterogeneidad entre prestadores, sin descartar la incidencia de factores individuales no observados.
 
 Para que la función de costos sea homogénea de grado uno en los precios de los insumos deben cumplirse las siguientes restricciones:
 
@@ -122,7 +122,31 @@ M_{mn}
 
 Así, $M_{mn}$ mide el cambio porcentual en la razón de uso entre el insumo $m$ y el insumo $n$ ante un incremento porcentual en el precio del insumo $n$. Un valor positivo indica sustitución en esa dirección. A diferencia de otras medidas, las elasticidades de Morishima no son simétricas —en general $M_{mn} \neq M_{nm}$—, propiedad relevante cuando el grado de sustitución difiere según cuál sea el precio del factor que cambia. Dado que la función translog genera elasticidades variables según el punto de evaluación, tanto las elasticidades-precio de demanda condicionada como las de Morishima se calculan en la mediana muestral. Los errores estándar se obtienen mediante el método delta.
 
-Los indicadores de densidad de producción, densidad de clientes y escala se calculan para cada observación empresa-año a partir de las respectivas elasticidades de costos. Para distinguir las estimaciones puntuales de aquellas que difieren estadísticamente de los rendimientos constantes, se contrasta, en cada observación, la hipótesis nula de que la elasticidad de costos asociada a cada trayectoria de expansión es igual a uno. Los errores estándar se obtienen a partir de la matriz de varianzas y covarianzas del sistema SUR. Con pruebas bilaterales al nivel de significancia del 5\%, se identifican economías cuando la elasticidad de costos es significativamente menor que uno y deseconomías cuando es significativamente mayor. El no rechazo no constituye evidencia de igualdad exacta a uno. La inferencia es puntual, condicionada a la especificación y covarianza del SUR, sin ajuste por pruebas múltiples.
+\subsection{Medición de las economías de densidad y escala}
+
+A partir de la ecuación~\eqref{eq:normalized_cost}, las elasticidades de costos respecto del volumen de agua producido y de las dos dimensiones estructurales de expansión se expresan como:
+
+\begin{equation}
+\begin{aligned}
+\epsilon_y={}&\beta_y+\beta_{yy}\ln y
++\sum_{m=1}^{M-1}\gamma_{ym}\ln p_m\\
+&+\sum_{l=1}^{L}\phi_{yl}\ln z_l+\lambda t,\\
+\epsilon_{z_j}={}&\phi_j+\sum_{l=1}^{L}\phi_{jl}\ln z_l+\phi_{yj}\ln y\\
+&+\sum_{m=1}^{M-1}\eta_{mj}\ln p_m+\psi_j t,\quad j=1,2 .
+\end{aligned}
+\end{equation}
+
+Los logaritmos se evalúan en sus valores centrados respecto de las medianas muestrales. A partir de estas elasticidades se obtienen los indicadores definidos en la sección 3:
+
+\begin{equation}
+\begin{aligned}
+EPD&=\epsilon_y^{-1},\\
+EDC&=(\epsilon_y+\epsilon_{z_1})^{-1},\\
+ES&=(\epsilon_y+\epsilon_{z_1}+\epsilon_{z_2})^{-1}.
+\end{aligned}
+\end{equation}
+
+Los indicadores se calculan en cada observación empresa-año cuando el denominador correspondiente es positivo. Para distinguir las estimaciones puntuales de aquellas que difieren estadísticamente de los rendimientos constantes, se contrasta, en cada observación, la hipótesis nula de que la elasticidad de costos asociada a cada trayectoria de expansión es igual a uno. Los errores estándar se obtienen a partir de la matriz de varianzas y covarianzas del sistema SUR. Con pruebas bilaterales al nivel de significancia del 5\%, se identifican economías cuando la elasticidad de costos es significativamente menor que uno y deseconomías cuando es significativamente mayor. El no rechazo no constituye evidencia de igualdad exacta a uno. La inferencia de referencia es puntual, condicionada a la especificación y covarianza convencional del SUR, sin ajuste por pruebas múltiples. Dada la estructura de panel, esta covarianza no controla explícitamente la dependencia de errores entre años de una misma empresa; conviene contrastarla con inferencia agrupada por empresa o remuestreo de paneles completos.
 
 \subsection{Medición del cambio tecnológico}
 

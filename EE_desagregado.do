@@ -161,6 +161,12 @@ label variable z5 "Agua no facturada (%)"
 *-----------------------------
 * Tratamiento de aguas residuales
 *-----------------------------
+gen byte ee_tar_original_missing = missing(tar)
+gen byte ee_fuente_original_missing = missing(agua_sub)
+quietly count if missing(tar)
+display as text "Registros con tratamiento faltante (imputados a cero): " r(N)
+quietly count if missing(agua_sub)
+display as text "Registros con fuente subterránea faltante: " r(N)
 replace tar = 0 if tar == .   // Imputación conservadora
 gen dummy_tar_gt_0 = (tar > 0)
 label variable dummy_tar_gt_0 "Dummy si hay planta de tratamiento"
@@ -246,6 +252,24 @@ label variable datos_completos_periodo "Empresa con datos completos todo el per�
 egen num_obs_completas = total(datos_completos_periodo)
 gen num_ids_completos = num_obs_completas / 11  // Cada empresa debe tener 11 observaciones
 di "El número de IDs con datos completos es: `=num_ids_completos'"
+
+* Auditoría previa al filtro: no modifica el criterio original.
+preserve
+bysort id (year): gen byte ee_audit_tag = _n == 1
+gen byte ee_exclusion_manual = inlist(codep, 8, 9, 29, 47)
+gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
+bysort id: egen ee_reg_min = min(region)
+bysort id: egen ee_reg_max = max(region)
+bysort id: egen ee_reg_miss = total(missing(region))
+bysort id: egen ee_tar_miss = total(ee_tar_original_missing)
+bysort id: egen ee_fuente_miss = total(ee_fuente_original_missing)
+keep if ee_audit_tag
+keep id region ee_reg_min ee_reg_max ee_reg_miss ee_tar_miss ee_fuente_miss count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
+sort id
+list id region count_complete_years ee_exclusion_manual ee_incluida, noobs
+tab region ee_incluida, missing
+capture noisily export excel using "auditoria_muestra_desagregado.xlsx", sheet("empresas") firstrow(variables) replace
+restore
 
 * Paso 5: Filtrar empresas con datos completos y excluir outliers
 keep if datos_completos_periodo == 1 & !inlist(codep, 8, 9, 29, 47) // 2,10,20,21,23,29,41,45,48 importante
@@ -485,6 +509,9 @@ sureg ///
     (S2 = `cuotas') ///
     (S3 = `cuotas'), ///
     const(1/`nconstraints') corr isure small dfk
+
+* Especificación reusable para estimaciones de sensibilidad, con las mismas restricciones.
+local ee_surspec "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') (S1 = `cuotas') (S2 = `cuotas') (S3 = `cuotas'), const(1/`nconstraints') isure"
 
 * Guardamos el modelo estimado
 estimates store modelo_sur
@@ -954,3 +981,7 @@ matrix colnames EE_DESC = N mediana media DE minimo maximo
 do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
 do "`repo_root'/Exportar_Graficos.do" "`repo_root'"
 do "`repo_root'/Resultados_adicionales.do" "`repo_root'"
+
+* Auditoría y sensibilidad: no reemplazan tablas base del artículo.
+capture noisily do "`repo_root'/Robustez_desagregado.do" "`repo_root'" "`ee_surspec'"
+if _rc display as error "El módulo de robustez terminó con error; las tablas base se conservaron."
