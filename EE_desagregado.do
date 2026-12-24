@@ -983,5 +983,9 @@ do "`repo_root'/Exportar_Graficos.do" "`repo_root'"
 do "`repo_root'/Resultados_adicionales.do" "`repo_root'"
 
 * Auditoría y sensibilidad: no reemplazan tablas base del artículo.
-capture noisily do "`repo_root'/Robustez_desagregado.do" "`repo_root'" "`ee_surspec'"
-if _rc display as error "El módulo de robustez terminó con error; las tablas base se conservaron."
+* Transmitir la especificación mediante una global temporal: la coma del comando SUR no debe entrar en los argumentos de do.
+global EE_ROBUST_SURSPEC "`ee_surspec'"
+capture noisily do "`repo_root'/Robustez_desagregado.do" "`repo_root'"
+local ee_robust_rc = _rc
+macro drop EE_ROBUST_SURSPEC
+if `ee_robust_rc' display as error "El módulo de robustez terminó con error; las tablas base se conservaron."

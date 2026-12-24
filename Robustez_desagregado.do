@@ -1,6 +1,7 @@
 * Auditoría de regularidad, inferencia y sensibilidad. Ejecutar desde EE_desagregado.do.
 * Los resultados se guardan aparte y no alimentan automáticamente las tablas base.
-args repo surspec
+args repo
+local surspec "$EE_ROBUST_SURSPEC"
 if "`surspec'" == "" {
     display as error "Ejecute EE_desagregado.do para construir la especificación y restricciones."
     exit 198
