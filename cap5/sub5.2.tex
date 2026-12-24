@@ -1,49 +1,26 @@
 \subsection{Economías de escala y densidad}
 
-La Tabla~\ref{tab:escala} presenta la distribución de las economías de densidad de producción, densidad de clientes y escala estimadas para las 484 observaciones empresa-año. Los percentiles se calculan sobre la distribución de cada indicador y no corresponden a grupos de empresas ordenados por tamaño.
-\input{Tablas/economias}
+El panel A de la Tabla~\ref{tab:escala} presenta la distribución de las economías de densidad de producción, densidad de clientes y escala estimadas para las 484 observaciones empresa-año. Los percentiles se calculan sobre la distribución de cada indicador y no corresponden a grupos de empresas ordenados por tamaño.
+\input{Tablas/economias_integradas}
 
 Las economías de densidad de producción son superiores a uno en todos los percentiles reportados, desde 1.69 en el percentil 10 hasta 2.95 en el percentil 90, con una mediana de 2.16. Manteniendo constantes las conexiones y el área servida, los costos aumentan proporcionalmente menos que la producción en los puntos reportados de la distribución. Las economías de densidad de clientes son menores, con una mediana de 0.89 y un percentil 90 de 1.03. Cuando la expansión incorpora también el área servida, las economías de escala presentan una mediana de 0.90 y un percentil 90 de 0.98. La mediana de escala es ligeramente mayor que la de densidad de clientes, por lo que no se observa una reducción estrictamente monótona entre ambos indicadores. En conjunto, incorporar las dimensiones de la red modifica sustancialmente la evaluación basada solo en volumen.
 
-\IfFileExists{Tablas/inferencia_economias.tex}{
-La Tabla~\ref{tab:inferencia_economias} permite establecer si las elasticidades difieren estadísticamente de la unidad. Las 484 observaciones presentan economías de densidad de producción significativas al 5\%. En contraste, las deseconomías de densidad de clientes son significativas en el 74.4\% de las observaciones y las de escala en el 88.8\% (430 de 484). Solo el 6.2\% presenta economías de escala significativas y en el 5.0\% no se rechazan los rendimientos constantes. El predominio de deseconomías de escala no se limita, por tanto, a las estimaciones puntuales. Esta inferencia corresponde a pruebas individuales empresa-año condicionadas a la covarianza del SUR, no a una prueba conjunta de toda la muestra.
-\input{Tablas/inferencia_economias}
-}{}
+El panel A también permite establecer si las elasticidades difieren estadísticamente de la unidad. Las 484 observaciones presentan economías de densidad de producción significativas al 5\%. En contraste, las deseconomías de densidad de clientes son significativas en el 74.4\% de las observaciones y las de escala en el 88.8\% (430 de 484). Solo el 6.2\% presenta economías de escala significativas y en el 5.0\% no se rechazan los rendimientos constantes. El predominio de deseconomías de escala no se limita, por tanto, a las estimaciones puntuales. Esta inferencia corresponde a pruebas individuales empresa-año condicionadas a la covarianza del SUR, no a una prueba conjunta de toda la muestra.
 
-\IfFileExists{Imagen/economias_evol.pdf}{
-La Figura~\ref{fig:economias_escala} presenta la evolución de los tres indicadores a partir de sus medianas y rangos intercuartílicos anuales. El panel de escala muestra que la mediana se mantiene aproximadamente entre 0.89 y 0.91 durante 2013--2023, con una caída en 2020 y una recuperación posterior, sin alcanzar el umbral de rendimientos constantes. La comparación de los tres paneles permite examinar si las diferencias entre las trayectorias de expansión persisten a lo largo del periodo. Las variaciones anuales son descriptivas y no pueden atribuirse exclusivamente al cambio tecnológico.
+La Figura~\ref{fig:economias_escala} presenta la evolución de la mediana anual de las economías de escala, que se mantiene aproximadamente entre 0.89 y 0.91 durante 2013--2023, con una caída en 2020 y una recuperación posterior, sin alcanzar el umbral de rendimientos constantes. Esta trayectoria y la dispersión intercuartílica son descriptivas y no permiten atribuir las variaciones anuales exclusivamente al cambio tecnológico.
 
-\begin{figure*}[htbp]
+\begin{figure}[htbp]
     \centering
-    \caption{Evolución de las economías de densidad y escala, 2013--2023}
-    \label{fig:economias_escala}
-    \includegraphics[width=\textwidth]{Imagen/economias_evol.pdf}
-    \begin{minipage}{\textwidth}
-        \raggedright
-        {\footnotesize \textit{Nota:} Los puntos indican las medianas anuales y las franjas el intervalo intercuartílico (P25--P75). La línea horizontal discontinua señala rendimientos constantes. Los paneles utilizan escalas verticales propias. Elaboración propia.\par}
-    \end{minipage}
-\end{figure*}
-}{
-La Figura~\ref{fig:economias_escala} presenta la evolución de la mediana anual de las economías de escala. Se mantiene aproximadamente entre 0.89 y 0.91 durante 2013--2023, con una caída en 2020 y una recuperación posterior, sin alcanzar el umbral de rendimientos constantes. Esta persistencia es descriptiva y no permite atribuir las variaciones anuales exclusivamente al cambio tecnológico.
-
-\begin{figure}[h]
-    \centering
-    \caption{Evolución del indicador de economías de escala en el sector saneamiento, 2013--2023}
+    \caption{Evolución de las economías de escala, 2013--2023}
     \label{fig:economias_escala}
     \IfFileExists{Imagen/es_evol.pdf}{\includegraphics[width=\columnwidth]{Imagen/es_evol.pdf}}{\includegraphics[width=\columnwidth]{Imagen/es_evol.png}}
-    \vspace{1mm}
     \begin{minipage}{\columnwidth}
         \raggedright
-        {\footnotesize \textit{Nota:} Valores mayores a uno indican economías de escala; valores menores a uno indican deseconomías de escala. La serie corresponde a la mediana anual del indicador de economías de escala. \IfFileExists{Imagen/es_evol.pdf}{La franja indica el intervalo intercuartílico (P25--P75).}{}\par}
-        {\footnotesize \textit{Fuente:} Reporte de empresas prestadoras; cálculos propios.\par}
+        {\footnotesize \textit{Nota:} Los puntos indican las medianas anuales y la franja, el intervalo intercuartílico (P25--P75). La línea horizontal discontinua señala rendimientos constantes. Elaboración propia.\par}
     \end{minipage}
 \end{figure}
-}
 
-\IfFileExists{Tablas/escala_tamano.tex}{
-La Tabla~\ref{tab:escala_tamano} clasifica a las empresas según el número de conexiones en su último año observado, manteniendo fijo el grupo durante el periodo de análisis. La mediana del indicador de escala desciende de 0.95 entre las empresas pequeñas a 0.91 entre las medianas, 0.89 en el grupo Grande 2, 0.87 en Grande 1 y 0.85 en el grupo de un millón de conexiones o más. Las estimaciones puntuales superiores a uno se concentran en los dos primeros grupos: representan el 28.0\% de las observaciones de empresas pequeñas y el 1.8\% de las medianas, frente a ninguna en los grupos restantes. Estos resultados indican que las deseconomías de escala no son exclusivas de los operadores de mayor tamaño. El último grupo comprende una sola empresa, por lo que no es representativo de otros prestadores hipotéticos de tamaño similar.
-\input{Tablas/escala_tamano}
-}{}
+El panel B de la Tabla~\ref{tab:escala} clasifica a las empresas según el número de conexiones en su último año observado, manteniendo fijo el grupo durante el periodo de análisis. La mediana del indicador de escala desciende de 0.95 entre las empresas pequeñas a 0.91 entre las medianas, 0.89 en el grupo Grande 2, 0.87 en Grande 1 y 0.85 en el grupo de un millón de conexiones o más. Las estimaciones puntuales superiores a uno se concentran en los dos primeros grupos: representan el 28.0\% de las observaciones de empresas pequeñas y el 1.8\% de las medianas, frente a ninguna en los grupos restantes. Estos resultados indican que las deseconomías de escala no son exclusivas de los operadores de mayor tamaño. El último grupo comprende una sola empresa, por lo que no es representativo de otros prestadores hipotéticos de tamaño similar.
 
 \IfFileExists{Imagen/economias_conexiones.pdf}{
 La Figura~\ref{fig:escala_conexiones} complementa la clasificación por tamaño y permite comparar los tres indicadores según el número de conexiones de cada empresa-año. Se utiliza esta variable por su relevancia para la determinación de la escala eficiente en el marco regulatorio peruano. Mientras que las economías de densidad de producción superan la unidad en toda la muestra, las de densidad de clientes y de escala son más limitadas. En el panel de escala, las observaciones superiores a uno se concentran en el tramo inferior de conexiones; a mayores tamaños, la nube de observaciones se concentra por debajo de ese umbral. Los gráficos describen asociaciones entre el tamaño y los indicadores evaluados en las condiciones observadas de cada empresa, no el efecto causal de incrementar el número de conexiones.
