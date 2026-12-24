@@ -82,60 +82,84 @@ capture noisily export excel using "`workbook'", sheet("cambio_tecnologico_pct")
 if _rc display as error "No se pudo guardar Excel del cambio tecnológico."
 restore
 
-* Nuevo: dispersion de ES y tamaño (todas las observaciones empresa-año).
+* Dispersión de los indicadores según tamaño (observaciones empresa-año).
 preserve
 keep id year z1 y1 z2 EPD ECD ES
-twoway (scatter ES z1 if z1>0 & z1<., msymbol(O) msize(vsmall) mcolor(navy%50)), ///
-    xscale(log) xlabel(1 10 100 1000, format(%9.0g)) ///
+* Transformar explícitamente los ejes: evita la interacción de
+* xscale(log) con graph combine, sin modificar las variables del modelo.
+tempvar log_conex log_vol log_epd
+gen double `log_conex' = log10(z1) if z1>0 & z1<.
+gen double `log_vol' = log10(y1) if y1>0 & y1<.
+assert EPD>0 if !missing(EPD)
+gen double `log_epd' = log10(EPD) if !missing(EPD)
+
+* Etiquetas en unidades originales; las coordenadas están en log10.
+local ticks_conex `"0.47712125472 "3" 1 "10" 2 "100" 3 "1000""'
+local ticks_vol `"-0.30102999566 "0.5" 0 "1" 1 "10" 2 "100" 3 "1000""'
+local ticks_epd `"0 "1" 0.30102999566 "2" 0.69897000434 "5" 1 "10" 1.30102999566 "20""'
+
+quietly summarize `log_conex', meanonly
+local cmin = r(min)
+local cmax = r(max)
+assert r(N)>0
+
+twoway (scatter ES `log_conex' if !missing(ES,`log_conex'), ///
+    msymbol(O) msize(small) mcolor(navy%45)), ///
+    xscale(range(`cmin' `cmax')) xlabel(`ticks_conex', labsize(medium)) ///
     yline(1, lcolor(maroon) lpattern(dash)) ///
     xtitle("Conexiones (miles, escala logarítmica)") ytitle("Economías de escala") ///
     legend(off) graphregion(color(white)) plotregion(color(white)) ///
     scheme(s2color) name(ee_es_conexiones, replace)
 graph export "`repo'/Imagen/es_conexiones.png", width(2000) replace
 graph export "`repo'/Imagen/es_conexiones.pdf", replace
-* Paneles comparables de dispersión: muestra SUR y eje X común dentro
-* de cada figura; se omiten valores no válidos de cada indicador.
-* Las escalas verticales se adaptan a cada indicador.
-* No se simulan cambios de tamaño ni se reestiman las elasticidades.
+
+* Tres paneles: rango horizontal común explícito, sin xcommon.
+* EPD se representa en escala logarítmica para incluir valores extremos
+* sin comprimir el grueso de la distribución; ECD y ES mantienen escala lineal.
 foreach eje in conexiones volumen {
-    local xvar "z1"
+    local xvar "`log_conex'"
     local xtitulo "Conexiones (miles)"
+    local ticks `"`ticks_conex'"'
     if "`eje'" == "volumen" {
-        local xvar "y1"
+        local xvar "`log_vol'"
         local xtitulo "Volumen producido (mill. m{sup:3})"
+        local ticks `"`ticks_vol'"'
     }
-    quietly summarize `xvar' if `xvar'>0 & `xvar'<., meanonly
-    local n_x = r(N)
+    quietly summarize `xvar', meanonly
     local xmin = r(min)
     local xmax = r(max)
-    assert `n_x'>0
-    local ticks ""
-    foreach tick in .01 .1 1 10 100 1000 10000 {
-        if inrange(`tick',`xmin',`xmax') local ticks "`ticks' `tick'"
-    }
-    if "`ticks'" == "" local ticks "`xmin' `xmax'"
+    assert r(N)>0
     foreach indicador in EPD ECD ES {
         local titulo "(a) Densidad de producción"
+        local yvar "`indicador'"
+        local referencia = 1
+        local yticks "ylabel(, format(%5.2f) angle(horizontal) labsize(medium))"
+        if "`indicador'" == "EPD" {
+            local yvar "`log_epd'"
+            local referencia = 0
+            local yticks `"ylabel(`ticks_epd', angle(horizontal) labsize(medium))"'
+        }
         if "`indicador'" == "ECD" local titulo "(b) Densidad de clientes"
         if "`indicador'" == "ES" local titulo "(c) Economías de escala"
-        quietly count if `xvar'>0 & `xvar'<. & !missing(`indicador')
+        quietly count if !missing(`xvar',`yvar')
         assert r(N)>0
-        twoway (scatter `indicador' `xvar' if `xvar'>0 & `xvar'<. & !missing(`indicador'), ///
-            msymbol(O) msize(vsmall) mcolor(navy%50)), ///
-            xscale(log range(`xmin' `xmax')) xlabel(`ticks', format(%9.0g) labsize(small)) ///
-            yscale(range(1)) ylabel(, format(%5.2f) angle(horizontal) labsize(small)) ///
-            yline(1, lcolor(maroon) lpattern(dash)) ///
-            xtitle("`xtitulo'", size(small)) ytitle("`indicador'", size(small)) ///
-            title("`titulo'", size(medsmall)) legend(off) ///
+        twoway (scatter `yvar' `xvar' if !missing(`xvar',`yvar'), ///
+            msymbol(O) msize(small) mcolor(navy%45)), ///
+            xscale(range(`xmin' `xmax')) xlabel(`ticks', labsize(medium)) ///
+            yscale(range(`referencia')) `yticks' ///
+            yline(`referencia', lcolor(maroon) lpattern(dash)) ///
+            xtitle("`xtitulo'", size(medium)) ytitle("`indicador'", size(medium)) ///
+            title("`titulo'", size(medium)) legend(off) ///
             graphregion(color(white)) plotregion(color(white)) scheme(s2color) ///
             name(ee_`indicador'_`eje', replace)
     }
-    graph combine ee_EPD_`eje' ee_ECD_`eje' ee_ES_`eje', cols(3) xcommon ///
-        xsize(10) ysize(3.5) graphregion(color(white)) imargin(1 1 1 1) ///
+    graph combine ee_EPD_`eje' ee_ECD_`eje' ee_ES_`eje', cols(3) ///
+        xsize(10) ysize(4) iscale(*1.15) graphregion(color(white)) imargin(1 1 1 1) ///
         scheme(s2color) name(ee_panel_`eje', replace)
     graph export "`repo'/Imagen/economias_`eje'.png", width(3000) replace
     graph export "`repo'/Imagen/economias_`eje'.pdf", replace
 }
+drop `log_conex' `log_vol' `log_epd'
 capture noisily export excel using "`workbook'", sheet("empresa_anio") firstrow(variables) sheetreplace
 if _rc display as error "No se pudo guardar Excel empresa-año."
 restore
