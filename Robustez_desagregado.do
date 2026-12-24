@@ -121,42 +121,7 @@ if e(df_r)>0 & e(df_r)<. local cbase = invttail(e(df_r),.025)
 ee_rob_summary `ph' base `cbase'
 
 *---------------------------------------------------------------
-* 3. Inferencia agrupada por empresa. Si la versión de Stata no
-* acepta la VCE agrupada en sureg, intentar bootstrap por panel.
-*---------------------------------------------------------------
-preserve
-tempvar tag
-egen byte `tag' = tag(id)
-quietly count if `tag'
-local Gp = r(N)
-capture noisily `surspec' vce(cluster id)
-local cluster_ok = (_rc==0)
-if `cluster_ok' {
-    if "`e(clustvar)'"!="id" local cluster_ok = 0
-}
-if `cluster_ok' {
-    capture noisily ee_rob_summary `ph' cluster_ep `=invttail(`Gp'-1,.025)'
-    if _rc display as error "No fue posible calcular el resumen agrupado."
-}
-else {
-    display as text "VCE agrupada no disponible o falló; se intenta bootstrap por EP."
-    * Las transformaciones iniciales se mantienen; se remuestrean paneles completos.
-    xtset, clear
-    tempvar bs_ep
-    local breps 499
-    if "$EE_BOOT_REPS" != "" local breps = real("$EE_BOOT_REPS")
-    capture noisily bootstrap _b, reps(`breps') seed(20261223) cluster(id) idcluster(`bs_ep') nodots: `surspec'
-    if _rc==0 {
-        capture noisily ee_rob_summary `ph' bootstrap_ep `=invnormal(.975)'
-        if _rc display as error "No fue posible calcular el resumen bootstrap."
-    }
-    else display as error "No se obtuvo covarianza bootstrap; revise el log."
-}
-restore
-estimates restore modelo_sur
-
-*---------------------------------------------------------------
-* 4. Sensibilidad de las aproximaciones de precios.
+* 3. Sensibilidad de las aproximaciones de precios.
 * Costos totales y participaciones observadas no se modifican.
 * Reestimar el modelo base en la muestra común cuando cambia N.
 * Los escenarios usan covarianza SUR convencional para comparación;
