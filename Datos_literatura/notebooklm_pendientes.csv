@@ -1,0 +1,23 @@
+autor;anio;pais;tipo_costo;indicador;valor;referencia;observaciones
+Nauges y Van Den Berg;2008;Brasil;1;EPD;1.546;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Brasil;1;EDC;0.997;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Brasil;1;ES;1.027;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Moldavia;1;EPD;1.526;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Moldavia;1;EDC;1.392;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Moldavia;1;ES;1.213;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Rumania;1;EPD;1.212;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Rumania;1;EDC;1.272;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Rumania;1;ES;1.048;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Vietnam;1;EPD;1.523;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Vietnam;1;EDC;1.198;Tabla 4 p.158;Pendiente cotejar original
+Nauges y Van Den Berg;2008;Vietnam;1;ES;1.156;Tabla 4 p.158;Pendiente cotejar original
+Mercadier;2012;Perú;3;EPD;3.074;Tabla 6 p.27;Promedio posible solapamiento con estudio 2016
+Mercadier;2012;Perú;3;EDC;1.037;Tabla 6 p.27;Promedio posible solapamiento con estudio 2016
+Mercadier;2012;Perú;3;ES;0.948;Tabla 6 p.27;Promedio posible solapamiento con estudio 2016
+Mercadier et al.;2016;Perú;3;EPD;3.074;p.223;NotebookLM etiqueta mediana pero difiere de Tabla 5
+Mercadier et al.;2016;Perú;3;EDC;1.037;p.223;NotebookLM etiqueta mediana pero difiere de Tabla 5
+Mercadier et al.;2016;Perú;3;ES;0.948;p.223;NotebookLM etiqueta mediana pero difiere de Tabla 5
+Carvalho y Marques;2015;Portugal;3;EPD;1.60;Figuras 3 y 7;Pendiente verificar cifra y punto de evaluación
+Carvalho y Marques;2015;Portugal;3;ES;0.85;Figura 7;Pendiente verificar cifra y punto de evaluación
+Guerrini et al.;2018;Italia;3;ES;0.547;Tabla 7 p.109;La descripción corresponde a elasticidad no necesariamente ES
+Molinos-Senante y Maziotis;2021;Chile;3;ES;1.176;Tabla 3 p.8;Pendiente validar definición y cálculo

@@ -1,0 +1,62 @@
+autor;anio;tipo_costo;indicador;valor;lim_inf;lim_sup;fuente
+Antonioli y Filippini;2001;2;EPD;1.46;;;Mercadier et al. (2016), Tabla 1
+Antonioli y Filippini;2001;2;EDC;1.16;;;Mercadier et al. (2016), Tabla 1
+Antonioli y Filippini;2001;2;ES;0.95;;;Mercadier et al. (2016), Tabla 1
+Ashton;1999;2;EPD;0.96;;;Mercadier et al. (2016), Tabla 1
+Baranzini y Faust;2009;1;EPD;1.56;;;Mercadier et al. (2016), Tabla 1
+Baranzini y Faust;2009;2;EPD;1.03;;;Mercadier et al. (2016), Tabla 1
+Baranzini y Faust;2009;3;EPD;1.22;;;Mercadier et al. (2016), Tabla 1
+Bhattacharyya et al.;1994;1;EPD;1.17;;;Mercadier et al. (2016), Tabla 1
+Bhattacharyya et al.;1995;1;EPD;1.27;;;Mercadier et al. (2016), Tabla 1
+Bottasso et al.;2011;1;ES;1.23;;;Mercadier et al. (2016), Tabla 1
+Bottasso et al.;2011;3;EPD;2.50;;;Mercadier et al. (2016), Tabla 1
+Bottasso y Conti;2009;2;EPD;3.76;;;Mercadier et al. (2016), Tabla 1
+Bottasso y Conti;2009;2;EDC;1.42;;;Mercadier et al. (2016), Tabla 1
+Bottasso y Conti;2009;2;ES;1.12;;;Mercadier et al. (2016), Tabla 1
+Corton;2011;3;EPD;;1.58;1.81;Mercadier et al. (2016), Tabla 1
+Destandau y García;2014;1;EPD;;1.73;2.05;Mercadier et al. (2016), Tabla 1
+Destandau y García;2014;1;EDC;;1.16;1.30;Mercadier et al. (2016), Tabla 1
+Destandau y García;2014;2;ES;;1.00;1.08;Mercadier et al. (2016), Tabla 1
+Fabbri y Fraquelli;2000;3;EPD;1.58;;;Mercadier et al. (2016), Tabla 1
+Fabbri y Fraquelli;2000;3;EDC;0.99;;;Mercadier et al. (2016), Tabla 1
+Feigenbaum y Teeples;1983;3;EPD;1.16;;;Mercadier et al. (2016), Tabla 1
+Filippini et al.;2008;3;EPD;3.87;;;Mercadier et al. (2016), Tabla 1
+Filippini et al.;2008;3;EDC;1.31;;;Mercadier et al. (2016), Tabla 1
+Filippini et al.;2008;3;ES;1.09;;;Mercadier et al. (2016), Tabla 1
+García et al.;2007;1;EPD;1.59;;;Mercadier et al. (2016), Tabla 1
+García et al.;2007;1;ES;1.40;;;Mercadier et al. (2016), Tabla 1
+García et al.;2007;2;ES;1.17;;;Mercadier et al. (2016), Tabla 1
+García y Thomas;2001;1;EPD;1.14;;;Mercadier et al. (2016), Tabla 1
+García y Thomas;2001;1;EDC;1.05;;;Mercadier et al. (2016), Tabla 1
+García y Thomas;2001;2;EPD;1.20;;;Mercadier et al. (2016), Tabla 1
+García y Thomas;2001;2;EDC;0.87;;;Mercadier et al. (2016), Tabla 1
+García y Thomas;2001;2;ES;1.00;;;Mercadier et al. (2016), Tabla 1
+Hayes;1987;3;EPD;1.17;;;Mercadier et al. (2016), Tabla 1
+Hunt y Lynk;1995;3;EPD;2.45;;;Mercadier et al. (2016), Tabla 1
+Iimi;2008;3;EPD;1.15;;;Mercadier et al. (2016), Tabla 1
+Iimi;2008;3;EDC;1.21;;;Mercadier et al. (2016), Tabla 1
+Kim y Clark;1988;3;EPD;0.99;;;Mercadier et al. (2016), Tabla 1
+Kim y Lee;1998;3;EPD;1.26;;;Mercadier et al. (2016), Tabla 1
+Kim y Lee;1998;3;EDC;0.98;;;Mercadier et al. (2016), Tabla 1
+Martins;2008;3;EPD;1.49;;;Mercadier et al. (2016), Tabla 1
+Mercadier et al.;2016;3;EPD;2.381;;;Mercadier et al. (2016), Tabla 5, mediana
+Mercadier et al.;2016;3;EDC;1.034;;;Mercadier et al. (2016), Tabla 5, mediana
+Mercadier et al.;2016;3;ES;0.970;;;Mercadier et al. (2016), Tabla 5, mediana
+Mizutani y Urakami;2001;3;EPD;1.10;;;Mercadier et al. (2016), Tabla 1
+Mizutani y Urakami;2001;3;ES;0.92;;;Mercadier et al. (2016), Tabla 1
+Revollo y Londoño;2010;1;EPD;1.69;;;Mercadier et al. (2016), Tabla 1
+Revollo y Londoño;2010;2;EPD;1.31;;;Mercadier et al. (2016), Tabla 1
+Revollo y Londoño;2010;2;ES;0.95;;;Mercadier et al. (2016), Tabla 1
+Saal et al.;2007;3;ES;0.86;;;Mercadier et al. (2016), Tabla 1
+Saal y Parker;2000;3;ES;0.83;;;Mercadier et al. (2016), Tabla 1
+Sauer;2005;1;ES;2.09;;;Mercadier et al. (2016), Tabla 1
+Sauer;2005;2;ES;2.09;;;Mercadier et al. (2016), Tabla 1
+SCL Econometrics;2009;3;ES;1.29;;;Mercadier et al. (2016), Tabla 1
+Stone y Webster;2004;1;EPD;0.67;;;Mercadier et al. (2016), Tabla 1
+Stone y Webster;2004;2;EPD;0.62;;;Mercadier et al. (2016), Tabla 1
+Stone y Webster;2004;3;EPD;0.71;;;Mercadier et al. (2016), Tabla 1
+Torres y Morrison-Paul;2006;1;EPD;1.72;;;Mercadier et al. (2016), Tabla 1
+Torres y Morrison-Paul;2006;1;EDC;0.93;;;Mercadier et al. (2016), Tabla 1
+Torres y Morrison-Paul;2006;1;ES;0.81;;;Mercadier et al. (2016), Tabla 1
+Tynan;2005;3;EPD;;1.02;1.32;Mercadier et al. (2016), Tabla 1
+Urakami y Parker;2011;3;EPD;1.08;;;Mercadier et al. (2016), Tabla 1
