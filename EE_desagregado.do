@@ -1053,3 +1053,14 @@ capture noisily do "`repo_root'/Robustez_desagregado.do" "`repo_root'"
 local ee_robust_rc = _rc
 macro drop EE_ROBUST_SURSPEC
 if `ee_robust_rc' display as error "El módulo de robustez terminó con error; las tablas base se conservaron."
+
+
+* Diagnóstico de influencia por empresa (no altera tablas ni estimación base).
+global EE_INF_FIT "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') (S1 = `cuotas') (S2 = `cuotas') (S3 = `cuotas')"
+global EE_INF_OPTIONS "const(1/`nconstraints') isure small dfk"
+global EE_INF_COSTVARS "`lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo'"
+capture noisily do "`repo_root'/Influencia_desagregado.do" "`repo_root'"
+local ee_inf_rc = _rc
+macro drop EE_INF_FIT EE_INF_OPTIONS EE_INF_COSTVARS
+estimates restore modelo_sur
+if `ee_inf_rc' display as error "El módulo de influencia terminó con error; se conserva la estimación principal."
