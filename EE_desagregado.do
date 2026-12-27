@@ -167,6 +167,12 @@ label variable z4 "Continuidad (horas/día)"
 gen z5 = cnf
 label variable z5 "Agua no facturada (%)"
 
+* Presión media del servicio (control de calidad)
+gen z6 = presion
+label variable z6 "Presión del servicio (m.c.a.)"
+count if missing(z6) | z6 <= 0
+display as text "Observaciones con presión faltante o no positiva: " r(N)
+
 *===================================================================
 * VARIABLES DUMMIES
 *===================================================================
@@ -242,7 +248,7 @@ label variable t2 "0.5 × Tendencia temporal al cuadrado"
 
 * Paso 1: Verifica si hay valores perdidos en las variables clave
 egen complete_obs = rowmiss(y1 x1 w1 x2 w2 x3 w3 x4 w4 cto ///
-                            z1 z2 z3 z4 z5 ///
+                            z1 z2 z3 z4 z5 z6 ///
                             dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub)
 
 * Precios, costos y variables en logaritmos deben ser positivos.
@@ -250,7 +256,7 @@ count if complete_obs == 0 & (w1 <= 0 | w2 <= 0 | w3 <= 0 | w4 <= 0 | cto <= 0)
 display "Observaciones con precios o costos no positivos: " r(N)
 gen datos_completos = (complete_obs == 0 & ///
     y1 > 0 & w1 > 0 & w2 > 0 & w3 > 0 & w4 > 0 & cto > 0 & ///
-    z1 > 0 & z2 > 0 & z3 > 0 & z4 > 0 & z5 > 0)
+    z1 > 0 & z2 > 0 & z3 > 0 & z4 > 0 & z5 > 0 & z6 > 0)
 label variable datos_completos "Observación con datos completos (0 = incompleta, 1 = completa)"
 
 * Paso 2: Contar años completos por empresa
@@ -276,8 +282,9 @@ bysort id: egen ee_reg_max = max(region)
 bysort id: egen ee_reg_miss = total(missing(region))
 bysort id: egen ee_tar_miss = total(ee_tar_original_missing)
 bysort id: egen ee_fuente_miss = total(ee_fuente_original_missing)
+bysort id: egen ee_presion_invalida = total(missing(z6) | z6 <= 0)
 keep if ee_audit_tag
-keep id region ee_reg_min ee_reg_max ee_reg_miss ee_tar_miss ee_fuente_miss count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
+keep id region ee_reg_min ee_reg_max ee_reg_miss ee_tar_miss ee_fuente_miss ee_presion_invalida count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
 sort id
 list id region count_complete_years ee_exclusion_manual ee_incluida, noobs
 tab region ee_incluida, missing
@@ -319,7 +326,7 @@ gen p3 = w3 / w4
 *------------------------------
 * Logaritmos, normalización y términos cuadráticos
 *------------------------------
-local basevars y1 p1 p2 p3 z1 z2 z3 z4 z5
+local basevars y1 p1 p2 p3 z1 z2 z3 z4 z5 z6
 
 foreach var of local basevars {
     gen ln_`var' = ln(`var')
@@ -347,7 +354,7 @@ gen ln_p2_norm_ln_p3_norm = ln_p2_norm * ln_p3_norm
 *------------------------------
 * Interacciones: Output × Variables ambientales
 *------------------------------
-foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm {
+foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm {
     gen ln_y1_norm_`z' = ln_y1_norm * `z'
 }
 
@@ -355,7 +362,7 @@ foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm {
 * Interacciones: Precios × Variables ambientales
 *------------------------------
 foreach p in ln_p1_norm ln_p2_norm ln_p3_norm  {
-    foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm {
+    foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm {
         gen `p'_`z' = `p' * `z'
     }
 }
@@ -363,10 +370,10 @@ foreach p in ln_p1_norm ln_p2_norm ln_p3_norm  {
 *------------------------------
 * Interacciones: Ambientales × Ambientales (únicas combinaciones)
 *------------------------------
-local zvars ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm
-forvalues i = 1/4 {
+local zvars ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm
+forvalues i = 1/5 {
     local zi : word `i' of `zvars'
-    forvalues j = `=`i'+1'/5 {
+    forvalues j = `=`i'+1'/6 {
         local zj : word `j' of `zvars'
         gen `zi'_`zj' = `zi' * `zj'
     }
@@ -376,7 +383,7 @@ forvalues i = 1/4 {
 * Interacciones: Tendencia × Variables normalizadas
 *------------------------------
 local norm_vars ln_y1_norm ln_p1_norm ln_p2_norm ln_p3_norm ///
-               ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm
+               ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm
 
 foreach var of local norm_vars {
     gen `var'_t = `var' * t
@@ -386,7 +393,7 @@ foreach var of local norm_vars {
 *===================================================================
 
 * Variables ambientales activas
-local zvars z1 z2 z3 z4 z5
+local zvars z1 z2 z3 z4 z5 z6
 
 * Variables z con interacción temporal
 local z_time z1 z2
@@ -529,6 +536,43 @@ local ee_surspec "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' 
 * Guardamos el modelo estimado
 estimates store modelo_sur
 assert e(sample) == 1
+
+* Contraste conjunto de la contribución de la presión (11 parámetros).
+* La presión se mantiene fija en las trayectorias de escala y densidad.
+test ///
+    ([ln_C_norm]ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_z6_norm_2 = 0) ///
+    ([ln_C_norm]ln_y1_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_p1_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_p2_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_p3_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_z1_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_z2_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_z3_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_z4_norm_ln_z6_norm = 0) ///
+    ([ln_C_norm]ln_z5_norm_ln_z6_norm = 0)
+
+* Comparación sin presión: misma muestra, precios, normalización y restricciones.
+* Imponer cero a los once parámetros reproduce el modelo de cinco controles.
+local c_sin = `nconstraints' + 1
+foreach termino in ln_z6_norm ln_z6_norm_2 ln_y1_norm_ln_z6_norm ///
+    ln_p1_norm_ln_z6_norm ln_p2_norm_ln_z6_norm ln_p3_norm_ln_z6_norm ///
+    ln_z1_norm_ln_z6_norm ln_z2_norm_ln_z6_norm ln_z3_norm_ln_z6_norm ///
+    ln_z4_norm_ln_z6_norm ln_z5_norm_ln_z6_norm {
+    constraint `c_sin' _b[ln_C_norm:`termino'] = 0
+    local ++c_sin
+}
+local n_sin = `c_sin' - 1
+capture noisily sureg ///
+    (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') ///
+    (S1 = `cuotas') (S2 = `cuotas') (S3 = `cuotas'), ///
+    const(1/`n_sin') isure small dfk
+if _rc == 0 {
+    assert e(sample) == 1
+    estimates store modelo_sur_sin_presion
+}
+else display as error "No convergió el modelo sin presión; se conserva el modelo ampliado."
+estimates restore modelo_sur
 esttab modelo_sur using "resultados_sur_desagregado.csv", ///
 keep(ln_C_norm:) not label replace ///
 star(* 0.10 ** 0.05 *** 0.01)
@@ -624,6 +668,7 @@ gen elas_costo_y = ///
     + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm ///
+    + _b[ln_C_norm:ln_y1_norm_ln_z6_norm] * ln_z6_norm ///
     + _b[ln_C_norm:ln_y1_norm_t] * t
 
 label variable elas_costo_y "Elasticidad del costo respecto al volumen producido"
@@ -657,6 +702,7 @@ gen elas_costo_conex = ///
     + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm ///
+    + _b[ln_C_norm:ln_z1_norm_ln_z6_norm] * ln_z6_norm ///
     + _b[ln_C_norm:ln_z1_norm_t] * t
 
 label variable elas_costo_conex "Elasticidad del costo respecto a conexiones"
@@ -692,6 +738,7 @@ gen elas_costo_area = ///
     + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm ///
     + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * ln_z5_norm ///
+    + _b[ln_C_norm:ln_z2_norm_ln_z6_norm] * ln_z6_norm ///
     + _b[ln_C_norm:ln_z2_norm_t] * t
 
 label variable elas_costo_area "Elasticidad del costo respecto al area servida"
@@ -838,6 +885,7 @@ scalar m_p3 = 0
 scalar m_z3 = 0
 scalar m_z4 = 0
 scalar m_z5 = 0
+scalar m_z6 = 0
 scalar m_t  = 0
 
 *---------------------------------------------------*
@@ -873,6 +921,7 @@ scalar a_y1 = _b[ln_C_norm:ln_y1_norm] ///
             + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * m_z3 ///
             + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * m_z4 ///
             + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * m_z5 ///
+             + _b[ln_C_norm:ln_y1_norm_ln_z6_norm] * m_z6 ///
             + _b[ln_C_norm:ln_y1_norm_t] * m_t
 
 *-----------------------------*
@@ -890,6 +939,7 @@ scalar a_z1 = _b[ln_C_norm:ln_z1_norm] ///
             + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * m_z3 ///
             + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * m_z4 ///
             + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * m_z5 ///
+             + _b[ln_C_norm:ln_z1_norm_ln_z6_norm] * m_z6 ///
             + _b[ln_C_norm:ln_z1_norm_t] * m_t
 
 *-----------------------------*
@@ -907,6 +957,7 @@ scalar a_z2 = _b[ln_C_norm:ln_z2_norm] ///
             + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * m_z3 ///
             + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * m_z4 ///
             + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * m_z5 ///
+             + _b[ln_C_norm:ln_z2_norm_ln_z6_norm] * m_z6 ///
             + _b[ln_C_norm:ln_z2_norm_t] * m_t
 
 *---------------------------------------------------*
@@ -977,12 +1028,12 @@ summarize y1 z1 z2, detail
 
 * Calcular estadísticas descriptivas una sola vez en la muestra SUR.
 estimates restore modelo_sur
-tabstat cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 ///
+tabstat cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 z6 ///
     region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 ///
     d_sup d_sub S1 S2 S3 S4 if e(sample), ///
     stat(N p50 mean sd min max) columns(statistics) save
 matrix EE_DESC = r(StatTotal)'
-matrix rownames EE_DESC = cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 ///
+matrix rownames EE_DESC = cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 z6 ///
     region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 ///
     d_sup d_sub S1 S2 S3 S4
 matrix colnames EE_DESC = N mediana media DE minimo maximo
