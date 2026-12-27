@@ -5,7 +5,29 @@
 clear all
 set more off
 
-cd "H:\Mi unidad\Investigaciones\Eficiencia Saneamiento\estimación"
+* Ejecutar desde Data, desde la raíz del repositorio o con una ruta explícita.
+args data_dir
+if "`data_dir'" == "" {
+    local userhome : env USERPROFILE
+    local onedrive : env OneDrive
+    local nombre_repo "Economias_escala_y_densidad"
+    foreach candidato in "`c(pwd)'" "`c(pwd)'/Data" "$repo/Data" ///
+        "`userhome'/Documents/GitHub/`nombre_repo'/Data" ///
+        "`userhome'/Documentos/GitHub/`nombre_repo'/Data" ///
+        "`onedrive'/Documents/GitHub/`nombre_repo'/Data" ///
+        "`onedrive'/Documentos/GitHub/`nombre_repo'/Data" {
+        capture confirm file "`candidato'/Base_WACC_estudios_tarifarios_2013_2024.xlsx"
+        if _rc == 0 {
+            local data_dir "`candidato'"
+            continue, break
+        }
+    }
+}
+if "`data_dir'" == "" {
+    display as error "No se encontró Data. Indique su ruta como argumento."
+    exit 601
+}
+cd "`data_dir'"
 
 *===============================================================
 * 1. IMPORTACIÓN Y CONSOLIDACIÓN DEL ARCHIVO PRINCIPAL
@@ -178,6 +200,35 @@ save region_ep.dta, replace
 import excel "area_ep.xlsx", ///
     sheet("Hoja1") firstrow clear
 
+* Conservar el área por empresa y construir la dimensión anual 2007-2024.
+* El WACC de la hoja 04_WACC solo está disponible desde 2013.
+isid codep
+expand 18
+bysort codep: gen int year = 2006 + _n
+isid codep year
+tempfile area_panel
+save `area_panel'
+
+import excel "Base_WACC_estudios_tarifarios_2013_2024.xlsx", ///
+    sheet("04_WACC") cellrange(B5:F605) firstrow clear
+keep id_ep anio wacc_real_expectativas
+rename (id_ep anio) (codep year)
+isid codep year
+assert inrange(year, 2013, 2024)
+assert !missing(wacc_real_expectativas)
+recast double wacc_real_expectativas
+tempfile wacc_panel
+save `wacc_panel'
+
+use `area_panel', clear
+merge 1:1 codep year using `wacc_panel'
+assert _merge == 3 if inrange(year, 2013, 2024)
+assert _merge == 1 if year < 2013
+assert !missing(wacc_real_expectativas) if inrange(year, 2013, 2024)
+drop _merge
+label variable wacc_real_expectativas "WACC real en soles con expectativas (proporción)"
+format wacc_real_expectativas %10.6f
+sort codep year
 save area_ep.dta, replace
 
 *===============================================================
@@ -217,9 +268,9 @@ encode Region, generate(region)
 * Área servida
 *---------------------------------------------------------------
 
-merge m:1 codep using area_ep.dta, keepusing(area_km2)
-
-keep if _merge == 3
+merge 1:1 codep year using area_ep.dta, ///
+    keep(master match) keepusing(area_km2 wacc_real_expectativas)
+assert _merge == 3
 drop _merge
 
 *===============================================================
@@ -230,7 +281,11 @@ drop _merge
 * WACC
 *---------------------------------------------------------------
 
-replace wacc = 0.04
+* Mantener el supuesto anterior solo para los años sin cobertura del Excel.
+recast double wacc
+replace wacc = 0.04 if year < 2013
+replace wacc = wacc_real_expectativas if inrange(year, 2013, 2024)
+assert !missing(wacc) if inrange(year, 2013, 2024)
 
 *---------------------------------------------------------------
 * Tipo de empresa según número de conexiones

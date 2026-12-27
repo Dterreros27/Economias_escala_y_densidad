@@ -50,13 +50,26 @@ if _rc {
 global repo "`repo_root'"
 display as text "Repositorio de GitHub: `repo_root'"
 
-cd "H:\Mi unidad\Investigaciones\Eficiencia Saneamiento\estimación"
+cd "`repo_root'/Data"
 
 * Carga de datos
 use data_ep, clear
 
 * Mantener datos posteriores a 2012
 keep if inrange(year, 2013, 2023)
+
+* WACC real en soles con expectativas, por empresa y año.
+* La base auxiliar es la fuente del WACC; no utilizar la tasa fija anterior.
+isid codep year
+capture drop wacc_real_expectativas
+merge 1:1 codep year using "`repo_root'/Data/area_ep.dta", ///
+    keep(master match) keepusing(wacc_real_expectativas)
+assert _merge == 3
+assert !missing(wacc_real_expectativas)
+drop _merge
+capture drop wacc
+gen double wacc = wacc_real_expectativas
+label variable wacc "WACC real en soles con expectativas (proporción)"
 
 * Definir estructura de panel
 gen id = codep        // Identificador único por empresa
