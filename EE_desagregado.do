@@ -151,7 +151,7 @@ gen z1 = conex
 label variable z1 "Conexiones en miles"
 
 * Área servida
-gen z2 = area_km2                          
+gen z2 = area_efectiva                          
 label variable z2 "Área del servicio (km²)"
 
 * Micromedición (proporción)
