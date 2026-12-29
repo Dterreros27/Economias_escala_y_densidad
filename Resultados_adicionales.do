@@ -173,44 +173,47 @@ file write `fh' (char(92)) "footnotesize" _n
 file write `fh' (char(92)) "setlength{" (char(92)) "tabcolsep}{3pt}" _n
 file write `fh' (char(92)) "caption{Economías de densidad de producción, densidad de clientes y escala}" _n
 file write `fh' (char(92)) "label{tab:escala}" _n
-file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(92)) "extracolsep{" (char(92)) "fill}}lrrrrrrrrrr@{}}" _n
+file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(92)) "extracolsep{" (char(92)) "fill}}lrrrrr@{}}" _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' (char(92)) "multicolumn{11}{l}{" (char(92)) "textbf{Panel A. Distribución e inferencia estadística}} " (char(92)) (char(92)) _n
+file write `fh' (char(92)) "multicolumn{6}{l}{" (char(92)) "textbf{Panel A. Distribución por percentiles}} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' "Indicador & P10 & P25 & P50 & P75 & P90 & Economías & No rechazo & Deseconomías & No clas. & N " (char(92)) (char(92)) _n
+file write `fh' "Indicador & P10 & P25 & P50 & P75 & P90 " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
 forvalues i = 1/3 {
     file write `fh' (indicador[`i'])
     forvalues j = 2/6 {
         file write `fh' " & " (strtrim(string(el(EE_SCALE,`i',`j'),"%9.2f")))
     }
-    file write `fh' " & " (economias[`i']) " (" (strtrim(string(pct_economias[`i'],"%9.1f"))) ") & " ///
-        (no_rechazo[`i']) " (" (strtrim(string(pct_no_rechazo[`i'],"%9.1f"))) ") & " ///
-        (deseconomias[`i']) " (" (strtrim(string(pct_deseconomias[`i'],"%9.1f"))) ") & " ///
-        (no_clasif[`i']) " & " (N[`i']) " " (char(92)) (char(92)) _n
+    file write `fh' " " (char(92)) (char(92)) _n
 }
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "end{tabular*}" _n
 file write `fh' _n
 file write `fh' (char(92)) "vspace{2mm}" _n
-file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(92)) "extracolsep{" (char(92)) "fill}}lrrrrrr@{}}" _n
+file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(92)) "extracolsep{" (char(92)) "fill}}lrrrr@{}}" _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' (char(92)) "multicolumn{7}{l}{" (char(92)) "textbf{Panel B. Medianas según tamaño de empresa}} " (char(92)) (char(92)) _n
+file write `fh' (char(92)) "multicolumn{5}{l}{" (char(92)) "textbf{Panel B. Medianas según número de conexiones}} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' "Grupo & EP & Obs. & EPD & ECD & ES & ES " (char(36)) ">1" (char(36)) " (" (char(92)) "%) " (char(92)) (char(92)) _n
+file write `fh' "Conexiones (miles) & EP & EPD & ECD & ES " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
 use "`grupos'", clear
 forvalues i = 1/`=_N' {
-    file write `fh' (grupo[`i']) " & " (empresas[`i']) " & " (observaciones[`i']) " & " ///
+    if grupo[`i']=="Total" continue
+    local etiqueta = grupo[`i']
+    if grupo[`i']=="Pequeña" local etiqueta "Menos de 15"
+    if grupo[`i']=="Mediana" local etiqueta "15 a menos de 40"
+    if grupo[`i']=="Grande 2" local etiqueta "40 a menos de 100"
+    if grupo[`i']=="Grande 1" local etiqueta "100 a menos de 1000"
+    file write `fh' "`etiqueta' & " (empresas[`i']) " & " ///
         (strtrim(string(med_EPD[`i'],"%9.2f"))) " & " (strtrim(string(med_ECD[`i'],"%9.2f"))) " & " ///
-        (strtrim(string(med_ES[`i'],"%9.2f"))) " & " (strtrim(string(pct_ES_mayor[`i'],"%9.1f"))) " " (char(92)) (char(92)) _n
+        (strtrim(string(med_ES[`i'],"%9.2f"))) " " (char(92)) (char(92)) _n
 }
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "end{tabular*}" _n
 file write `fh' (char(92)) "vspace{1mm}" _n
 file write `fh' (char(92)) "begin{minipage}{" (char(92)) "textwidth}" _n
 file write `fh' (char(92)) "raggedright" _n
-file write `fh' "{" (char(92)) "footnotesize " (char(92)) "textit{Nota:} Panel A: observaciones válidas para los percentiles: EPD = " (strtrim(string(el(EE_SCALE,1,1),"%9.0f"))) ", ECD = " (strtrim(string(el(EE_SCALE,2,1),"%9.0f"))) ", ES = " (strtrim(string(el(EE_SCALE,3,1),"%9.0f"))) ". Las frecuencias de las pruebas incluyen porcentajes entre paréntesis sobre observaciones clasificadas. Pruebas bilaterales puntuales al 5" (char(92)) "% de igualdad a uno de la elasticidad de costos correspondiente, con la covarianza del SUR y sin ajuste por pruebas múltiples. No rechazo no implica rendimientos constantes. No clas.: observaciones con indicador inválido o error estándar no positivo o perdido. Panel B: medianas de las observaciones empresa-año. Tamaño según conexiones en el último año observado (miles): menor que 15; de 15 a menos de 40; de 40 a menos de 100; de 100 a menos de 1000; y 1000 o más. El porcentaje de ES superior a uno es descriptivo y se calcula sobre las observaciones con ES válida. Elaboración propia.}" _n
+file write `fh' "{" (char(92)) "footnotesize " (char(92)) "textit{Nota:} Percentiles y medianas de los indicadores por observación empresa-año, calculados únicamente para denominadores positivos. Observaciones válidas: EPD = " (strtrim(string(el(EE_SCALE,1,1),"%9.0f"))) ", ECD = " (strtrim(string(el(EE_SCALE,2,1),"%9.0f"))) ", ES = " (strtrim(string(el(EE_SCALE,3,1),"%9.0f"))) ". Los grupos del panel B se definen según el número de conexiones en el último año observado. Elaboración propia.}" _n
 file write `fh' (char(92)) "end{minipage}" _n
 file write `fh' (char(92)) "end{table*}" _n
 file close `fh'
