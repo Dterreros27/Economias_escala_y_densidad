@@ -52,11 +52,88 @@ display as text "Repositorio de GitHub: `repo_root'"
 
 cd "`repo_root'/Data"
 
-* Carga de datos
-use data_ep, clear
+* Carga del panel auxiliar (ingreso, departamento, región y área efectiva).
+* El Excel v7 es la fuente de las series de costos y demás indicadores revisados.
+local excel "`repo_root'/Data/Consolidado_agua_2024_financieros_v7.xlsx"
+confirm file "`excel'"
+confirm file "data_ep.dta"
+display as text "Consolidado utilizado: `excel'"
+use "data_ep.dta", clear
+isid codep year
+tempfile ee_base ee_excel ee_hoja
+save `ee_base'
 
-* Mantener datos posteriores a 2012
-keep if inrange(year, 2013, 2023)
+* Importar las series revisadas en unidades originales (2007–2024).
+* El año 2024 se usa como extremo observado para cnf y agua_sub.
+* No extrapolar controles fuera de los años observados.
+local revisadas cot co_adj rt gpe gpe_vf afijo dep dep_am Labor_p ///
+    ptercero tercero cnf agua_sub cen cen_vf
+local primera 1
+foreach v of local revisadas {
+    import excel using "`excel'", sheet("`v'") ///
+        cellrange(A2:T52) firstrow allstring clear
+    keep Codigo Y*
+    destring Codigo, replace
+    rename Codigo codep
+    isid codep
+    foreach col of varlist Y* {
+        quietly destring `col', replace force
+    }
+    reshape long Y, i(codep) j(year)
+    rename Y nuevo_`v'
+    if inlist("`v'", "cnf", "agua_sub") {
+        bysort codep (year): ipolate nuevo_`v' year, gen(ee_interp)
+        gen byte ee_interp_`v' = missing(nuevo_`v') & !missing(ee_interp)
+        replace nuevo_`v' = ee_interp if ee_interp_`v'
+        drop ee_interp
+    }
+    keep if inrange(year, 2007, 2023)
+    isid codep year
+    if `primera' {
+        save `ee_excel', replace
+        local primera 0
+    }
+    else {
+        save `ee_hoja', replace
+        use `ee_excel', clear
+        merge 1:1 codep year using `ee_hoja', assert(match) nogenerate
+        save `ee_excel', replace
+    }
+}
+
+* Conservar las interpolaciones del panel original para las partidas
+* financieras sin información nueva. No imputar nuevos montos financieros.
+use `ee_base', clear
+merge 1:1 codep year using `ee_excel', assert(match) nogenerate
+
+* El panel auxiliar expresa estas cinco variables en millones de soles.
+foreach v in cot gpe tercero dep afijo {
+    replace nuevo_`v' = nuevo_`v'/1000000
+}
+foreach v of local revisadas {
+    quietly count if !missing(nuevo_`v') & ///
+        (missing(`v') | abs(nuevo_`v'-`v') > 1e-10*max(1,abs(`v')))
+    display as text "`v': observaciones actualizadas = " r(N)
+    quietly count if missing(nuevo_`v')
+    display as text "`v': sin valor nuevo, se conserva dato auxiliar = " r(N)
+    recast double `v'
+    replace `v' = nuevo_`v' if !missing(nuevo_`v')
+    drop nuevo_`v'
+}
+
+* El precio del trabajo (ing) de Ingreso.xlsx/ingreso.dta termina en 2023.
+* No extender la estimación a 2024 hasta contar con el ingreso observado
+* de ese año y actualizar el panel auxiliar. No usar el salario de 2023
+* como sustituto. El Excel v7 y data_ep.dta permanecen intactos.
+local anio_ini 2013
+local anio_fin 2023
+local n_anios = `anio_fin' - `anio_ini' + 1
+keep if inrange(year, `anio_ini', `anio_fin')
+display as text "Período estimable con ingreso observado: `anio_ini'–`anio_fin'"
+quietly count if ee_interp_cnf
+display as text "CNF: observaciones interpoladas a partir del Excel = " r(N)
+quietly count if ee_interp_agua_sub
+display as text "Agua subterránea: observaciones interpoladas a partir del Excel = " r(N)
 
 * WACC real en soles con expectativas, por empresa y año.
 * La base auxiliar es la fuente del WACC; no utilizar la tasa fija anterior.
@@ -263,13 +340,13 @@ label variable datos_completos "Observación con datos completos (0 = incompleta
 bysort id (year): egen count_complete_years = total(datos_completos)
 label variable count_complete_years "Años con datos completos por empresa"
 
-* Paso 3: Marcar empresas con 11 años completos
-gen datos_completos_periodo = (count_complete_years == 11)
+* Paso 3: Marcar empresas con todos los años completos
+gen datos_completos_periodo = (count_complete_years == `n_anios')
 label variable datos_completos_periodo "Empresa con datos completos todo el período"
 
 * Paso 4: Contar empresas completas
 egen num_obs_completas = total(datos_completos_periodo)
-gen num_ids_completos = num_obs_completas / 11  // Cada empresa debe tener 11 observaciones
+gen num_ids_completos = num_obs_completas / `n_anios'  // Observaciones por empresa en el período
 di "El número de IDs con datos completos es: `=num_ids_completos'"
 
 * Auditoría previa al filtro: no modifica el criterio original.
@@ -294,13 +371,13 @@ restore
 * Paso 5: Filtrar empresas con datos completos y excluir outliers
 keep if datos_completos_periodo == 1 & !inlist(codep, 8, 9, 29, 47) // 2,10,20,21,23,29,41,45,48 importante
 assert datos_completos == 1
-bysort id (year): assert _N == 11
+bysort id (year): assert _N == `n_anios'
 if _N == 0 {
-    display as error "No hay empresas con 11 observaciones válidas."
+    display as error "No hay empresas con `n_anios' observaciones válidas."
     exit 2000
 }
 display "Observaciones de la muestra definitiva: " _N
-display "Empresas de la muestra definitiva: " _N/11
+display "Empresas de la muestra definitiva: " _N/`n_anios'
 
 * Recentrar la tendencia en la muestra definitiva.
 quietly summarize t0, detail
