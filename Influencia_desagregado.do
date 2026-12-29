@@ -1,8 +1,8 @@
 *===================================================================
 * INFLUENCIA POR EMPRESA: modelo translog SUR desagregado
 * Ejecutar desde EE_desagregado.do. No modifica muestra ni tablas base.
-* Reestimaciones leave-one-company-out; se evalúan todas las 484 (o N
-* de la muestra base) observaciones con las medianas de centrado fijas.
+* Reestimaciones leave-one-company-out; se evalúan todas las
+* observaciones de la muestra base con las medianas de centrado fijas.
 * No es bootstrap ni una regla automática de exclusión de empresas.
 *===================================================================
 args repo
@@ -14,6 +14,42 @@ if "$EE_INF_FIT" == "" | "$EE_INF_OPTIONS" == "" | "$EE_INF_COSTVARS" == "" {
 estimates restore modelo_sur
 assert e(sample) == 1
 isid id year
+
+* Declarar las funciones Mata fuera de los programas Stata.
+* Un bloque mata: ... end dentro de program define puede cerrar
+* prematuramente el programa y dejar sus macros locales sin definir.
+capture mata: mata drop ee_inf_concav_m()
+capture mata: mata drop ee_inf_mahal_m()
+mata:
+void ee_inf_concav_m(string scalar gname, string rowvector svars, string scalar outvar)
+{
+    real matrix g, s, h
+    real colvector ev, v
+    real scalar i
+    g = st_matrix(gname)
+    s = st_data(., svars)
+    ev = J(rows(s),1,.)
+    for (i=1; i<=rows(s); i++) {
+        v = s[i,.]'
+        if (sum(v:>=.)==0) {
+            h = g + v*v' - diag(v)
+            ev[i] = max(symeigenvalues(h))
+        }
+    }
+    st_store(., outvar, ev)
+}
+
+void ee_inf_mahal_m(string scalar covname, string rowvector rvars, string scalar outvar)
+{
+    real matrix R, C, U
+    R = st_data(., rvars)
+    C = st_matrix(covname)
+    if (min(symeigenvalues(C))>0) {
+        U = R :- mean(R)
+        st_store(., outvar, rowsum((U*invsym(C)):*U))
+    }
+}
+end
 
 capture program drop ee_inf_metrics
 program define ee_inf_metrics, rclass
@@ -102,21 +138,9 @@ forvalues i=1/3 {
     matrix `G'[4,`i'] = `G'[`i',4]
 }
 matrix `G'[4,4] = -`G'[4,1]-`G'[4,2]-`G'[4,3]
-mata:
-    ee_g = st_matrix("`G'")
-    ee_s = st_data(., ("`s1'","`s2'","`s3'","`s4'"))
-    ee_ev = J(rows(ee_s),1,.)
-    for (ee_i=1; ee_i<=rows(ee_s); ee_i++) {
-        ee_v = ee_s[ee_i,.]'
-        if (sum(ee_v:>=.)==0) {
-            ee_h = ee_g + ee_v*ee_v' - diag(ee_v)
-            ee_ev[ee_i] = max(symeigenvalues(ee_h))
-        }
-    }
-    st_store(., "`eig'", ee_ev)
-end
-gen byte `conc' = `eig' <= 1e-8 if !missing(`eig')
-gen byte `joint' = `mp' & `ms' & `conc' if !missing(`mp',`ms',`conc')
+    mata: ee_inf_concav_m("`G'", ("`s1'","`s2'","`s3'","`s4'"), "`eig'")
+    gen byte `conc' = (`eig' <= 1e-8) if !missing(`eig')
+    gen byte `joint' = (`mp' & `ms' & `conc') if !missing(`mp',`ms',`conc')
 
 
     foreach k in mp ms conc joint {
@@ -150,14 +174,7 @@ gen byte `joint' = `mp' & `ms' & `conc' if !missing(`mp',`ms',`conc')
         tempname cov
         quietly correlate inf_res_costo inf_res_s1 inf_res_s2 inf_res_s3, covariance
         matrix `cov' = r(C)
-        mata:
-            inf_R = st_data(., ("inf_res_costo","inf_res_s1","inf_res_s2","inf_res_s3"))
-            inf_C = st_matrix("`cov'")
-            if (min(symeigenvalues(inf_C))>0) {
-                inf_U = inf_R :- mean(inf_R)
-                st_store(., "inf_mahal2", rowsum((inf_U*invsym(inf_C)):*inf_U))
-            }
-        end
+        mata: ee_inf_mahal_m("`cov'", ("inf_res_costo","inf_res_s1","inf_res_s2","inf_res_s3"), "inf_mahal2")
         gen byte inf_res_extremo = inf_mahal2 > invchi2(4,.99) if !missing(inf_mahal2)
         export excel id year Siglas inf_res_costo inf_res_s1 inf_res_s2 inf_res_s3 inf_mahal2 inf_res_extremo using "`workbook'", sheet("residuos_anio") firstrow(variables) replace
         bysort id: egen double inf_mahal_media = mean(inf_mahal2)
@@ -356,6 +373,8 @@ capture log close ee_inf
 capture estimates restore modelo_sur
 capture program drop ee_inf_run
 capture program drop ee_inf_metrics
+capture mata: mata drop ee_inf_concav_m()
+capture mata: mata drop ee_inf_mahal_m()
 if `rc' {
     display as error "Diagnóstico de influencia interrumpido (rc=`rc'). Revise el log."
     exit `rc'
