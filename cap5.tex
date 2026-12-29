@@ -8,42 +8,9 @@ Para evaluar empíricamente la presencia de economías de escala considerando si
 
 La elección de la forma funcional es un aspecto central en la estimación empírica de funciones de costos. De acuerdo con \citet{saal2013scale}, una especificación adecuada debe cumplir propiedades teóricas como homogeneidad lineal en precios, concavidad respecto a estos y no decrecencia en los niveles de producción, además de ser suficientemente flexible para no imponer restricciones a priori sobre las economías de escala o las complementariedades entre productos. La forma funcional Cobb--Douglas impone elasticidades de costos constantes respecto de las variables explicativas, por lo que restringe la posibilidad de identificar variaciones en las economías de escala según el tamaño y las características operativas de los prestadores. En contraste, la especificación Translog, introducida por \citet{christensen1973transcendental}, constituye una aproximación de segundo orden a una función de costos arbitraria y permite que las elasticidades de sustitución y las economías de escala varíen con el nivel de producción. Por estas razones, la función de costos Translog se ha consolidado como la especificación más utilizada en estudios empíricos del sector de agua potable y saneamiento \citep{saal2013scale}, y es la adoptada en este estudio.
 
-La forma funcional general de la función de costos translog puede expresarse como:
+En la función de costos, $C$ representa el costo total, $y$ el volumen de agua producido y $w_m$ los precios de los cuatro insumos. El vector de variables continuas $z=(z_1,\ldots,z_6)$ comprende el número de conexiones de agua potable, el área servida, la micromedición, la continuidad, el agua no facturada y la presión del servicio, respectivamente. Estas variables ingresan en logaritmos, incluyendo términos cuadráticos e interacciones. El vector $D_r$ recoge los controles dicotómicos de tratamiento de aguas residuales, fuente de abastecimiento y región geográfica. En la tabla de coeficientes, los parámetros $\kappa_r$ se identifican mediante $\lambda_{PT}$, $\lambda_{TR60}$, $\lambda_{SUP}$, $\lambda_{SUB}$, $\lambda_{SIE}$ y $\lambda_{SEL}$, según el control correspondiente. Los controles PT y TR60 identifican tratamiento de aguas residuales positivo y superior al 60\%; SUP y SUB indican fuente superficial y subterránea, y SIE y SEL corresponden a Sierra y Selva. $t$ es una tendencia temporal centrada que permite capturar el cambio técnico. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida. La especificación estimada no incluye efectos fijos ni aleatorios individuales; los controles observables capturan parte de la heterogeneidad entre prestadores, sin descartar la incidencia de factores individuales no observados.
 
-\begin{equation}
-\begin{aligned}
-\ln C &= \alpha_0 + \beta_y \ln y
-+ \sum_{m=1}^{M} \gamma_m \ln w_m
-+ \sum_{l=1}^{L} \phi_l \ln z_l
-+ \frac{1}{2} \beta_{yy} (\ln y)^2 \\
-&+ \frac{1}{2} \sum_{i=1}^{M} \sum_{j=1}^{M} \gamma_{ij} \ln w_i \ln w_j
-+ \frac{1}{2} \sum_{l=1}^{L} \sum_{k=1}^{L} \phi_{lk} \ln z_l \ln z_k \\
-&+ \sum_{m=1}^{M} \gamma_{ym} \ln y \ln w_m
-+ \sum_{l=1}^{L} \phi_{yl} \ln y \ln z_l
-+ \sum_{m=1}^{M} \sum_{l=1}^{L} \eta_{ml} \ln w_m \ln z_l \\
-&+ \delta_1 t + \frac{1}{2}\delta_2 t^2
-+ \lambda (\ln y)\, t
-+ \sum_{m=1}^{M} \varphi_m (\ln w_m)\, t \\
-&+ \sum_{l=1}^{L}\psi_l(\ln z_l)t + \sum_{r=1}^{R}\kappa_r D_r
-\end{aligned}
-\label{eq:translog_cost}
-\end{equation}
-
-donde $C$ representa el costo total, $y$ el volumen de agua producido y $w_m$ los precios de los cuatro insumos. El vector de variables continuas $z=(z_1,\ldots,z_6)$ comprende el número de conexiones de agua potable, el área servida, la micromedición, la continuidad, el agua no facturada y la presión del servicio, respectivamente. Estas variables ingresan en logaritmos, incluyendo términos cuadráticos e interacciones. El vector $D_r$ recoge los controles dicotómicos de tratamiento de aguas residuales, fuente de abastecimiento y región geográfica; $t$ es una tendencia temporal centrada que permite capturar el cambio técnico. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida. La especificación estimada no incluye efectos fijos ni aleatorios individuales; los controles observables capturan parte de la heterogeneidad entre prestadores, sin descartar la incidencia de factores individuales no observados.
-
-Para que la función de costos sea homogénea de grado uno en los precios de los insumos deben cumplirse las siguientes restricciones:
-
-\begin{equation}
-\begin{aligned}
-\sum_{m=1}^{M} \gamma_m &= 1, \quad
-\sum_{j=1}^{M} \gamma_{ij} = 0,\\
-\sum_{m=1}^{M} \gamma_{ym} &= 0, \quad
-\sum_{m=1}^{M} \eta_{ml} = 0,\\
-\sum_{m=1}^{M}\varphi_m &= 0.
-\end{aligned}
-\end{equation}
-
-Una forma común de imponer esta restricción consiste en normalizar los costos y los precios de los insumos por el precio de uno de ellos, denotado como $w_o$. Esta normalización permite incorporar la homogeneidad directamente en la especificación estimada, evitando la necesidad de restricciones lineales adicionales durante la estimación. Definiendo los precios relativos como $p_m = w_m / w_o$, la función de costos puede reescribirse como:
+La formulación translog general y las restricciones de homogeneidad se presentan en el apéndice. Para imponer homogeneidad de grado uno en los precios, se opta por normalizar los costos y los precios de los insumos por el precio de uno de ellos, denotado como $w_o$. Esta normalización permite incorporar la homogeneidad directamente en la especificación estimada, evitando la necesidad de restricciones lineales adicionales durante la estimación. Definiendo los precios relativos como $p_m = w_m / w_o$ para $m=1,2,3$ (trabajo, capital y servicios de terceros, respectivamente), la función de costos puede reescribirse como:
 
 \begin{equation}
 \begin{aligned}
@@ -64,12 +31,12 @@ Una forma común de imponer esta restricción consiste en normalizar los costos 
 \phi_{yl}\ln y \ln z_l \\
 &+ \sum_{m=1}^{M-1}\sum_{l=1}^{L}
 \eta_{ml}\ln p_m \ln z_l
-+ \delta_1 t + \frac{1}{2}\delta_2 t^2 \\
-&+ \lambda(\ln y)t
++ \delta_t t + \frac{1}{2}\delta_{tt} t^2 \\
+&+ \lambda_{yt}(\ln y)t
 + \sum_{m=1}^{M-1}
-\varphi_m(\ln p_m)t
+\varphi_{p_mt}(\ln p_m)t
 + \sum_{l=1}^{L}
-\psi_l(\ln z_l)t
+\psi_{z_lt}(\ln z_l)t
 + \sum_{r=1}^{R}\kappa_r D_r.
 \end{aligned}
 \label{eq:normalized_cost}
@@ -90,7 +57,7 @@ S_m =
 + \sum_{i=1}^{M-1} \gamma_{mi} \ln p_i
 + \gamma_{ym} \ln y
 + \sum_{l=1}^{L} \eta_{ml} \ln z_l
-+ \varphi_m t
++ \varphi_{p_mt} t
 \end{equation}
 
 En la estimación empírica se considera un sistema compuesto por la ecuación de costos y tres ecuaciones de participación de insumos --trabajo, capital y servicios de terceros--, el cual se estima conjuntamente mediante SUR iterado. La participación del resto de insumos se recupera por la condición de suma a uno. Esta estrategia permite incorporar la información contenida en las participaciones de costos e imponer de manera consistente las restricciones de simetría y homogeneidad.
@@ -106,10 +73,10 @@ A partir de los parámetros estimados también es posible calcular las elasticid
 +
 S_n
 -
-\delta_{mn},
+\mathbb{1}_{m=n},
 \end{equation}
 
-donde $\delta_{mn}$ es una variable indicadora que toma el valor de uno si $m=n$ y cero en caso contrario. Las elasticidades propias, ubicadas en la diagonal principal, deben ser negativas para ser consistentes con una demanda condicionada decreciente respecto del precio del propio insumo. Las elasticidades cruzadas positivas sugieren relaciones de sustitución entre insumos, mientras que valores negativos indican complementariedad.
+donde $\mathbb{1}_{m=n}$ es una variable indicadora que toma el valor de uno si $m=n$ y cero en caso contrario. Las elasticidades propias, ubicadas en la diagonal principal, deben ser negativas para ser consistentes con una demanda condicionada decreciente respecto del precio del propio insumo. Las elasticidades cruzadas positivas sugieren relaciones de sustitución entre insumos, mientras que valores negativos indican complementariedad.
 
 Sin embargo, en modelos con más de dos insumos las elasticidades cruzadas de demanda no constituyen una medida completa de sustitución, pues esta puede depender de la dirección en que cambia el precio relativo. Por ello, se calculan también las elasticidades de sustitución de Morishima, que capturan la naturaleza direccional de la sustitución entre insumos:
 
@@ -132,9 +99,9 @@ A partir de la ecuación~\eqref{eq:normalized_cost}, las elasticidades de costos
 \begin{aligned}
 \epsilon_y={}&\beta_y+\beta_{yy}\ln y
 +\sum_{m=1}^{M-1}\gamma_{ym}\ln p_m\\
-&+\sum_{l=1}^{L}\phi_{yl}\ln z_l+\lambda t,\\
+&+\sum_{l=1}^{L}\phi_{yl}\ln z_l+\lambda_{yt} t,\\
 \epsilon_{z_j}={}&\phi_j+\sum_{l=1}^{L}\phi_{jl}\ln z_l+\phi_{yj}\ln y\\
-&+\sum_{m=1}^{M-1}\eta_{mj}\ln p_m+\psi_j t,\quad j=1,2 .
+&+\sum_{m=1}^{M-1}\eta_{mj}\ln p_m+\psi_{z_jt} t,\quad j=1,2 .
 \end{aligned}
 \end{equation}
 
@@ -143,7 +110,7 @@ Los logaritmos se evalúan en sus valores centrados respecto de las medianas mue
 \begin{equation}
 \begin{aligned}
 EPD&=\epsilon_y^{-1},\\
-EDC&=(\epsilon_y+\epsilon_{z_1})^{-1},\\
+ECD&=(\epsilon_y+\epsilon_{z_1})^{-1},\\
 ES&=(\epsilon_y+\epsilon_{z_1}+\epsilon_{z_2})^{-1}.
 \end{aligned}
 \end{equation}
@@ -157,9 +124,9 @@ Adicionalmente, la especificación incorpora una tendencia temporal para control
 \begin{equation}
 \begin{aligned}
 TC &= -\frac{\partial \ln C}{\partial t}\\
-&= -\left(\delta_1 + \delta_2 t + \lambda\ln y
-+ \sum_{m=1}^{M-1}\varphi_m\ln p_m
-+ \sum_{l=1}^{L}\psi_l\ln z_l\right).
+&= -\left(\delta_t + \delta_{tt} t + \lambda_{yt}\ln y
++ \sum_{m=1}^{M-1}\varphi_{p_mt}\ln p_m
++ \sum_{l=1}^{2}\psi_{z_lt}\ln z_l\right).
 \end{aligned}
 \label{eq:technical_change}
 \end{equation}
@@ -168,9 +135,9 @@ Un valor positivo de $TC$ indica una reducción de costos, manteniendo constante
 
 \begin{equation}
 \begin{aligned}
-T_1 &= -(\delta_1+\delta_2t),\\
-T_2 &= -\sum_{m=1}^{M-1}\varphi_m\ln p_m,\\
-T_3 &= -\left(\lambda\ln y+\sum_{l=1}^{L}\psi_l\ln z_l\right).
+T_1 &= -(\delta_t+\delta_{tt}t),\\
+T_2 &= -\sum_{m=1}^{M-1}\varphi_{p_mt}\ln p_m,\\
+T_3 &= -\left(\lambda_{yt}\ln y+\sum_{l=1}^{2}\psi_{z_lt}\ln z_l\right).
 \end{aligned}
 \end{equation}
 
