@@ -408,7 +408,7 @@ di "El número de IDs con datos completos es: `=num_ids_completos'"
 * Auditoría previa al filtro: no modifica el criterio original.
 preserve
 bysort id (year): gen byte ee_audit_tag = _n == 1
-gen byte ee_exclusion_manual = inlist(codep, 8, 9, 29, 47)
+gen byte ee_exclusion_manual = inlist(codep, 8, 9, 47)
 gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
 bysort id: egen ee_reg_min = min(region)
 bysort id: egen ee_reg_max = max(region)
@@ -426,7 +426,7 @@ restore
 
 * Detalle empresa-año: identificar partidas faltantes o precios no positivos.
 preserve
-gen byte ee_exclusion_manual = inlist(codep, 8, 9, 29, 47)
+gen byte ee_exclusion_manual = inlist(codep, 8, 9, 47)
 gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
 keep id year Siglas cot gpe dep tercero afijo ing wacc w1 w2 w3 w4 ///
     S1 S2 S3 S4 z1 z2 micro z3 z4 cnf z5 z6 agua_sub ///
@@ -438,7 +438,7 @@ capture noisily export excel using "auditoria_muestra_desagregado.xlsx", ///
 restore
 
 * Paso 5: Filtrar empresas con datos completos y excluir outliers
-keep if datos_completos_periodo == 1 & !inlist(codep, 8, 9, 29, 47) // 2,10,20,21,23,29,41,45,48 importante
+keep if datos_completos_periodo == 1 & !inlist(codep, 8, 9, 47) // EPSEL (29) se incluye si cumple los 12 años válidos
 assert datos_completos == 1
 bysort id (year): assert _N == `n_anios'
 if _N == 0 {
