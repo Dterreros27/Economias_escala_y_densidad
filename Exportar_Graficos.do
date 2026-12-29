@@ -7,6 +7,16 @@ if "`repo'" == "" local repo "$repo"
 if "`repo'" == "" exit 198
 estimates restore modelo_sur
 assert e(sample) == 1
+
+* Etiquetas de año en función del período efectivamente estimado.
+quietly summarize year, meanonly
+local primer_anio = r(min)
+local ultimo_anio = r(max)
+local marcas_anio ""
+forvalues aa = `primer_anio'(3)`ultimo_anio' {
+    local marcas_anio "`marcas_anio' `aa'"
+}
+if mod(`ultimo_anio'-`primer_anio', 3) != 0 local marcas_anio "`marcas_anio' `ultimo_anio'"
 local workbook "`c(pwd)'/datos_graficos_desagregado.xlsx"
 
 * Figura existente: mediana anual de ES, con intervalo intercuartílico.
@@ -23,7 +33,7 @@ twoway (rarea ES_p75 ES_p25 year, fcolor(gs12) lcolor(gs12) lwidth(none)) ///
     (connected ES_p50 year, lcolor(navy) mcolor(navy) msymbol(O) msize(small)), ///
     yscale(range(1.01)) ylabel(, format(%4.2f) angle(horizontal)) ///
     yline(1, lcolor(maroon) lpattern(dash)) ///
-    xlabel(2013(2)2023) xtitle("Año") ytitle("Economías de escala") ///
+    xlabel(`marcas_anio') xtitle("Año") ytitle("Economías de escala") ///
     legend(order(2 "Mediana" 1 "P25-P75") rows(1) size(small)) ///
     graphregion(color(white)) plotregion(color(white)) scheme(s2color) ///
     name(ee_es_evol, replace)
@@ -44,7 +54,7 @@ foreach indicador in EPD ECD ES {
         (connected `mediana' year, lcolor(navy) mcolor(navy) msymbol(O) msize(small)), ///
         yscale(range(1)) ylabel(, format(%5.2f) angle(horizontal) labsize(small)) ///
         yline(1, lcolor(maroon) lpattern(dash)) ///
-        xlabel(2013 2016 2019 2023, labsize(small)) xtitle("Año", size(small)) ///
+        xlabel(`marcas_anio', labsize(small)) xtitle("Año", size(small)) ///
         ytitle("`indicador'", size(small)) title("`titulo'", size(medsmall)) ///
         legend(off) graphregion(color(white)) plotregion(color(white)) ///
         scheme(s2color) name(ee_anual_`indicador', replace)
@@ -72,7 +82,7 @@ twoway (line TC year, lcolor(black) lwidth(medthick)) ///
     (line T2 year, lcolor(maroon) lpattern(dot)) ///
     (line T3 year, lcolor(forest_green) lpattern(dash_dot)), ///
     yline(0, lcolor(gs10) lpattern(shortdash)) ///
-    xlabel(2013(2)2023) xtitle("Año") ytitle("Cambio tecnológico (%)") ///
+    xlabel(`marcas_anio') xtitle("Año") ytitle("Cambio tecnológico (%)") ///
     legend(order(1 "Total" 2 "Neutral" 3 "No neutral" 4 "Estructura") rows(2) size(small)) ///
     graphregion(color(white)) plotregion(color(white)) scheme(s2color) ///
     name(ee_cambio_tec, replace)
