@@ -1,6 +1,6 @@
 \subsection{Datos y variables}
 
-La estimación de la función de costos especificada en las ecuaciones~\eqref{eq:translog_cost} y~\eqref{eq:normalized_cost} requiere información detallada sobre costos, insumos productivos y características operativas de las empresas prestadoras. La principal fuente de información son los reportes de contabilidad regulatoria de costos y los reportes elaborados en el marco del Benchmarking regulatorio de las empresas prestadoras de servicios de agua potable y saneamiento.
+La estimación de la función de costos especificada en las ecuación~\eqref{eq:normalized_cost} requiere información detallada sobre costos, insumos productivos y características operativas de las empresas prestadoras. La principal fuente de información son los reportes de contabilidad regulatoria de costos y los reportes elaborados en el marco del Benchmarking regulatorio de las empresas prestadoras de servicios de agua potable y saneamiento.
 
 El estudio considera inicialmente las 50 empresas prestadoras que operan en el ámbito urbano en el Perú para el periodo 2013--2024. La muestra final de estimación, después de exigir 12 observaciones anuales con información válida y valores positivos para las variables que ingresan en logaritmos, así como de aplicar exclusiones adicionales a los códigos de empresa 8, 9 y 47, comprende 44 empresas y 528 observaciones empresa-año. La Tabla~\ref{tab:estadisticas} presenta las estadísticas descriptivas de las variables utilizadas en el análisis.
 
@@ -16,6 +16,11 @@ Asimismo, se incorporan variables de control destinadas a capturar diferencias e
 
 \input{Tablas/Resumen_datos}
 
-La muestra presenta una dispersión considerable en volumen, conexiones y área servida. Por ejemplo, el número de conexiones varía entre 3.21 y 1\,648.68 miles, mientras que las participaciones medias del trabajo, capital, servicios de terceros y demás insumos son aproximadamente 34\%, 29\%, 20\% y 17\%, respectivamente. La heterogeneidad del tamaño operativo justifica examinar la distribución de las economías estimadas y no limitar la interpretación al punto de expansión.
+La muestra presenta una dispersión considerable en volumen, conexiones y área servida. Por ejemplo, el número de conexiones varía entre 3.21 y 1\,662.34 miles, mientras que las participaciones medias del trabajo, capital, servicios de terceros y demás insumos son aproximadamente 31\%, 35\%, 18\% y 16\%, respectivamente. La heterogeneidad del tamaño operativo justifica examinar la distribución de las economías estimadas y no limitar la interpretación al punto de expansión.
 
 Finalmente, dado que la función de costos translogarítmica requiere definir un punto de expansión, las variables explicativas se normalizan alrededor de la mediana muestral. Esta transformación permite interpretar los coeficientes de primer orden como elasticidades evaluadas en el punto de expansión definido por las medianas, sin necesidad de considerar los términos cuadráticos.
+
+
+\subsection{Alcance y limitaciones de la estimación}
+
+La especificación de referencia identifica asociaciones condicionales entre costos, producción y características de la prestación; no identifica efectos causales de una expansión ni de una fusión concreta. La aproximación de los precios de servicios de terceros y del insumo numerario mediante gastos unitarios introduce una relación contable con el producto, por lo que la elasticidad-costo del volumen es sensible a la forma de medición de los insumos. La disponibilidad de precios externos representativos o cantidades físicas homogéneas permitiría evaluar esta limitación. Asimismo, la especificación incorpora controles observables, pero no efectos individuales, y la covarianza convencional del SUR no controla explícitamente la dependencia temporal dentro de cada prestador. Por ello, las pruebas puntuales no constituyen inferencia conjunta sobre las empresas. Finalmente, la aproximación del área servida no identifica la dispersión ni el grado de interconexión de los sistemas; tampoco se cuantifican los costos de transición ni los potenciales beneficios financieros, tarifarios o sociales de integraciones específicas.
