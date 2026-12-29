@@ -36,10 +36,10 @@ La Figura~\ref{fig:economias_volumen} complementa el análisis por número de co
 \section*{Apéndice: Elasticidades de demanda y sustitución de insumos}
 \label{app:elasticidades_insumos}
 
-La Tabla~\ref{tab:elasticidades_precio_insumos} presenta las elasticidades-precio de la demanda condicionada de los cuatro insumos, evaluadas en el punto de expansión. Las elasticidades propias son negativas y significativas: capital ($-0.649$), trabajo ($-0.560$), resto de insumos ($-0.107$) y servicios de terceros ($-0.071$). La demanda condicionada de capital y trabajo es relativamente más sensible a sus respectivos precios. Las elasticidades cruzadas entre ambos factores son positivas; en cambio, las de servicios de terceros y resto de insumos son negativas en las dos direcciones ($-0.037$ y $-0.041$), lo que indica complementariedad en términos de la demanda condicionada. Las elasticidades cruzadas entre capital y resto de insumos no resultan significativas.
+La Tabla~\ref{tab:elasticidades_precio_insumos} presenta las elasticidades-precio de demanda condicionada evaluadas en el punto de expansión. Las elasticidades propias son negativas y significativas: trabajo ($-0.518$), capital ($-0.404$), servicios de terceros y resto de insumos (ambas $-0.109$, redondeadas). Las elasticidades cruzadas entre trabajo y capital son positivas; las de servicios de terceros y resto de insumos son negativas en ambas direcciones ($-0.053$ y $-0.058$), lo que indica complementariedad en términos de demanda condicionada. Las cruzadas entre capital y resto son positivas y significativas al 10\%, no al 5\%.
 \input{Tablas/elas_precio}
 
-La Tabla~\ref{tab:morishima} presenta las elasticidades de sustitución de Morishima. Todas las estimaciones fuera de la diagonal son positivas, aunque su magnitud depende del par de factores y de la dirección del cambio en precios relativos. Los mayores valores se observan entre trabajo y capital ($M_{12}=1.108$ y $M_{21}=1.151$); los menores, entre servicios de terceros y resto de insumos ($M_{34}=0.070$ y $M_{43}=0.030$), siendo el último significativo al 10\%. Una elasticidad cruzada negativa no es incompatible con una elasticidad de Morishima positiva, pues esta compara la respuesta relativa de dos cantidades y no la respuesta de una cantidad aislada.
+La Tabla~\ref{tab:morishima} presenta las elasticidades de sustitución de Morishima. Todas las estimaciones fuera de la diagonal son positivas y significativas al 1\%. Los mayores valores se observan entre trabajo y capital ($M_{12}=0.789$ y $M_{21}=0.874$); los menores, entre servicios de terceros y resto de insumos ($M_{34}=0.055$ y $M_{43}=0.050$). Una elasticidad cruzada negativa no es incompatible con una elasticidad de Morishima positiva, pues esta compara la respuesta relativa de dos cantidades y no la respuesta de una cantidad aislada.
 \input{Tablas/morishima}
 
 % ================================================================
@@ -49,3 +49,58 @@ La Tabla~\ref{tab:morishima} presenta las elasticidades de sustitución de Moris
 La Tabla~\ref{tab:inferencia_economias} complementa los percentiles y medianas de la Tabla~\ref{tab:escala} con las pruebas puntuales de rendimientos constantes al 5\%. Las frecuencias corresponden a observaciones empresa-año, no a empresas independientes, y no constituyen una prueba conjunta de toda la muestra. La inferencia se basa en la covarianza convencional del SUR, sin ajuste por comparaciones múltiples ni por dependencia temporal dentro de una misma empresa.
 
 \input{Tablas/inferencia_economias}
+
+
+\section*{Apéndice: Determinación del área de prestación}
+\input{Tablas/ADP}
+
+\section*{Apéndice: Especificación general y restricciones de la función de costos}
+La forma funcional general de la función de costos translog puede expresarse como:
+
+\begin{equation}
+\begin{aligned}
+\ln C &= \alpha_0 + \beta_y \ln y
++ \sum_{m=1}^{M} \gamma_m \ln w_m
++ \sum_{l=1}^{L} \phi_l \ln z_l
++ \frac{1}{2} \beta_{yy} (\ln y)^2 \\
+&+ \frac{1}{2} \sum_{i=1}^{M} \sum_{j=1}^{M} \gamma_{ij} \ln w_i \ln w_j
++ \frac{1}{2} \sum_{l=1}^{L} \sum_{k=1}^{L} \phi_{lk} \ln z_l \ln z_k \\
+&+ \sum_{m=1}^{M} \gamma_{ym} \ln y \ln w_m
++ \sum_{l=1}^{L} \phi_{yl} \ln y \ln z_l
++ \sum_{m=1}^{M} \sum_{l=1}^{L} \eta_{ml} \ln w_m \ln z_l \\
+&+ \delta_t t + \frac{1}{2}\delta_{tt} t^2
++ \lambda_{yt} (\ln y)\, t
++ \sum_{m=1}^{M} \varphi_{p_mt} (\ln w_m)\, t \\
+&+ \sum_{l=1}^{2}\psi_{z_lt}(\ln z_l)t + \sum_{r=1}^{R}\kappa_r D_r
+\end{aligned}
+\label{eq:translog_cost}
+\end{equation}
+
+
+Para que la función de costos sea homogénea de grado uno en los precios de los insumos deben cumplirse las siguientes restricciones:
+
+\begin{equation}
+\begin{aligned}
+\sum_{m=1}^{M} \gamma_m &= 1, \quad
+\sum_{j=1}^{M} \gamma_{ij} = 0,\\
+\sum_{m=1}^{M} \gamma_{ym} &= 0, \quad
+\sum_{m=1}^{M} \eta_{ml} = 0,\\
+\sum_{m=1}^{M}\varphi_{p_mt} &= 0.
+\end{aligned}
+\end{equation}
+
+
+\section*{Apéndice: Coeficientes de la función de costos translog}
+\input{Tablas/Estimacion}
+
+\section*{Apéndice: Evolución de las economías de escala}
+\begin{figure}[htbp]
+    \centering
+    \caption{Evolución de las economías de escala}
+    \label{fig:economias_escala}
+    \IfFileExists{Imagen/es_evol.pdf}{\includegraphics[width=\columnwidth]{Imagen/es_evol.pdf}}{\includegraphics[width=\columnwidth]{Imagen/es_evol.png}}
+    \begin{minipage}{\columnwidth}
+        \raggedright
+        {\footnotesize \textit{Nota:} Los puntos indican las medianas anuales y la franja, el intervalo intercuartílico (P25--P75). Elaboración propia.\par}
+    \end{minipage}
+\end{figure}
