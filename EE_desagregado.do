@@ -52,22 +52,63 @@ display as text "Repositorio de GitHub: `repo_root'"
 
 cd "`repo_root'/Data"
 
-* Carga del panel auxiliar (ingreso, departamento, región y área efectiva).
-* El Excel v7 es la fuente de las series de costos y demás indicadores revisados.
+* Panel 2013–2024: Excel consolidado v7 e ingresos observados.
+* El panel auxiliar conserva variables territoriales y datos históricos
+* ya procesados; los registros de 2024 se crean sin arrastrar costos.
 local excel "`repo_root'/Data/Consolidado_agua_2024_financieros_v7.xlsx"
+local ingresos "`repo_root'/Data/Ingreso.xlsx"
+local anio_ini 2013
+local anio_fin 2024
+local n_anios = `anio_fin' - `anio_ini' + 1
 confirm file "`excel'"
+confirm file "`ingresos'"
 confirm file "data_ep.dta"
 display as text "Consolidado utilizado: `excel'"
+tempfile ee_base ee_excel ee_hoja ee_2024 ee_ingreso
+
+* Leer la nueva columna de ingreso mensual INEI, sin extrapolar.
+import excel using "`ingresos'", sheet("SIECYSC-INEI") ///
+    cellrange(A4:W29) firstrow clear
+capture confirm variable Y2024
+if _rc {
+    display as error "Ingreso.xlsx no tiene la columna Y2024. Actualice el archivo."
+    exit 111
+}
+keep coddep Y2024
+capture confirm numeric variable coddep
+if _rc destring coddep, replace
+capture confirm numeric variable Y2024
+if _rc destring Y2024, replace
+rename Y2024 ee_ing2024
+gen int year = 2024
+isid coddep year
+assert !missing(ee_ing2024) & ee_ing2024 > 0
+save `ee_ingreso'
+
+* Construir la fila 2024 de cada EP a partir de su identificación
+* territorial de 2023 (no se copian valores económicos ni operativos).
 use "data_ep.dta", clear
 isid codep year
-tempfile ee_base ee_excel ee_hoja
+keep if inrange(year, 2007, 2023)
+preserve
+keep if year == 2023
+keep codep coddep coddep2 Departamento Siglas Region region
+isid codep
+gen int year = 2024
+save `ee_2024'
+restore
+append using `ee_2024'
+isid codep year
 save `ee_base'
 
-* Importar las series revisadas en unidades originales (2007–2024).
-* El año 2024 se usa como extremo observado para cnf y agua_sub.
-* No extrapolar controles fuera de los años observados.
-local revisadas cot co_adj rt gpe gpe_vf afijo dep dep_am Labor_p ///
-    ptercero tercero cnf agua_sub cen cen_vf
+* Importar todas las series disponibles en unidades originales (2007–2024).
+* Se exceptúa WACC: la serie de expectativas se toma de area_ep.dta.
+* Para cnf y agua_sub se conserva la interpolación interna del modelo
+* anterior, sin extrapolar extremos ni imputar partidas financieras de 2024.
+local revisadas reclamo cobertura cnf moro long_ra long_rs vf vp iop ///
+    importe tarifa conex conex_act cot co_adj rt vrar vtar cen cen_vf ///
+    gpe gpe_vf presion cont tar afijo dep dep_am rotura atoro micro ///
+    Labor Labor_p ptercero tercero agua_sub
 local primera 1
 foreach v of local revisadas {
     import excel using "`excel'", sheet("`v'") ///
@@ -87,7 +128,7 @@ foreach v of local revisadas {
         replace nuevo_`v' = ee_interp if ee_interp_`v'
         drop ee_interp
     }
-    keep if inrange(year, 2007, 2023)
+    keep if inrange(year, 2007, `anio_fin')
     isid codep year
     if `primera' {
         save `ee_excel', replace
@@ -101,53 +142,68 @@ foreach v of local revisadas {
     }
 }
 
-* Conservar las interpolaciones del panel original para las partidas
-* financieras sin información nueva. No imputar nuevos montos financieros.
+* Conservar datos históricos auxiliares cuando falta el dato nuevo.
+* Las partidas sin dato en Excel en 2024 siguen como valores perdidos.
 use `ee_base', clear
 merge 1:1 codep year using `ee_excel', assert(match) nogenerate
 
-* El panel auxiliar expresa estas cinco variables en millones de soles.
-foreach v in cot gpe tercero dep afijo {
+* Mantener las unidades del panel original: millones de soles y m³,
+* y conexiones en miles. Las otras series conservan su unidad de origen.
+foreach v in cot gpe tercero dep afijo vp {
     replace nuevo_`v' = nuevo_`v'/1000000
 }
+replace nuevo_conex = nuevo_conex/1000
 foreach v of local revisadas {
     quietly count if !missing(nuevo_`v') & ///
         (missing(`v') | abs(nuevo_`v'-`v') > 1e-10*max(1,abs(`v')))
     display as text "`v': observaciones actualizadas = " r(N)
-    quietly count if missing(nuevo_`v')
-    display as text "`v': sin valor nuevo, se conserva dato auxiliar = " r(N)
+    quietly count if missing(nuevo_`v') & year == 2024
+    display as text "`v': observaciones sin dato nuevo en 2024 = " r(N)
     recast double `v'
     replace `v' = nuevo_`v' if !missing(nuevo_`v')
     drop nuevo_`v'
 }
 
-* El precio del trabajo (ing) de Ingreso.xlsx/ingreso.dta termina en 2023.
-* No extender la estimación a 2024 hasta contar con el ingreso observado
-* de ese año y actualizar el panel auxiliar. No usar el salario de 2023
-* como sustituto. El Excel v7 y data_ep.dta permanecen intactos.
-local anio_ini 2013
-local anio_fin 2023
-local n_anios = `anio_fin' - `anio_ini' + 1
+* Asignar el ingreso observado del departamento únicamente para 2024.
+merge m:1 coddep year using `ee_ingreso', keep(master match) gen(ee_ing_merge)
+assert ee_ing_merge == 3 if year == 2024
+recast double ing
+replace ing = ee_ing2024 if year == 2024
+assert !missing(ing) & ing > 0 if year == 2024
+drop ee_ing_merge ee_ing2024
+
+* Incorporar el área de referencia y el WACC real por empresa y año.
+capture drop area_km2
+capture drop wacc_real_expectativas
+merge 1:1 codep year using "`repo_root'/Data/area_ep.dta", ///
+    keep(master match) keepusing(area_km2 wacc_real_expectativas)
+assert _merge == 3
+drop _merge
+
+* Recalcular el área efectiva con el máximo de longitud de red
+* hasta 2024, según la definición del panel original.
+replace long_ra_lin = long_ra if year == 2024
+drop max_long_ra prop_long_ra area_efectiva
+bysort codep: egen double max_long_ra = max(long_ra_lin)
+gen double prop_long_ra = long_ra_lin/max_long_ra if max_long_ra > 0 & !missing(max_long_ra)
+gen double area_efectiva = area_km2*prop_long_ra
+label variable area_efectiva "Área efectiva estimada (km²)"
+
+* Mantener el período de estimación balanceado 2013–2024.
 keep if inrange(year, `anio_ini', `anio_fin')
+isid codep year
+bysort codep (year): assert _N == `n_anios'
 display as text "Período estimable con ingreso observado: `anio_ini'–`anio_fin'"
 quietly count if ee_interp_cnf
 display as text "CNF: observaciones interpoladas a partir del Excel = " r(N)
 quietly count if ee_interp_agua_sub
 display as text "Agua subterránea: observaciones interpoladas a partir del Excel = " r(N)
 
-* WACC real en soles con expectativas, por empresa y año.
-* La base auxiliar es la fuente del WACC; no utilizar la tasa fija anterior.
-isid codep year
-capture drop wacc_real_expectativas
-merge 1:1 codep year using "`repo_root'/Data/area_ep.dta", ///
-    keep(master match) keepusing(wacc_real_expectativas)
-assert _merge == 3
+* No usar la tasa fija anterior.
 assert !missing(wacc_real_expectativas)
-drop _merge
 capture drop wacc
 gen double wacc = wacc_real_expectativas
 label variable wacc "WACC real en soles con expectativas (proporción)"
-
 * Definir estructura de panel
 gen id = codep        // Identificador único por empresa
 xtset id year         // Configura el panel: empresa en el tiempo
@@ -320,7 +376,7 @@ gen t2 = 0.5 * (t^2)
 label variable t2 "0.5 × Tendencia temporal al cuadrado"
 
 *===================================================================
-* VERIFICACIÓN Y FILTRADO DE IDs CON DATOS COMPLETOS (2013–2023)
+* VERIFICACIÓN Y FILTRADO DE IDs CON DATOS COMPLETOS (2013–2024)
 *===================================================================
 
 * Paso 1: Verifica si hay valores perdidos en las variables clave
@@ -366,6 +422,19 @@ sort id
 list id region count_complete_years ee_exclusion_manual ee_incluida, noobs
 tab region ee_incluida, missing
 capture noisily export excel using "auditoria_muestra_desagregado.xlsx", sheet("empresas") firstrow(variables) replace
+restore
+
+* Detalle empresa-año: identificar partidas faltantes o precios no positivos.
+preserve
+gen byte ee_exclusion_manual = inlist(codep, 8, 9, 29, 47)
+gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
+keep id year Siglas cot gpe dep tercero afijo ing wacc w1 w2 w3 w4 ///
+    S1 S2 S3 S4 z1 z2 micro z3 z4 cnf z5 z6 agua_sub ///
+    ee_interp_cnf ee_interp_agua_sub complete_obs datos_completos ///
+    count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
+sort id year
+capture noisily export excel using "auditoria_muestra_desagregado.xlsx", ///
+    sheet("observaciones") firstrow(variables) sheetreplace
 restore
 
 * Paso 5: Filtrar empresas con datos completos y excluir outliers
@@ -1100,7 +1169,7 @@ display "Area optima (z2*): " z2_star
 summarize y1 z1 z2, detail
 
 *===================================================================
-* RESUMEN ESTADÍSTICO DE LAS VARIABLES (2013–2023)
+* RESUMEN ESTADÍSTICO DE LAS VARIABLES (2013–2024)
 *===================================================================
 
 * Calcular estadísticas descriptivas una sola vez en la muestra SUR.
