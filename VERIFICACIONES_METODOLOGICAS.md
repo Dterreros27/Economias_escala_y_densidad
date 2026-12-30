@@ -9,8 +9,8 @@ Ejecutar `EE_desagregado.do` con la base original y sincronizar el repositorio �
 
 ## Interpretación
 - Regularidad: monotonicidad respecto del producto y precios, concavidad local en precios (matriz Gamma + ss' - diag(s)), y cumplimiento conjunto. Las participaciones se predicen con la función estimada; la homogeneidad y simetría se imponen en el modelo.
-- Sensibilidad: el volumen facturado se aproxima como vp*(1-cnf/100), suponiendo que cnf mide el porcentaje de agua no facturada sobre producción; verificar la identidad con la serie de volumen facturado si está disponible. Precios rezagados y promedio región-año excluyendo la empresa son pruebas descriptivas, no instrumentos. La comparación con la reestimación base en muestra común permite distinguir cambios por composición muestral de los asociados al precio. La inferencia tanto del modelo de referencia como de los escenarios de precios utiliza la covarianza convencional del SUR; no se ajusta por dependencia intraempresa.
-- La base contiene gastos unitarios por volumen, no precios observados directamente. Se requiere explorar índices externos o cantidades físicas de los insumos para evaluar la identificación con mayor rigor.
+- Sensibilidad: reestimación sin SEDAPAL y sin presión, con los precios externos de la especificación principal. Inferencia SUR convencional; no ajustada por dependencia intraempresa.
+- Precio del resto de insumos: IPM nacional anual relativo al IPC; no depende del volumen producido. Ambos índices con base 2013=1. No representa un precio específico de cada prestador.
 
 ## Información que debe recuperarse de la construcción de data_ep.dta
 1. Fuente y año base de los deflactores de costos y salarios (si se aplicaron), tratamiento de los activos contables y naturaleza del WACC (nominal o real).
@@ -20,3 +20,11 @@ Ejecutar `EE_desagregado.do` con la base original y sincronizar el repositorio �
 5. Variables de longitud de red y localidades, si están en la base, para construir alternativas territoriales con definición y unidades comprobadas.
 
 Actualizar la inferencia, resumen y conclusiones solo después de revisar las nuevas estimaciones; no se han generado cifras nuevas sin ejecutar Stata.
+
+
+## Migración a tres insumos
+
+- Fuente IPM: copia exacta de `Data/IPM_nacional_con_serie_anual.xlsx` de Descomposicion_rentabilidad (hoja IPM_anual). Se contrasta el índice rebasado con la serie anual utilizada en ese paper.
+- `Data/indices_precios_2013_2024.csv` contiene la serie de IPC y el IPM de referencia exportados por el paper de rentabilidad. `Data/ingreso_enaho_rentabilidad.csv` conserva el ingreso nominal mensual por empresa-año de sus auxiliares, sin modificar el WACC de la base de escala.
+- Ejecutar EE_desagregado.do desde la raíz del repositorio. Se mantiene el criterio de selección balanceada y las exclusiones manuales vigentes. Los costos financieros faltantes no se recuperan de versiones antiguas. Los resultados del modelo anterior permanecen en el historial; el marcador Tablas/resultados_tres_insumos.tex se crea solo después de exportar los resultados principales nuevos.
+- La regresión y los archivos de resultados requieren Stata; la interpretación de resultados del manuscrito deberá completarse después de reestimar. EE_agrupado.do corresponde a la especificación histórica y no debe emplearse para exportar los resultados del manuscrito actualizado.

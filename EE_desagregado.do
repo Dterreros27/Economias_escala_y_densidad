@@ -1,5 +1,5 @@
 *===================================================================
-* MODELO DESAGREGADO: CUATRO INSUMOS
+* MODELO DESAGREGADO: TRES INSUMOS
 * INICIALIZACIÓN Y CONFIGURACIÓN DE PANEL DE DATOS
 *===================================================================
 
@@ -50,40 +50,20 @@ if _rc {
 global repo "`repo_root'"
 display as text "Repositorio de GitHub: `repo_root'"
 
+capture erase "`repo_root'/Tablas/resultados_tres_insumos.tex"
 cd "`repo_root'/Data"
 
 * Panel 2013–2024: Excel consolidado v7 e ingresos observados.
 * El panel auxiliar conserva variables territoriales y datos históricos
 * ya procesados; los registros de 2024 se crean sin arrastrar costos.
 local excel "`repo_root'/Data/Consolidado_agua_2024_financieros_v7.xlsx"
-local ingresos "`repo_root'/Data/Ingreso.xlsx"
 local anio_ini 2013
 local anio_fin 2024
 local n_anios = `anio_fin' - `anio_ini' + 1
 confirm file "`excel'"
-confirm file "`ingresos'"
 confirm file "data_ep.dta"
 display as text "Consolidado utilizado: `excel'"
-tempfile ee_base ee_excel ee_hoja ee_2024 ee_ingreso
-
-* Leer la nueva columna de ingreso mensual INEI, sin extrapolar.
-import excel using "`ingresos'", sheet("SIECYSC-INEI") ///
-    cellrange(A4:W29) firstrow clear
-capture confirm variable Y2024
-if _rc {
-    display as error "Ingreso.xlsx no tiene la columna Y2024. Actualice el archivo."
-    exit 111
-}
-keep coddep Y2024
-capture confirm numeric variable coddep
-if _rc destring coddep, replace
-capture confirm numeric variable Y2024
-if _rc destring Y2024, replace
-rename Y2024 ee_ing2024
-gen int year = 2024
-isid coddep year
-assert !missing(ee_ing2024) & ee_ing2024 > 0
-save `ee_ingreso'
+tempfile ee_base ee_excel ee_hoja ee_2024
 
 * Construir la fila 2024 de cada EP a partir de su identificación
 * territorial de 2023 (no se copian valores económicos ni operativos).
@@ -149,7 +129,8 @@ merge 1:1 codep year using `ee_excel', assert(match) nogenerate
 
 * Mantener las unidades del panel original: millones de soles y m³,
 * y conexiones en miles. Las otras series conservan su unidad de origen.
-foreach v in cot gpe tercero dep afijo vp {
+foreach v in cot co_adj gpe tercero dep afijo vp {
+    recast double nuevo_`v'
     replace nuevo_`v' = nuevo_`v'/1000000
 }
 replace nuevo_conex = nuevo_conex/1000
@@ -160,17 +141,12 @@ foreach v of local revisadas {
     quietly count if missing(nuevo_`v') & year == 2024
     display as text "`v': observaciones sin dato nuevo en 2024 = " r(N)
     recast double `v'
-    replace `v' = nuevo_`v' if !missing(nuevo_`v')
+    if inlist("`v'", "co_adj", "gpe", "dep", "afijo") {
+        replace `v' = nuevo_`v'
+    }
+    else replace `v' = nuevo_`v' if !missing(nuevo_`v')
     drop nuevo_`v'
 }
-
-* Asignar el ingreso observado del departamento únicamente para 2024.
-merge m:1 coddep year using `ee_ingreso', keep(master match) gen(ee_ing_merge)
-assert ee_ing_merge == 3 if year == 2024
-recast double ing
-replace ing = ee_ing2024 if year == 2024
-assert !missing(ing) & ing > 0 if year == 2024
-drop ee_ing_merge ee_ing2024
 
 * Incorporar el área de referencia y el WACC real por empresa y año.
 capture drop area_km2
@@ -199,6 +175,44 @@ display as text "CNF: observaciones interpoladas a partir del Excel = " r(N)
 quietly count if ee_interp_agua_sub
 display as text "Agua subterránea: observaciones interpoladas a partir del Excel = " r(N)
 
+* Usar las mismas series de ingreso ENAHO y precios externos que rentabilidad.
+tempfile ee_panel ee_ing_aux ee_indices
+save `ee_panel'
+import delimited using "`repo_root'/Data/ingreso_enaho_rentabilidad.csv", varnames(1) asdouble clear
+isid codep year
+assert ing_mensual > 0 & !missing(ing_mensual)
+save `ee_ing_aux'
+import delimited using "`repo_root'/Data/indices_precios_2013_2024.csv", varnames(1) asdouble clear
+isid year
+assert _N == 12
+gen double deflactor_ipc = ipc_2013/100
+assert deflactor_ipc > 0 & !missing(deflactor_ipc)
+assert deflactor_ipc == 1 if year == 2013
+keep year deflactor_ipc ipm_nominal_2013
+save `ee_indices'
+* IPM anual nacional: promedio de los doce índices mensuales (INEI).
+import excel using "`repo_root'/Data/IPM_nacional_con_serie_anual.xlsx", sheet("IPM_anual") firstrow clear
+keep year ipm_anual
+capture confirm numeric variable year
+if _rc destring year, replace
+capture confirm numeric variable ipm_anual
+if _rc destring ipm_anual, replace
+keep if inrange(year, `anio_ini', `anio_fin')
+isid year
+assert _N == 12
+assert ipm_anual > 0 & !missing(ipm_anual)
+quietly summarize ipm_anual if year == 2013, meanonly
+gen double ipm_rel = ipm_anual/r(mean)
+merge 1:1 year using `ee_indices', assert(match) nogenerate
+assert abs(100*ipm_rel-ipm_nominal_2013)<1e-6
+keep year deflactor_ipc ipm_rel
+save `ee_indices', replace
+use `ee_panel', clear
+merge 1:1 codep year using `ee_ing_aux', assert(match) nogenerate
+merge m:1 year using `ee_indices', assert(match) nogenerate
+recast double ing
+replace ing = ing_mensual
+
 * No usar la tasa fija anterior.
 assert !missing(wacc_real_expectativas)
 capture drop wacc
@@ -222,54 +236,43 @@ label variable y1 "Volumen producido (mill. de m³)"
 * Insumos y precios
 *-----------------------------
 
-* Insumo 1: Trabajo
-gen x1 = gpe/ing
-gen w1 = ing
-label variable w1 "Costo del trabajo (S/ trabajador-mes)"
+* Los gastos y activos nominales están en millones de soles.
+* Trabajo: salario anual real (soles de 2013 por trabajador equivalente).
+gen double w1 = 12*ing_mensual/deflactor_ipc
+gen double x1 = gpe/(12*ing_mensual)
+label variable w1 "Precio del trabajo (S/ 2013 por trabajador-año)"
+label variable x1 "Trabajadores equivalentes (millones)"
 
-* Insumo 2: Capital físico
-gen x2 = afijo
-gen w2 = (dep + wacc * afijo) / afijo
-label variable w2 "Costo del capital (S/ año)"
+* Capital: valor neto de activos a precios de 2013; tasa real de uso.
+gen double x2 = afijo/deflactor_ipc
+gen double ee_delta = dep/afijo if afijo>0 & !missing(afijo)
+gen double w2 = wacc + ee_delta
+label variable w2 "Precio del capital (tasa anual real)"
 
-* Insumo 3: Servicios de terceros
-* tercero: gasto en servicios de terceros, en las mismas unidades de cot
-confirm numeric variable tercero
-gen x3 = vp
-gen w3 = tercero / vp
-label variable w3 "Costo de servicios de terceros (S/ m³ producido)"
+* Resto: gasto operativo sin personal, depreciación ni provisiones.
+* co_adj ya excluye depreciación y provisiones: no restar dep otra vez.
+gen double gasto_resto_nom = co_adj-gpe
+gen double w3 = ipm_rel/deflactor_ipc
+gen double x3 = gasto_resto_nom/ipm_rel
+label variable w3 "Precio del resto de insumos (IPM real, 2013=1)"
 
-* Insumo 4: Materiales y resto de insumos
-gen x4 = vp
-gen w4 = (cot - gpe - dep - tercero) / vp
-label variable w4 "Costo del resto de insumos (S/ m³ producido)"
+gen double costo_trabajo = x1*w1
+gen double costo_capital = x2*w2
+gen double costo_resto = x3*w3
+gen double cto = costo_trabajo+costo_capital+costo_resto
+label variable cto "Costo económico total (mill. S/ de 2013)"
 
-*------------------------------
-* Costo total (anualizado)
-*------------------------------
+gen double S1 = costo_trabajo/cto
+gen double S2 = costo_capital/cto
+gen double S3 = costo_resto/cto
+label variable S1 "Cuota del trabajo (proporción)"
+label variable S2 "Cuota del capital (proporción)"
+label variable S3 "Cuota del resto de insumos (proporción)"
 
-gen cto = x1*w1 + x2*w2 + x3*w3 + x4*w4
-label variable cto "Costo total anual"
-
-*------------------------------
-* Cuotas de costos
-*------------------------------
-
-gen S1 = (x1 * w1 ) / cto
-label variable S1 "Cuota del trabajo (%)"
-
-gen S2 = (x2 * w2) / cto
-label variable S2 "Cuota del capital (%)"
-
-gen S3 = (x3 * w3) / cto
-label variable S3 "Cuota de servicios de terceros (%)"
-
-gen S4 = (x4 * w4) / cto
-label variable S4 "Cuota del resto de insumos (%)"
-
-* Identidad contable y suma de cuotas (tolerancias por redondeo)
-assert abs(cto - (cot + wacc*afijo)) <= 1e-5*max(1, abs(cto)) if !missing(cto, cot, wacc, afijo)
-assert abs(S1 + S2 + S3 + S4 - 1) < 1e-5 if !missing(S1, S2, S3, S4)
+assert abs(cto-(co_adj+dep+wacc*afijo)/deflactor_ipc)<1e-8*max(1,abs(cto)) if !missing(cto,co_adj,dep,wacc,afijo)
+assert abs(S1+S2+S3-1)<1e-8 if !missing(S1,S2,S3)
+count if ee_delta>1 & !missing(ee_delta)
+display as text "Registros con depreciación superior al valor neto de activos: " r(N)
 
 *===================================================================
 * VARIABLES AMBIENTALES
@@ -380,15 +383,15 @@ label variable t2 "0.5 × Tendencia temporal al cuadrado"
 *===================================================================
 
 * Paso 1: Verifica si hay valores perdidos en las variables clave
-egen complete_obs = rowmiss(y1 x1 w1 x2 w2 x3 w3 x4 w4 cto ///
+egen complete_obs = rowmiss(y1 x1 w1 x2 w2 x3 w3 cto ///
                             z1 z2 z3 z4 z5 z6 ///
                             dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub)
 
 * Precios, costos y variables en logaritmos deben ser positivos.
-count if complete_obs == 0 & (w1 <= 0 | w2 <= 0 | w3 <= 0 | w4 <= 0 | cto <= 0)
+count if complete_obs == 0 & (w1 <= 0 | w2 <= 0 | w3 <= 0 | cto <= 0)
 display "Observaciones con precios o costos no positivos: " r(N)
 gen datos_completos = (complete_obs == 0 & ///
-    y1 > 0 & w1 > 0 & w2 > 0 & w3 > 0 & w4 > 0 & cto > 0 & ///
+    y1 > 0 & x1 > 0 & x2 > 0 & x3 > 0 & dep >= 0 & inrange(wacc,0,1) & w1 > 0 & w2 > 0 & w3 > 0 & cto > 0 & ///
     z1 > 0 & z2 > 0 & z3 > 0 & z4 > 0 & z5 > 0 & z6 > 0)
 label variable datos_completos "Observación con datos completos (0 = incompleta, 1 = completa)"
 
@@ -428,8 +431,8 @@ restore
 preserve
 gen byte ee_exclusion_manual = inlist(codep, 8, 9, 47)
 gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
-keep id year Siglas cot gpe dep tercero afijo ing wacc w1 w2 w3 w4 ///
-    S1 S2 S3 S4 z1 z2 micro z3 z4 cnf z5 z6 agua_sub ///
+keep id year Siglas cot co_adj gpe dep afijo ing wacc deflactor_ipc ipm_rel gasto_resto_nom w1 w2 w3 ///
+    S1 S2 S3 z1 z2 micro z3 z4 cnf z5 z6 agua_sub ///
     ee_interp_cnf ee_interp_agua_sub complete_obs datos_completos ///
     count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
 sort id year
@@ -460,19 +463,18 @@ replace t2 = 0.5 * t^2
 *------------------------------
 * Costo total normalizado
 *------------------------------
-gen ln_C_norm = ln(cto / w4)  // Costo total normalizado respecto al insumo numeraire
+gen double ln_C_norm = ln(cto / w3)  // Costo total normalizado respecto al insumo numeraire
 
 *------------------------------
-* Precios relativos (resto de insumos, w4, es el numerario)
+* Precios relativos (resto de insumos, w3, es el numerario)
 *------------------------------
-gen p1 = w1 / w4
-gen p2 = w2 / w4
-gen p3 = w3 / w4
+gen double p1 = w1 / w3
+gen double p2 = w2 / w3
 
 *------------------------------
 * Logaritmos, normalización y términos cuadráticos
 *------------------------------
-local basevars y1 p1 p2 p3 z1 z2 z3 z4 z5 z6
+local basevars y1 p1 p2 z1 z2 z3 z4 z5 z6
 
 foreach var of local basevars {
     gen ln_`var' = ln(`var')
@@ -486,7 +488,7 @@ foreach var of local basevars {
 *------------------------------
 * Interacciones: Output × Precios
 *------------------------------
-foreach p in ln_p1_norm ln_p2_norm ln_p3_norm {
+foreach p in ln_p1_norm ln_p2_norm {
     gen ln_y1_norm_`p' = ln_y1_norm * `p'
 }
 
@@ -494,8 +496,6 @@ foreach p in ln_p1_norm ln_p2_norm ln_p3_norm {
 * Interacciones: Precios × Precios (sin repetición)
 *------------------------------
 gen ln_p1_norm_ln_p2_norm = ln_p1_norm * ln_p2_norm
-gen ln_p1_norm_ln_p3_norm = ln_p1_norm * ln_p3_norm
-gen ln_p2_norm_ln_p3_norm = ln_p2_norm * ln_p3_norm
 
 *------------------------------
 * Interacciones: Output × Variables ambientales
@@ -507,7 +507,7 @@ foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm {
 *------------------------------
 * Interacciones: Precios × Variables ambientales
 *------------------------------
-foreach p in ln_p1_norm ln_p2_norm ln_p3_norm  {
+foreach p in ln_p1_norm ln_p2_norm  {
     foreach z in ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm {
         gen `p'_`z' = `p' * `z'
     }
@@ -528,7 +528,7 @@ forvalues i = 1/5 {
 *------------------------------
 * Interacciones: Tendencia × Variables normalizadas
 *------------------------------
-local norm_vars ln_y1_norm ln_p1_norm ln_p2_norm ln_p3_norm ///
+local norm_vars ln_y1_norm ln_p1_norm ln_p2_norm ///
                ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm
 
 foreach var of local norm_vars {
@@ -545,15 +545,15 @@ local zvars z1 z2 z3 z4 z5 z6
 local z_time z1 z2
 
 * Inicializar listas
-local lineales    "ln_y1_norm ln_p1_norm ln_p2_norm ln_p3_norm"
-local cuadraticos "ln_y1_norm_2 ln_p1_norm_2 ln_p2_norm_2 ln_p3_norm_2"
-local y_p         "ln_y1_norm_ln_p1_norm ln_y1_norm_ln_p2_norm ln_y1_norm_ln_p3_norm"
-local p_p         "ln_p1_norm_ln_p2_norm ln_p1_norm_ln_p3_norm ln_p2_norm_ln_p3_norm"
+local lineales    "ln_y1_norm ln_p1_norm ln_p2_norm"
+local cuadraticos "ln_y1_norm_2 ln_p1_norm_2 ln_p2_norm_2"
+local y_p         "ln_y1_norm_ln_p1_norm ln_y1_norm_ln_p2_norm"
+local p_p         "ln_p1_norm_ln_p2_norm"
 local y_z         ""
 local p_z         ""
 local z_z         ""
-local cuotas      "ln_p1_norm ln_p2_norm ln_p3_norm ln_y1_norm t"
-local tiempo      "t t2 ln_y1_norm_t ln_p1_norm_t ln_p2_norm_t ln_p3_norm_t"
+local cuotas      "ln_p1_norm ln_p2_norm ln_y1_norm t"
+local tiempo      "t t2 ln_y1_norm_t ln_p1_norm_t ln_p2_norm_t"
 local dummies     "dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub region_sierra region_selva"
 
 * Construcción automática
@@ -561,7 +561,7 @@ foreach z of local zvars {
     local lineales `lineales' ln_`z'_norm
     local cuadraticos `cuadraticos' ln_`z'_norm_2
     local y_z `y_z' ln_y1_norm_ln_`z'_norm
-    local p_z `p_z' ln_p1_norm_ln_`z'_norm ln_p2_norm_ln_`z'_norm ln_p3_norm_ln_`z'_norm
+    local p_z `p_z' ln_p1_norm_ln_`z'_norm ln_p2_norm_ln_`z'_norm
     local cuotas `cuotas' ln_`z'_norm
 }
 
@@ -596,9 +596,6 @@ local ++c
 constraint `c' _b[S1:ln_p2_norm] = _b[ln_C_norm:ln_p1_norm_ln_p2_norm]
 local ++c
 
-constraint `c' _b[S1:ln_p3_norm] = _b[ln_C_norm:ln_p1_norm_ln_p3_norm]
-local ++c
-
 constraint `c' _b[S1:ln_y1_norm] = _b[ln_C_norm:ln_y1_norm_ln_p1_norm]
 local ++c
 
@@ -622,9 +619,6 @@ local ++c
 constraint `c' _b[S2:ln_p2_norm] = _b[ln_C_norm:ln_p2_norm_2]
 local ++c
 
-constraint `c' _b[S2:ln_p3_norm] = _b[ln_C_norm:ln_p2_norm_ln_p3_norm]
-local ++c
-
 constraint `c' _b[S2:ln_y1_norm] = _b[ln_C_norm:ln_y1_norm_ln_p2_norm]
 local ++c
 
@@ -634,32 +628,6 @@ foreach z of local zvars {
 }
 
 constraint `c' _b[S2:t] = _b[ln_C_norm:ln_p2_norm_t]
-local ++c
-
-*---------------------------
-* Restricciones para S3
-*---------------------------
-constraint `c' _b[S3:_cons] = _b[ln_C_norm:ln_p3_norm]
-local ++c
-
-constraint `c' _b[S3:ln_p1_norm] = _b[ln_C_norm:ln_p1_norm_ln_p3_norm]
-local ++c
-
-constraint `c' _b[S3:ln_p2_norm] = _b[ln_C_norm:ln_p2_norm_ln_p3_norm]
-local ++c
-
-constraint `c' _b[S3:ln_p3_norm] = _b[ln_C_norm:ln_p3_norm_2]
-local ++c
-
-constraint `c' _b[S3:ln_y1_norm] = _b[ln_C_norm:ln_y1_norm_ln_p3_norm]
-local ++c
-
-foreach z of local zvars {
-    constraint `c' _b[S3:ln_`z'_norm] = _b[ln_C_norm:ln_p3_norm_ln_`z'_norm]
-    local ++c
-}
-
-constraint `c' _b[S3:t] = _b[ln_C_norm:ln_p3_norm_t]
 local ++c
 
 local nconstraints = `c' - 1
@@ -672,18 +640,17 @@ constraint dir
 sureg ///
     (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') ///
     (S1 = `cuotas') ///
-    (S2 = `cuotas') ///
-    (S3 = `cuotas'), ///
+    (S2 = `cuotas'), ///
     const(1/`nconstraints') corr isure small dfk
 
 * Especificación reusable para estimaciones de sensibilidad, con las mismas restricciones.
-local ee_surspec "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') (S1 = `cuotas') (S2 = `cuotas') (S3 = `cuotas'), const(1/`nconstraints') isure"
+local ee_surspec "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') (S1 = `cuotas') (S2 = `cuotas'), const(1/`nconstraints') isure"
 
 * Guardamos el modelo estimado
 estimates store modelo_sur
 assert e(sample) == 1
 
-* Contraste conjunto de la contribución de la presión (11 parámetros).
+* Contraste conjunto de la contribución de la presión (10 parámetros).
 * La presión se mantiene fija en las trayectorias de escala y densidad.
 test ///
     ([ln_C_norm]ln_z6_norm = 0) ///
@@ -691,7 +658,6 @@ test ///
     ([ln_C_norm]ln_y1_norm_ln_z6_norm = 0) ///
     ([ln_C_norm]ln_p1_norm_ln_z6_norm = 0) ///
     ([ln_C_norm]ln_p2_norm_ln_z6_norm = 0) ///
-    ([ln_C_norm]ln_p3_norm_ln_z6_norm = 0) ///
     ([ln_C_norm]ln_z1_norm_ln_z6_norm = 0) ///
     ([ln_C_norm]ln_z2_norm_ln_z6_norm = 0) ///
     ([ln_C_norm]ln_z3_norm_ln_z6_norm = 0) ///
@@ -699,10 +665,10 @@ test ///
     ([ln_C_norm]ln_z5_norm_ln_z6_norm = 0)
 
 * Comparación sin presión: misma muestra, precios, normalización y restricciones.
-* Imponer cero a los once parámetros reproduce el modelo de cinco controles.
+* Imponer cero a los diez parámetros reproduce el modelo de cinco controles.
 local c_sin = `nconstraints' + 1
 foreach termino in ln_z6_norm ln_z6_norm_2 ln_y1_norm_ln_z6_norm ///
-    ln_p1_norm_ln_z6_norm ln_p2_norm_ln_z6_norm ln_p3_norm_ln_z6_norm ///
+    ln_p1_norm_ln_z6_norm ln_p2_norm_ln_z6_norm ///
     ln_z1_norm_ln_z6_norm ln_z2_norm_ln_z6_norm ln_z3_norm_ln_z6_norm ///
     ln_z4_norm_ln_z6_norm ln_z5_norm_ln_z6_norm {
     constraint `c_sin' _b[ln_C_norm:`termino'] = 0
@@ -711,7 +677,7 @@ foreach termino in ln_z6_norm ln_z6_norm_2 ln_y1_norm_ln_z6_norm ///
 local n_sin = `c_sin' - 1
 capture noisily sureg ///
     (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') ///
-    (S1 = `cuotas') (S2 = `cuotas') (S3 = `cuotas'), ///
+    (S1 = `cuotas') (S2 = `cuotas'), ///
     const(1/`n_sin') isure small dfk
 if _rc == 0 {
     assert e(sample) == 1
@@ -719,7 +685,7 @@ if _rc == 0 {
 }
 else display as error "No convergió el modelo sin presión; se conserva el modelo ampliado."
 estimates restore modelo_sur
-esttab modelo_sur using "resultados_sur_desagregado.csv", ///
+capture noisily esttab modelo_sur using "resultados_sur_desagregado.csv", ///
 keep(ln_C_norm:) not label replace ///
 star(* 0.10 ** 0.05 *** 0.01)
 *---------------------------------------------------
@@ -732,65 +698,42 @@ estimates restore modelo_sur
 *===============================================================*
 * Elasticidades-precio de demanda y de sustitución de Morishima
 * Errores estándar mediante método delta; punto de expansión.
-* 1: Trabajo; 2: Capital; 3: Terceros; 4: Resto de insumos.
+* 1: Trabajo; 2: Capital; 3: Resto de insumos.
 *===============================================================*
 
 estimates restore modelo_sur
 
 local s1 "_b[S1:_cons]"
 local s2 "_b[S2:_cons]"
-local s3 "_b[S3:_cons]"
-local s4 "(1 - _b[S1:_cons] - _b[S2:_cons] - _b[S3:_cons])"
-
-* Parámetros de precios estimados y recuperados por homogeneidad
+local s3 "(1 - _b[S1:_cons] - _b[S2:_cons])"
 local g11 "_b[ln_C_norm:ln_p1_norm_2]"
 local g12 "_b[ln_C_norm:ln_p1_norm_ln_p2_norm]"
-local g13 "_b[ln_C_norm:ln_p1_norm_ln_p3_norm]"
 local g22 "_b[ln_C_norm:ln_p2_norm_2]"
-local g23 "_b[ln_C_norm:ln_p2_norm_ln_p3_norm]"
-local g33 "_b[ln_C_norm:ln_p3_norm_2]"
-local g14 "(-`g11' - `g12' - `g13')"
-local g24 "(-`g12' - `g22' - `g23')"
-local g34 "(-`g13' - `g23' - `g33')"
-local g44 "(`g11' + `g22' + `g33' + 2*(`g12' + `g13' + `g23'))"
+local g13 "(-`g11' - `g12')"
+local g23 "(-`g12' - `g22')"
+local g33 "(`g11' + `g22' + 2*`g12')"
 
-* A. Elasticidades-precio de demanda condicionada
 nlcom ///
     (eta_11: `g11'/`s1' + `s1' - 1) ///
     (eta_12: `g12'/`s1' + `s2') ///
     (eta_13: `g13'/`s1' + `s3') ///
-    (eta_14: `g14'/`s1' + `s4') ///
     (eta_21: `g12'/`s2' + `s1') ///
     (eta_22: `g22'/`s2' + `s2' - 1) ///
     (eta_23: `g23'/`s2' + `s3') ///
-    (eta_24: `g24'/`s2' + `s4') ///
     (eta_31: `g13'/`s3' + `s1') ///
     (eta_32: `g23'/`s3' + `s2') ///
-    (eta_33: `g33'/`s3' + `s3' - 1) ///
-    (eta_34: `g34'/`s3' + `s4') ///
-    (eta_41: `g14'/`s4' + `s1') ///
-    (eta_42: `g24'/`s4' + `s2') ///
-    (eta_43: `g34'/`s4' + `s3') ///
-    (eta_44: `g44'/`s4' + `s4' - 1)
+    (eta_33: `g33'/`s3' + `s3' - 1)
 
-* Conservar resultados para las tablas (sin repetir nlcom).
 matrix EE_ETA_b = r(b)
 matrix EE_ETA_V = r(V)
 
-* B. Elasticidades de Morishima: M_ij = eta_ij - eta_jj
 nlcom ///
     (M_12: (`g12'/`s1' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
     (M_13: (`g13'/`s1' + `s3') - (`g33'/`s3' + `s3' - 1)) ///
-    (M_14: (`g14'/`s1' + `s4') - (`g44'/`s4' + `s4' - 1)) ///
     (M_21: (`g12'/`s2' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
     (M_23: (`g23'/`s2' + `s3') - (`g33'/`s3' + `s3' - 1)) ///
-    (M_24: (`g24'/`s2' + `s4') - (`g44'/`s4' + `s4' - 1)) ///
     (M_31: (`g13'/`s3' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
-    (M_32: (`g23'/`s3' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
-    (M_34: (`g34'/`s3' + `s4') - (`g44'/`s4' + `s4' - 1)) ///
-    (M_41: (`g14'/`s4' + `s1') - (`g11'/`s1' + `s1' - 1)) ///
-    (M_42: (`g24'/`s4' + `s2') - (`g22'/`s2' + `s2' - 1)) ///
-    (M_43: (`g34'/`s4' + `s3') - (`g33'/`s3' + `s3' - 1))
+    (M_32: (`g23'/`s3' + `s2') - (`g22'/`s2' + `s2' - 1))
 
 matrix EE_MOR_b = r(b)
 matrix EE_MOR_V = r(V)
@@ -808,7 +751,6 @@ gen elas_costo_y = ///
     + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm ///
-    + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm ///
@@ -843,7 +785,6 @@ gen elas_costo_conex = ///
     + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm ///
     + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm ///
     + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm ///
-    + _b[ln_C_norm:ln_p3_norm_ln_z1_norm] * ln_p3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm ///
@@ -879,7 +820,6 @@ gen elas_costo_area = ///
     + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_y1_norm ///
     + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * ln_p1_norm ///
     + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * ln_p2_norm ///
-    + _b[ln_C_norm:ln_p3_norm_ln_z2_norm] * ln_p3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z1_norm ///
     + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm ///
@@ -931,8 +871,7 @@ estimates restore modelo_sur
 * 1. H0: ausencia de cambio tecnológico sesgado hacia insumos
 display as text "Prueba 1: componente no neutral (precios)"
 test ([ln_C_norm]ln_p1_norm_t = 0) ///
-     ([ln_C_norm]ln_p2_norm_t = 0) ///
-     ([ln_C_norm]ln_p3_norm_t = 0)
+     ([ln_C_norm]ln_p2_norm_t = 0)
 matrix EE_TC1 = (r(F), r(chi2), r(p))
 
 * 2. H0: ausencia de interacción tecnológica con la estructura
@@ -956,7 +895,6 @@ test ([ln_C_norm]t = 0) ///
      ([ln_C_norm]ln_y1_norm_t = 0) ///
      ([ln_C_norm]ln_p1_norm_t = 0) ///
      ([ln_C_norm]ln_p2_norm_t = 0) ///
-     ([ln_C_norm]ln_p3_norm_t = 0) ///
      ([ln_C_norm]ln_z1_norm_t = 0) ///
      ([ln_C_norm]ln_z2_norm_t = 0)
 matrix EE_TC4 = (r(F), r(chi2), r(p))
@@ -981,7 +919,6 @@ gen TC = - ( ///
   + _b[ln_C_norm:ln_y1_norm_t] * ln_y1_norm ///
   + _b[ln_C_norm:ln_p1_norm_t] * ln_p1_norm ///
   + _b[ln_C_norm:ln_p2_norm_t] * ln_p2_norm ///
-  + _b[ln_C_norm:ln_p3_norm_t] * ln_p3_norm ///
   + _b[ln_C_norm:ln_z1_norm_t] * ln_z1_norm ///
   + _b[ln_C_norm:ln_z2_norm_t] * ln_z2_norm ///
 )
@@ -996,7 +933,6 @@ gen T1 = - ( ///
 gen T2 = - ( ///
     _b[ln_C_norm:ln_p1_norm_t] * ln_p1_norm ///
   + _b[ln_C_norm:ln_p2_norm_t] * ln_p2_norm ///
-  + _b[ln_C_norm:ln_p3_norm_t] * ln_p3_norm ///
 )
 
 * Componente asociado al volumen, conexiones y área de servicio
@@ -1027,7 +963,6 @@ estimates restore modelo_sur
 *---------------------------------------------------*
 scalar m_p1 = 0
 scalar m_p2 = 0
-scalar m_p3 = 0
 scalar m_z3 = 0
 scalar m_z4 = 0
 scalar m_z5 = 0
@@ -1063,7 +998,6 @@ scalar b_y1z2 = _b[ln_C_norm:ln_y1_norm_ln_z2_norm]
 scalar a_y1 = _b[ln_C_norm:ln_y1_norm] ///
             + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * m_p1 ///
             + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * m_p2 ///
-            + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * m_p3 ///
             + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * m_z3 ///
             + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * m_z4 ///
             + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * m_z5 ///
@@ -1081,7 +1015,6 @@ scalar b_z1z2 = _b[ln_C_norm:ln_z1_norm_ln_z2_norm]
 scalar a_z1 = _b[ln_C_norm:ln_z1_norm] ///
             + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * m_p1 ///
             + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * m_p2 ///
-            + _b[ln_C_norm:ln_p3_norm_ln_z1_norm] * m_p3 ///
             + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * m_z3 ///
             + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * m_z4 ///
             + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * m_z5 ///
@@ -1099,7 +1032,6 @@ scalar b_z2z2 = _b[ln_C_norm:ln_z2_norm_2]
 scalar a_z2 = _b[ln_C_norm:ln_z2_norm] ///
             + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * m_p1 ///
             + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * m_p2 ///
-            + _b[ln_C_norm:ln_p3_norm_ln_z2_norm] * m_p3 ///
             + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * m_z3 ///
             + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * m_z4 ///
             + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * m_z5 ///
@@ -1174,14 +1106,14 @@ summarize y1 z1 z2, detail
 
 * Calcular estadísticas descriptivas una sola vez en la muestra SUR.
 estimates restore modelo_sur
-tabstat cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 z6 ///
+tabstat cto y1 w1 w2 w3 z1 z2 z3 z4 z5 z6 ///
     region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 ///
-    d_sup d_sub S1 S2 S3 S4 if e(sample), ///
+    d_sup d_sub S1 S2 S3 if e(sample), ///
     stat(N p50 mean sd min max) columns(statistics) save
 matrix EE_DESC = r(StatTotal)'
-matrix rownames EE_DESC = cto y1 w1 w2 w3 w4 z1 z2 z3 z4 z5 z6 ///
+matrix rownames EE_DESC = cto y1 w1 w2 w3 z1 z2 z3 z4 z5 z6 ///
     region_sierra region_selva dummy_tar_gt_0 dummy_tar_gt_60 ///
-    d_sup d_sub S1 S2 S3 S4
+    d_sup d_sub S1 S2 S3
 matrix colnames EE_DESC = N mediana media DE minimo maximo
 
 *===================================================================
@@ -1191,6 +1123,11 @@ matrix colnames EE_DESC = N mediana media DE minimo maximo
 do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
 do "`repo_root'/Exportar_Graficos.do" "`repo_root'"
 do "`repo_root'/Resultados_adicionales.do" "`repo_root'"
+* Habilitar resultados del manuscrito solo una vez regeneradas tablas y figuras.
+tempname ee_mark
+file open `ee_mark' using "`repo_root'/Tablas/resultados_tres_insumos.tex", write text replace
+file write `ee_mark' "% Resultados generados por el SUR de tres insumos." _n
+file close `ee_mark' 
 
 * Auditoría y sensibilidad: no reemplazan tablas base del artículo.
 * Transmitir la especificación mediante una global temporal: la coma del comando SUR no debe entrar en los argumentos de do.
@@ -1202,7 +1139,7 @@ if `ee_robust_rc' display as error "El módulo de robustez terminó con error; l
 
 
 * Diagnóstico de influencia por empresa (no altera tablas ni estimación base).
-global EE_INF_FIT "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') (S1 = `cuotas') (S2 = `cuotas') (S3 = `cuotas')"
+global EE_INF_FIT "sureg (ln_C_norm = `lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo') (S1 = `cuotas') (S2 = `cuotas')"
 global EE_INF_OPTIONS "const(1/`nconstraints') isure small dfk"
 global EE_INF_COSTVARS "`lineales' `cuadraticos' `y_p' `p_p' `y_z' `p_z' `z_z' `dummies' `tiempo'"
 capture noisily do "`repo_root'/Influencia_desagregado.do" "`repo_root'"
@@ -1210,3 +1147,4 @@ local ee_inf_rc = _rc
 macro drop EE_INF_FIT EE_INF_OPTIONS EE_INF_COSTVARS
 estimates restore modelo_sur
 if `ee_inf_rc' display as error "El módulo de influencia terminó con error; se conserva la estimación principal."
+

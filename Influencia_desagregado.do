@@ -54,13 +54,12 @@ end
 capture program drop ee_inf_metrics
 program define ee_inf_metrics, rclass
     args workbook base
-    tempvar ey ec ea tc epd ecd es s1 s2 s3 s4 eig mp ms conc joint
+    tempvar ey ec ea tc epd ecd es s1 s2 s3 eig mp ms conc joint
     gen double `ey' = ///
       _b[ln_C_norm:ln_y1_norm] ///
     + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm ///
-    + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm ///
     + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm ///
@@ -74,7 +73,6 @@ program define ee_inf_metrics, rclass
     + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm ///
     + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm ///
     + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm ///
-    + _b[ln_C_norm:ln_p3_norm_ln_z1_norm] * ln_p3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm ///
@@ -87,7 +85,6 @@ program define ee_inf_metrics, rclass
     + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_y1_norm ///
     + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * ln_p1_norm ///
     + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * ln_p2_norm ///
-    + _b[ln_C_norm:ln_p3_norm_ln_z2_norm] * ln_p3_norm ///
     + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z1_norm ///
     + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm ///
     + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm ///
@@ -100,7 +97,6 @@ program define ee_inf_metrics, rclass
   + _b[ln_C_norm:ln_y1_norm_t] * ln_y1_norm ///
   + _b[ln_C_norm:ln_p1_norm_t] * ln_p1_norm ///
   + _b[ln_C_norm:ln_p2_norm_t] * ln_p2_norm ///
-  + _b[ln_C_norm:ln_p3_norm_t] * ln_p3_norm ///
   + _b[ln_C_norm:ln_z1_norm_t] * ln_z1_norm ///
   + _b[ln_C_norm:ln_z2_norm_t] * ln_z2_norm ///
 )
@@ -116,29 +112,28 @@ program define ee_inf_metrics, rclass
     }
     quietly summarize `tc', meanonly
     local tcmean = 100*r(mean)
-    gen double `s1' = _b[ln_C_norm:ln_p1_norm] + _b[ln_C_norm:ln_p1_norm_2]*ln_p1_norm + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p2_norm + _b[ln_C_norm:ln_p1_norm_ln_p3_norm]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm]*ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p1_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p1_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p1_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p1_norm_t]*t
-    gen double `s2' = _b[ln_C_norm:ln_p2_norm] + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_2]*ln_p2_norm + _b[ln_C_norm:ln_p2_norm_ln_p3_norm]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm]*ln_y1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p2_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p2_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p2_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p2_norm_t]*t
-    gen double `s3' = _b[ln_C_norm:ln_p3_norm] + _b[ln_C_norm:ln_p1_norm_ln_p3_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_p3_norm]*ln_p2_norm + _b[ln_C_norm:ln_p3_norm_2]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm]*ln_y1_norm + _b[ln_C_norm:ln_p3_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p3_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p3_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p3_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p3_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p3_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p3_norm_t]*t
-    gen double `s4' = 1-`s1'-`s2'-`s3'
+    gen double `s1' = _b[ln_C_norm:ln_p1_norm] + _b[ln_C_norm:ln_p1_norm_2]*ln_p1_norm + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm]*ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p1_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p1_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p1_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p1_norm_t]*t
+    gen double `s2' = _b[ln_C_norm:ln_p2_norm] + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_2]*ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm]*ln_y1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p2_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p2_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p2_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p2_norm_t]*t
+    gen double `s3' = 1-`s1'-`s2'
     gen byte `mp' = `ey' >= 0 if !missing(`ey')
-    gen byte `ms' = min(`s1',`s2',`s3',`s4') >= -1e-8 if !missing(`s1',`s2',`s3',`s4')
+    gen byte `ms' = min(`s1',`s2',`s3') >= -1e-8 if !missing(`s1',`s2',`s3')
     gen double `eig' = .
 tempname G
-matrix `G' = J(4,4,0)
-forvalues i=1/3 {
-    forvalues j=`i'/3 {
+matrix `G' = J(3,3,0)
+forvalues i=1/2 {
+    forvalues j=`i'/2 {
         local term "ln_p`i'_norm_ln_p`j'_norm"
         if `i'==`j' local term "ln_p`i'_norm_2"
         matrix `G'[`i',`j'] = _b[ln_C_norm:`term']
         matrix `G'[`j',`i'] = `G'[`i',`j']
     }
 }
-forvalues i=1/3 {
-    matrix `G'[`i',4] = -`G'[`i',1]-`G'[`i',2]-`G'[`i',3]
-    matrix `G'[4,`i'] = `G'[`i',4]
+forvalues i=1/2 {
+    matrix `G'[`i',3] = -`G'[`i',1]-`G'[`i',2]
+    matrix `G'[3,`i'] = `G'[`i',3]
 }
-matrix `G'[4,4] = -`G'[4,1]-`G'[4,2]-`G'[4,3]
-    mata: ee_inf_concav_m("`G'", ("`s1'","`s2'","`s3'","`s4'"), "`eig'")
+matrix `G'[3,3] = -`G'[3,1]-`G'[3,2]
+    mata: ee_inf_concav_m("`G'", ("`s1'","`s2'","`s3'"), "`eig'")
     gen byte `conc' = (`eig' <= 1e-8) if !missing(`eig')
     gen byte `joint' = (`mp' & `ms' & `conc') if !missing(`mp',`ms',`conc')
 
@@ -167,23 +162,22 @@ matrix `G'[4,4] = -`G'[4,1]-`G'[4,2]-`G'[4,3]
         gen double inf_res_costo = ln_C_norm-`xb'
         gen double inf_res_s1 = S1-`s1'
         gen double inf_res_s2 = S2-`s2'
-        gen double inf_res_s3 = S3-`s3'
         gen double inf_mahal2 = .
-        * Covarianza empírica centrada de los cuatro residuos.
+        * Covarianza empírica centrada de los tres residuos.
         * Distancia descriptiva; no prueba formal de exclusión.
         tempname cov
-        quietly correlate inf_res_costo inf_res_s1 inf_res_s2 inf_res_s3, covariance
+        quietly correlate inf_res_costo inf_res_s1 inf_res_s2, covariance
         matrix `cov' = r(C)
-        mata: ee_inf_mahal_m("`cov'", ("inf_res_costo","inf_res_s1","inf_res_s2","inf_res_s3"), "inf_mahal2")
-        gen byte inf_res_extremo = inf_mahal2 > invchi2(4,.99) if !missing(inf_mahal2)
-        export excel id year Siglas inf_res_costo inf_res_s1 inf_res_s2 inf_res_s3 inf_mahal2 inf_res_extremo using "`workbook'", sheet("residuos_anio") firstrow(variables) replace
+        mata: ee_inf_mahal_m("`cov'", ("inf_res_costo","inf_res_s1","inf_res_s2"), "inf_mahal2")
+        gen byte inf_res_extremo = inf_mahal2 > invchi2(3,.99) if !missing(inf_mahal2)
+        export excel id year Siglas inf_res_costo inf_res_s1 inf_res_s2 inf_mahal2 inf_res_extremo using "`workbook'", sheet("residuos_anio") firstrow(variables) replace
         bysort id: egen double inf_mahal_media = mean(inf_mahal2)
         bysort id: egen double inf_mahal_max = max(inf_mahal2)
         bysort id: egen double inf_res_extremos = total(inf_res_extremo), missing
         tempvar tag
         egen byte `tag' = tag(id)
         export excel id Siglas inf_mahal_media inf_mahal_max inf_res_extremos if `tag' using "`workbook'", sheet("residuos_ep") firstrow(variables) sheetreplace
-        drop inf_res_costo inf_res_s1 inf_res_s2 inf_res_s3 inf_mahal2 inf_res_extremo inf_mahal_media inf_mahal_max inf_res_extremos
+        drop inf_res_costo inf_res_s1 inf_res_s2 inf_mahal2 inf_res_extremo inf_mahal_media inf_mahal_max inf_res_extremos
     }
     foreach k in epd ecd es {
         return scalar med_`k' = `med_`k''
@@ -230,7 +224,7 @@ program define ee_inf_run
     postfile `pa' str32 variable long id year double valor limite_inf limite_sup using "`flags'", replace
     tempvar dep_tasa
     gen double `dep_tasa' = dep/afijo if afijo>0 & afijo<.
-    foreach v in y1 cto w1 w2 w3 w4 z1 z2 z3 z4 z5 z6 wacc_real_expectativas `dep_tasa' ln_y1_norm ln_p1_norm ln_p2_norm ln_p3_norm ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm {
+    foreach v in y1 cto w1 w2 w3 z1 z2 z3 z4 z5 z6 wacc_real_expectativas `dep_tasa' ln_y1_norm ln_p1_norm ln_p2_norm ln_z1_norm ln_z2_norm ln_z3_norm ln_z4_norm ln_z5_norm ln_z6_norm {
         quietly summarize `v', detail
         local N = r(N)
         local q1 = r(p25)
@@ -380,3 +374,4 @@ if `rc' {
     exit `rc'
 }
 display as result "Diagnóstico de influencia finalizado. Revise influencia_desagregado.xlsx."
+

@@ -74,6 +74,8 @@
 % \renewcommand{\tableautorefname}{Tabla}
 
 %=================================================================
+\newif\ifresultadostres
+\IfFileExists{Tablas/resultados_tres_insumos.tex}{\resultadostrestrue}{\resultadostresfalse}
 \begin{document}
 
 \jnlPage{1}{13}
@@ -92,7 +94,7 @@
 % Resumen y palabras clave
 %=================================================================
 \begin{abstract}
-Este estudio estima una función de costos translog mediante un sistema de ecuaciones aparentemente no relacionadas (SUR) para analizar la estructura de costos de las empresas prestadoras de servicios de agua potable y saneamiento en el Perú durante el periodo 2013--2024. A diferencia de los ejercicios regulatorios que expresan la escala eficiente en una sola dimensión, el estudio distingue las economías de densidad de producción, densidad de clientes y escala en sentido estricto a partir de distintas trayectorias de expansión del volumen producido, el número de conexiones y el área servida. La mediana de las economías de densidad de producción es 2.60, mientras que las de densidad de clientes y escala son inferiores a uno (0.84 y 0.88, respectivamente). Las deseconomías de escala predominan cuando la expansión implica incrementos proporcionales en producción, conexiones y área servida. El indicador de cambio tecnológico total disminuye durante el periodo y adquiere valores negativos en los últimos años, aunque no identifica por sí solo la evolución de la escala eficiente. Estos hallazgos cuestionan la suficiencia de la eficiencia productiva como fundamento de la integración de prestadores y sugieren revisar tanto la metodología de determinación de la escala eficiente como el alcance de los criterios técnicos establecidos en el marco normativo peruano, complementando la evaluación de costos con los posibles efectos sobre el financiamiento, la asequibilidad tarifaria y los resultados de la prestación.
+Este estudio estima una función de costos translog mediante un sistema de ecuaciones aparentemente no relacionadas (SUR) para analizar la estructura de costos de las empresas prestadoras de servicios de agua potable y saneamiento en el Perú durante el periodo 2013--2024. A diferencia de los ejercicios regulatorios que expresan la escala eficiente en una sola dimensión, el estudio distingue las economías de densidad de producción, densidad de clientes y escala en sentido estricto a partir de distintas trayectorias de expansión del volumen producido, el número de conexiones y el área servida. La función emplea tres insumos (trabajo, capital y otros insumos), costos económicos a precios constantes de 2013 y un índice mayorista externo como aproximación del precio del resto de insumos. El análisis permite evaluar la pertinencia de distinguir las distintas trayectorias de expansión en la política de integración de prestadores. Las estimaciones de la especificación actualizada se encuentran pendientes de interpretación.
 \end{abstract}
 
 \begin{keywords}
@@ -124,3 +126,4 @@ Economías de escala, economías de densidad, función de costos translog, polí
 \input{cap11}
 
 \end{document}
+

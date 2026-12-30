@@ -21,31 +21,30 @@ capture log using "`c(pwd)'/robustez_desagregado.log", text replace name(ee_rob)
 * Participaciones predichas a partir de las derivadas del costo, no observadas.
 *---------------------------------------------------------------
 preserve
-gen double ee_r_s1 = _b[ln_C_norm:ln_p1_norm] + _b[ln_C_norm:ln_p1_norm_2]*ln_p1_norm + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p2_norm + _b[ln_C_norm:ln_p1_norm_ln_p3_norm]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm]*ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p1_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p1_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p1_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p1_norm_t]*t
-gen double ee_r_s2 = _b[ln_C_norm:ln_p2_norm] + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_2]*ln_p2_norm + _b[ln_C_norm:ln_p2_norm_ln_p3_norm]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm]*ln_y1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p2_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p2_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p2_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p2_norm_t]*t
-gen double ee_r_s3 = _b[ln_C_norm:ln_p3_norm] + _b[ln_C_norm:ln_p1_norm_ln_p3_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_p3_norm]*ln_p2_norm + _b[ln_C_norm:ln_p3_norm_2]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm]*ln_y1_norm + _b[ln_C_norm:ln_p3_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p3_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p3_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p3_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p3_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p3_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p3_norm_t]*t
-gen double ee_r_s4 = 1-ee_r_s1-ee_r_s2-ee_r_s3
+gen double ee_r_s1 = _b[ln_C_norm:ln_p1_norm] + _b[ln_C_norm:ln_p1_norm_2]*ln_p1_norm + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm]*ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p1_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p1_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p1_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p1_norm_t]*t
+gen double ee_r_s2 = _b[ln_C_norm:ln_p2_norm] + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_2]*ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm]*ln_y1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p2_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p2_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p2_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p2_norm_t]*t
+gen double ee_r_s3 = 1-ee_r_s1-ee_r_s2
 gen byte ee_r_monprod = elas_costo_y >= 0 if !missing(elas_costo_y)
-gen byte ee_r_monprec = (min(ee_r_s1,ee_r_s2,ee_r_s3,ee_r_s4) >= -1e-8) if !missing(ee_r_s1,ee_r_s2,ee_r_s3,ee_r_s4)
+gen byte ee_r_monprec = (min(ee_r_s1,ee_r_s2,ee_r_s3) >= -1e-8) if !missing(ee_r_s1,ee_r_s2,ee_r_s3)
 gen double ee_r_eigmax = .
 tempname G
-matrix `G' = J(4,4,0)
-forvalues i=1/3 {
-    forvalues j=`i'/3 {
+matrix `G' = J(3,3,0)
+forvalues i=1/2 {
+    forvalues j=`i'/2 {
         local term "ln_p`i'_norm_ln_p`j'_norm"
         if `i'==`j' local term "ln_p`i'_norm_2"
         matrix `G'[`i',`j'] = _b[ln_C_norm:`term']
         matrix `G'[`j',`i'] = `G'[`i',`j']
     }
 }
-forvalues i=1/3 {
-    matrix `G'[`i',4] = -`G'[`i',1]-`G'[`i',2]-`G'[`i',3]
-    matrix `G'[4,`i'] = `G'[`i',4]
+forvalues i=1/2 {
+    matrix `G'[`i',3] = -`G'[`i',1]-`G'[`i',2]
+    matrix `G'[3,`i'] = `G'[`i',3]
 }
-matrix `G'[4,4] = -`G'[4,1]-`G'[4,2]-`G'[4,3]
+matrix `G'[3,3] = -`G'[3,1]-`G'[3,2]
 mata:
     ee_g = st_matrix("`G'")
-    ee_s = st_data(., ("ee_r_s1","ee_r_s2","ee_r_s3","ee_r_s4"))
+    ee_s = st_data(., ("ee_r_s1","ee_r_s2","ee_r_s3"))
     ee_ev = J(rows(ee_s),1,.)
     for (ee_i=1; ee_i<=rows(ee_s); ee_i++) {
         ee_v = ee_s[ee_i,.]'
@@ -84,9 +83,9 @@ program define ee_rob_summary
     args handler escenario corte
     tempvar ey ec ea ee epd ecd es
     tempvar py sy pc sc pa sa
-    quietly predictnl double `py' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t), se(`sy')
-    quietly predictnl double `pc' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b[ln_C_norm:ln_p3_norm_ln_z1_norm] * ln_p3_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] * t), se(`sc')
-    quietly predictnl double `pa' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b[ln_C_norm:ln_p3_norm_ln_z1_norm] * ln_p3_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] * t) + (_b[ln_C_norm:ln_z2_norm] + _b[ln_C_norm:ln_z2_norm_2] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * ln_p2_norm + _b[ln_C_norm:ln_p3_norm_ln_z2_norm] * ln_p3_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z1_norm + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z2_norm_t] * t), se(`sa')
+    quietly predictnl double `py' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t), se(`sy')
+    quietly predictnl double `pc' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] * t), se(`sc')
+    quietly predictnl double `pa' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] * t) + (_b[ln_C_norm:ln_z2_norm] + _b[ln_C_norm:ln_z2_norm_2] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * ln_p2_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z1_norm + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z2_norm_t] * t), se(`sa')
     foreach k in EPD ECD ES {
         local pred "`py'"
         local se "`sy'"
@@ -131,79 +130,18 @@ if _rc == 0 {
 estimates restore modelo_sur
 
 *---------------------------------------------------------------
-* 3. Sensibilidad de las aproximaciones de precios.
-* Costos totales y participaciones observadas no se modifican.
-* Reestimar el modelo base en la muestra común cuando cambia N.
-* Los escenarios usan covarianza SUR convencional para comparación;
-* no constituyen instrumentos ni resuelven por sí solos endogeneidad.
-*---------------------------------------------------------------
-foreach escenario in facturado_aprox rezago region_anio_loo {
-    preserve
-    tempvar a3 a4
-    if "`escenario'"=="facturado_aprox" {
-        * cnf está expresada en porcentaje; volumen facturado aproximado.
-        gen double `a3' = w3/(1-z5/100) if inrange(z5,0,99.9999)
-        gen double `a4' = w4/(1-z5/100) if inrange(z5,0,99.9999)
-    }
-    if "`escenario'"=="rezago" {
-        bysort id (year): gen double `a3' = w3[_n-1] if year==year[_n-1]+1
-        bysort id (year): gen double `a4' = w4[_n-1] if year==year[_n-1]+1
-    }
-    if "`escenario'"=="region_anio_loo" {
-        tempvar suma3 suma4 naux
-        bysort region year: egen double `suma3' = total(w3)
-        bysort region year: egen double `suma4' = total(w4)
-        bysort region year: gen long `naux' = _N
-        gen double `a3' = (`suma3'-w3)/(`naux'-1) if `naux'>1 & inlist(region,1,2,3)
-        gen double `a4' = (`suma4'-w4)/(`naux'-1) if `naux'>1 & inlist(region,1,2,3)
-    }
-    keep if !missing(`a3',`a4') & `a3'>0 & `a4'>0
-    if _N < 100 {
-        display as error "Muestra insuficiente para `escenario'."
-        restore
-        continue
-    }
-    if _N != `nbase' {
-        capture noisily `surspec' small dfk
-        if _rc {
-            display as error "No se pudo estimar base comparable para `escenario'."
-            restore
-            estimates restore modelo_sur
-            continue
-        }
-        local cc = invnormal(.975)
-        if e(df_r)>0 & e(df_r)<. local cc = invttail(e(df_r),.025)
-        capture noisily ee_rob_summary `ph' base_`escenario' `cc'
-    }
-    replace w3 = `a3'
-    replace w4 = `a4'
-    replace ln_C_norm = ln(cto/w4)
-    forvalues i=1/3 {
-        replace p`i' = w`i'/w4
-        replace ln_p`i' = ln(p`i')
-        quietly summarize ln_p`i', detail
-        replace ln_p`i'_norm = ln_p`i'-r(p50)
-        replace ln_p`i'_norm_2 = 0.5*ln_p`i'_norm^2
-        replace ln_y1_norm_ln_p`i'_norm = ln_y1_norm*ln_p`i'_norm
-        replace ln_p`i'_norm_t = ln_p`i'_norm*t
-        forvalues l=1/6 {
-            replace ln_p`i'_norm_ln_z`l'_norm = ln_p`i'_norm*ln_z`l'_norm
-        }
-    }
-    replace ln_p1_norm_ln_p2_norm = ln_p1_norm*ln_p2_norm
-    replace ln_p1_norm_ln_p3_norm = ln_p1_norm*ln_p3_norm
-    replace ln_p2_norm_ln_p3_norm = ln_p2_norm*ln_p3_norm
-    capture noisily `surspec' small dfk
-    if _rc==0 {
-        local cc = invnormal(.975)
-        if e(df_r)>0 & e(df_r)<. local cc = invttail(e(df_r),.025)
-        capture noisily ee_rob_summary `ph' `escenario' `cc'
-        if _rc display as error "No se pudo calcular el resumen para `escenario'."
-    }
-    else display as error "No convergió la estimación para `escenario'."
-    restore
-    estimates restore modelo_sur
+* 3. Sensibilidad sin SEDAPAL (precios externos y normalización fijos).
+preserve
+keep if codep != 26
+capture noisily `surspec' small dfk
+if _rc == 0 {
+    local cc = invnormal(.975)
+    if e(df_r)>0 & e(df_r)<. local cc = invttail(e(df_r),.025)
+    capture noisily ee_rob_summary `ph' sin_sedapal `cc'
 }
+else display as error "No convergió la estimación sin SEDAPAL."
+restore
+estimates restore modelo_sur
 postclose `ph'
 preserve
 use "`robustsum'", clear
@@ -215,3 +153,4 @@ capture program drop ee_rob_summary
 display as result "Auditoría terminada. Revise robustez_desagregado.xlsx y auditoria_muestra_desagregado.xlsx."
 
 capture log close ee_rob
+
