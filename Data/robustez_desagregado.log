@@ -7,36 +7,31 @@
 . *---------------------------------------------------------------
 . preserve
 
-. gen double ee_r_s1 = _b[ln_C_norm:ln_p1_norm] + _b[ln_C_norm:ln_p1_norm_2]*ln_p1_norm + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p2_norm + _b[ln_C_norm:ln_p1_norm_ln_p
-> 3_norm]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm]*ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm]*ln_z2_norm
->  + _b[ln_C_norm:ln_p1_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p1_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p1_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln
-> _p1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p1_norm_t]*t
+. gen double ee_r_s1 = _b[ln_C_norm:ln_p1_norm] + _b[ln_C_norm:ln_p1_norm_2]*ln_p1_norm + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p
+> 1_norm]*ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p1_norm_ln_z3_norm]*ln_z3_norm
+>  + _b[ln_C_norm:ln_p1_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p1_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln
+> _p1_norm_t]*t
 
-. gen double ee_r_s2 = _b[ln_C_norm:ln_p2_norm] + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_2]*ln_p2_norm + _b[ln_C_norm:ln_p2_norm_ln_p
-> 3_norm]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p2_norm]*ln_y1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm]*ln_z2_norm
->  + _b[ln_C_norm:ln_p2_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p2_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p2_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln
-> _p2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p2_norm_t]*t
+. gen double ee_r_s2 = _b[ln_C_norm:ln_p2_norm] + _b[ln_C_norm:ln_p1_norm_ln_p2_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_2]*ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p
+> 2_norm]*ln_y1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm]*ln_z2_norm + _b[ln_C_norm:ln_p2_norm_ln_z3_norm]*ln_z3_norm
+>  + _b[ln_C_norm:ln_p2_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p2_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln_p2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln
+> _p2_norm_t]*t
 
-. gen double ee_r_s3 = _b[ln_C_norm:ln_p3_norm] + _b[ln_C_norm:ln_p1_norm_ln_p3_norm]*ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_p3_norm]*ln_p2_norm + _b[ln_C_norm:ln_p3_
-> norm_2]*ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm]*ln_y1_norm + _b[ln_C_norm:ln_p3_norm_ln_z1_norm]*ln_z1_norm + _b[ln_C_norm:ln_p3_norm_ln_z2_norm]*ln_z2_norm
->  + _b[ln_C_norm:ln_p3_norm_ln_z3_norm]*ln_z3_norm + _b[ln_C_norm:ln_p3_norm_ln_z4_norm]*ln_z4_norm + _b[ln_C_norm:ln_p3_norm_ln_z5_norm]*ln_z5_norm + _b[ln_C_norm:ln
-> _p3_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_p3_norm_t]*t
-
-. gen double ee_r_s4 = 1-ee_r_s1-ee_r_s2-ee_r_s3
+. gen double ee_r_s3 = 1-ee_r_s1-ee_r_s2
 
 . gen byte ee_r_monprod = elas_costo_y >= 0 if !missing(elas_costo_y)
 
-. gen byte ee_r_monprec = (min(ee_r_s1,ee_r_s2,ee_r_s3,ee_r_s4) >= -1e-8) if !missing(ee_r_s1,ee_r_s2,ee_r_s3,ee_r_s4)
+. gen byte ee_r_monprec = (min(ee_r_s1,ee_r_s2,ee_r_s3) >= -1e-8) if !missing(ee_r_s1,ee_r_s2,ee_r_s3)
 
 . gen double ee_r_eigmax = .
-(528 missing values generated)
+(468 missing values generated)
 
 . tempname G
 
-. matrix `G' = J(4,4,0)
+. matrix `G' = J(3,3,0)
 
-. forvalues i=1/3 {
-  2.     forvalues j=`i'/3 {
+. forvalues i=1/2 {
+  2.     forvalues j=`i'/2 {
   3.         local term "ln_p`i'_norm_ln_p`j'_norm"
   4.         if `i'==`j' local term "ln_p`i'_norm_2"
   5.         matrix `G'[`i',`j'] = _b[ln_C_norm:`term']
@@ -44,18 +39,18 @@
   7.     }
   8. }
 
-. forvalues i=1/3 {
-  2.     matrix `G'[`i',4] = -`G'[`i',1]-`G'[`i',2]-`G'[`i',3]
-  3.     matrix `G'[4,`i'] = `G'[`i',4]
+. forvalues i=1/2 {
+  2.     matrix `G'[`i',3] = -`G'[`i',1]-`G'[`i',2]
+  3.     matrix `G'[3,`i'] = `G'[`i',3]
   4. }
 
-. matrix `G'[4,4] = -`G'[4,1]-`G'[4,2]-`G'[4,3]
+. matrix `G'[3,3] = -`G'[3,1]-`G'[3,2]
 
 . mata:
 ------------------------------------------------- mata (type end to exit) ---------------------------------------------------------------------------------------------
 :     ee_g = st_matrix("`G'")
 
-:     ee_s = st_data(., ("ee_r_s1","ee_r_s2","ee_r_s3","ee_r_s4"))
+:     ee_s = st_data(., ("ee_r_s1","ee_r_s2","ee_r_s3"))
 
 :     ee_ev = J(rows(ee_s),1,.)
 
@@ -77,7 +72,7 @@
 . gen byte ee_r_conjunta = ee_r_monprod & ee_r_monprec & ee_r_concav if !missing(ee_r_monprod,ee_r_monprec,ee_r_concav)
 
 . postfile `pr' str30 condicion long N evaluadas cumple double porcentaje using "`regsum'", replace
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_000009.tmp not found)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000b.tmp not found)
 
 . foreach v in monprod monprec concav conjunta {
   2.     quietly count if !missing(ee_r_`v')
@@ -104,10 +99,10 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/robustez_
   +------------------------------------------------+
   | condic~n     N   evalua~s   cumple   porcent~e |
   |------------------------------------------------|
-  |  monprod   528        528      527   99.810606 |
-  |  monprec   528        528      527   99.810606 |
-  |   concav   528        528      205   38.825758 |
-  | conjunta   528        528      205   38.825758 |
+  |  monprod   468        468      318   67.948718 |
+  |  monprec   468        468      468         100 |
+  |   concav   468        468      460   98.290598 |
+  | conjunta   468        468      316   67.521368 |
   +------------------------------------------------+
 
 . capture noisily export excel using "`workbook'", sheet("regularidad_resumen") firstrow(variables) sheetreplace
@@ -127,28 +122,26 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/robustez_
   2.     tempvar ey ec ea ee epd ecd es
   3.     tempvar py sy pc sc pa sa
   4.     quietly predictnl double `py' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln
-> _C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y
-> 1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5
-> _norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t), se(`sy')
+> _C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y
+> 1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6
+> _norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t), se(`sy')
   5.     quietly predictnl double `pc' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln
-> _C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y
-> 1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5
-> _norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_
-> z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b
-> [ln_C_norm:ln_p3_norm_ln_z1_norm] * ln_p3_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:l
-> n_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] *
->  t), se(`sc')
+> _C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y
+> 1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6
+> _norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_
+> y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b
+> [ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:l
+> n_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] * t), se(`sc')
   6.     quietly predictnl double `pa' = (_b[ln_C_norm:ln_y1_norm] + _b[ln_C_norm:ln_y1_norm_2] * ln_y1_norm + _b[ln_C_norm:ln_y1_norm_ln_p1_norm] * ln_p1_norm + _b[ln
-> _C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_p3_norm] * ln_p3_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y
-> 1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5
-> _norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_
-> z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b
-> [ln_C_norm:ln_p3_norm_ln_z1_norm] * ln_p3_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:l
-> n_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] *
->  t) + (_b[ln_C_norm:ln_z2_norm] + _b[ln_C_norm:ln_z2_norm_2] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * 
-> ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * ln_p2_norm + _b[ln_C_norm:ln_p3_norm_ln_z2_norm] * ln_p3_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z1_norm +
->  _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_nor
-> m:ln_z2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z2_norm_t] * t), se(`sa')
+> _C_norm:ln_y1_norm_ln_p2_norm] * ln_p2_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z2_norm] * ln_z2_norm + _b[ln_C_norm:ln_y
+> 1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_y1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_y1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:ln_y1_norm_ln_z6
+> _norm]*ln_z6_norm + _b[ln_C_norm:ln_y1_norm_t] * t) + (_b[ln_C_norm:ln_z1_norm] + _b[ln_C_norm:ln_z1_norm_2] * ln_z1_norm + _b[ln_C_norm:ln_y1_norm_ln_z1_norm] * ln_
+> y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z1_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z1_norm] * ln_p2_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * ln_z2_norm + _b
+> [ln_C_norm:ln_z1_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z1_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z1_norm_ln_z5_norm] * ln_z5_norm + _b[ln_C_norm:l
+> n_z1_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z1_norm_t] * t) + (_b[ln_C_norm:ln_z2_norm] + _b[ln_C_norm:ln_z2_norm_2] * ln_z2_norm + _b[ln_C_norm:ln_y1_norm_ln
+> _z2_norm] * ln_y1_norm + _b[ln_C_norm:ln_p1_norm_ln_z2_norm] * ln_p1_norm + _b[ln_C_norm:ln_p2_norm_ln_z2_norm] * ln_p2_norm + _b[ln_C_norm:ln_z1_norm_ln_z2_norm] * 
+> ln_z1_norm + _b[ln_C_norm:ln_z2_norm_ln_z3_norm] * ln_z3_norm + _b[ln_C_norm:ln_z2_norm_ln_z4_norm] * ln_z4_norm + _b[ln_C_norm:ln_z2_norm_ln_z5_norm] * ln_z5_norm +
+>  _b[ln_C_norm:ln_z2_norm_ln_z6_norm]*ln_z6_norm + _b[ln_C_norm:ln_z2_norm_t] * t), se(`sa')
   7.     foreach k in EPD ECD ES {
   8.         local pred "`py'"
   9.         local se "`sy'"
@@ -179,7 +172,7 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/robustez_
 . 
 . postfile `ph' str30 modelo str4 indicador long N validas double mediana long clasificadas economias no_rechazo deseconomias double pct_deseconomias using "`robustsum
 > '", replace
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_00000a.tmp not found)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000c.tmp not found)
 
 . estimates restore modelo_sur
 (results modelo_sur are active now)
@@ -206,1024 +199,190 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/robustez_
 
 . 
 . *---------------------------------------------------------------
-. * 3. Sensibilidad de las aproximaciones de precios.
-. * Costos totales y participaciones observadas no se modifican.
-. * Reestimar el modelo base en la muestra común cuando cambia N.
-. * Los escenarios usan covarianza SUR convencional para comparación;
-. * no constituyen instrumentos ni resuelven por sí solos endogeneidad.
-. *---------------------------------------------------------------
-. foreach escenario in facturado_aprox rezago region_anio_loo {
-  2.     preserve
-  3.     tempvar a3 a4
-  4.     if "`escenario'"=="facturado_aprox" {
-  5.         * cnf está expresada en porcentaje; volumen facturado aproximado.
-.         gen double `a3' = w3/(1-z5/100) if inrange(z5,0,99.9999)
-  6.         gen double `a4' = w4/(1-z5/100) if inrange(z5,0,99.9999)
-  7.     }
-  8.     if "`escenario'"=="rezago" {
-  9.         bysort id (year): gen double `a3' = w3[_n-1] if year==year[_n-1]+1
- 10.         bysort id (year): gen double `a4' = w4[_n-1] if year==year[_n-1]+1
- 11.     }
- 12.     if "`escenario'"=="region_anio_loo" {
- 13.         tempvar suma3 suma4 naux
- 14.         bysort region year: egen double `suma3' = total(w3)
- 15.         bysort region year: egen double `suma4' = total(w4)
- 16.         bysort region year: gen long `naux' = _N
- 17.         gen double `a3' = (`suma3'-w3)/(`naux'-1) if `naux'>1 & inlist(region,1,2,3)
- 18.         gen double `a4' = (`suma4'-w4)/(`naux'-1) if `naux'>1 & inlist(region,1,2,3)
- 19.     }
- 20.     keep if !missing(`a3',`a4') & `a3'>0 & `a4'>0
- 21.     if _N < 100 {
- 22.         display as error "Muestra insuficiente para `escenario'."
- 23.         restore
- 24.         continue
- 25.     }
- 26.     if _N != `nbase' {
- 27.         capture noisily `surspec' small dfk
- 28.         if _rc {
- 29.             display as error "No se pudo estimar base comparable para `escenario'."
- 30.             restore
- 31.             estimates restore modelo_sur
- 32.             continue
- 33.         }
- 34.         local cc = invnormal(.975)
- 35.         if e(df_r)>0 & e(df_r)<. local cc = invttail(e(df_r),.025)
- 36.         capture noisily ee_rob_summary `ph' base_`escenario' `cc'
- 37.     }
- 38.     replace w3 = `a3'
- 39.     replace w4 = `a4'
- 40.     replace ln_C_norm = ln(cto/w4)
- 41.     forvalues i=1/3 {
- 42.         replace p`i' = w`i'/w4
- 43.         replace ln_p`i' = ln(p`i')
- 44.         quietly summarize ln_p`i', detail
- 45.         replace ln_p`i'_norm = ln_p`i'-r(p50)
- 46.         replace ln_p`i'_norm_2 = 0.5*ln_p`i'_norm^2
- 47.         replace ln_y1_norm_ln_p`i'_norm = ln_y1_norm*ln_p`i'_norm
- 48.         replace ln_p`i'_norm_t = ln_p`i'_norm*t
- 49.         forvalues l=1/6 {
- 50.             replace ln_p`i'_norm_ln_z`l'_norm = ln_p`i'_norm*ln_z`l'_norm
- 51.         }
- 52.     }
- 53.     replace ln_p1_norm_ln_p2_norm = ln_p1_norm*ln_p2_norm
- 54.     replace ln_p1_norm_ln_p3_norm = ln_p1_norm*ln_p3_norm
- 55.     replace ln_p2_norm_ln_p3_norm = ln_p2_norm*ln_p3_norm
- 56.     capture noisily `surspec' small dfk
- 57.     if _rc==0 {
- 58.         local cc = invnormal(.975)
- 59.         if e(df_r)>0 & e(df_r)<. local cc = invttail(e(df_r),.025)
- 60.         capture noisily ee_rob_summary `ph' `escenario' `cc'
- 61.         if _rc display as error "No se pudo calcular el resumen para `escenario'."
- 62.     }
- 63.     else display as error "No convergió la estimación para `escenario'."
- 64.     restore
- 65.     estimates restore modelo_sur
- 66. }
-(0 observations deleted)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(174 real changes made)
-(172 real changes made)
-(488 real changes made)
-(488 real changes made)
-(475 real changes made)
-(479 real changes made)
-(480 real changes made)
-(473 real changes made)
-(472 real changes made)
-(475 real changes made)
-(469 real changes made)
-(475 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
+. * 3. Sensibilidad sin SEDAPAL (precios externos y normalización fijos).
+. preserve
 
-Iteration 1:   tolerance =    .202067
-Iteration 2:   tolerance =   .2677124
-Iteration 3:   tolerance =   .2218262
-Iteration 4:   tolerance =   .1515326
-Iteration 5:   tolerance =  .08309053
-Iteration 6:   tolerance =  .04439074
-Iteration 7:   tolerance =  .02487023
-Iteration 8:   tolerance =  .01428895
-Iteration 9:   tolerance =  .00834022
-Iteration 10:   tolerance =  .00492146
-Iteration 11:   tolerance =  .00292812
-Iteration 12:   tolerance =  .00184479
-Iteration 13:   tolerance =  .00119948
-Iteration 14:   tolerance =  .00077775
-Iteration 15:   tolerance =   .0005031
-Iteration 16:   tolerance =  .00032477
-Iteration 17:   tolerance =  .00020928
-Iteration 18:   tolerance =  .00013466
-Iteration 19:   tolerance =  .00008653
-Iteration 20:   tolerance =  .00005554
-Iteration 21:   tolerance =  .00003561
-Iteration 22:   tolerance =  .00002282
-Iteration 23:   tolerance =  .00001461
-Iteration 24:   tolerance =  9.349e-06
-Iteration 25:   tolerance =  5.979e-06
-Iteration 26:   tolerance =  3.822e-06
-Iteration 27:   tolerance =  2.442e-06
-Iteration 28:   tolerance =  1.560e-06
-Iteration 29:   tolerance =  9.964e-07
+. keep if codep != 26
+(12 observations deleted)
+
+. capture noisily `surspec' small dfk
+
+Iteration 1:   tolerance =   .1715795
+Iteration 2:   tolerance =   .1112234
+Iteration 3:   tolerance =  .06254505
+Iteration 4:   tolerance =  .03831936
+Iteration 5:   tolerance =   .0256323
+Iteration 6:   tolerance =   .0173044
+Iteration 7:   tolerance =  .01175748
+Iteration 8:   tolerance =  .00802333
+Iteration 9:   tolerance =  .00549111
+Iteration 10:   tolerance =  .00376544
+Iteration 11:   tolerance =  .00258552
+Iteration 12:   tolerance =  .00177693
+Iteration 13:   tolerance =  .00122196
+Iteration 14:   tolerance =  .00084067
+Iteration 15:   tolerance =  .00057852
+Iteration 16:   tolerance =  .00039852
+Iteration 17:   tolerance =  .00027456
+Iteration 18:   tolerance =  .00018912
+Iteration 19:   tolerance =  .00013026
+Iteration 20:   tolerance =  .00008971
+Iteration 21:   tolerance =  .00006178
+Iteration 22:   tolerance =  .00004255
+Iteration 23:   tolerance =   .0000293
+Iteration 24:   tolerance =  .00002018
+Iteration 25:   tolerance =  .00001389
+Iteration 26:   tolerance =  9.567e-06
+Iteration 27:   tolerance =  6.588e-06
+Iteration 28:   tolerance =  4.536e-06
+Iteration 29:   tolerance =  3.124e-06
+Iteration 30:   tolerance =  2.151e-06
+Iteration 31:   tolerance =  1.481e-06
+Iteration 32:   tolerance =  1.020e-06
+Iteration 33:   tolerance =  7.023e-07
 
 Seemingly unrelated regression, iterated 
 ------------------------------------------------------------------------------
 Equation             Obs   Params         RMSE  "R-squared"         F      P>F
 ------------------------------------------------------------------------------
-ln_C_norm            528       79     .3358301      0.9443   13123.51   0.0000
-S1                   528       11     .0914861      0.3638      34.45   0.0000
-S2                   528       11     .1390217      0.1212      85.55   0.0000
-S3                   528       11     .0451854      0.6909     452.65   0.0000
+ln_C_norm            456       67     .2855142      0.9576     739.26   0.0000
+S1                   456       10     .1029132      0.1530      14.65   0.0000
+S2                   456       10     .1249584      0.2510      21.47   0.0000
 ------------------------------------------------------------------------------
 
  ( 1)  - [ln_C_norm]ln_p1_norm + [S1]_cons = 0
  ( 2)  - [ln_C_norm]ln_p1_norm_2 + [S1]ln_p1_norm = 0
  ( 3)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S1]ln_p2_norm = 0
- ( 4)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S1]ln_p3_norm = 0
- ( 5)  - [ln_C_norm]ln_y1_norm_ln_p1_norm + [S1]ln_y1_norm = 0
- ( 6)  - [ln_C_norm]ln_p1_norm_ln_z1_norm + [S1]ln_z1_norm = 0
- ( 7)  - [ln_C_norm]ln_p1_norm_ln_z2_norm + [S1]ln_z2_norm = 0
- ( 8)  - [ln_C_norm]ln_p1_norm_ln_z3_norm + [S1]ln_z3_norm = 0
- ( 9)  - [ln_C_norm]ln_p1_norm_ln_z4_norm + [S1]ln_z4_norm = 0
- (10)  - [ln_C_norm]ln_p1_norm_ln_z5_norm + [S1]ln_z5_norm = 0
- (11)  - [ln_C_norm]ln_p1_norm_ln_z6_norm + [S1]ln_z6_norm = 0
- (12)  - [ln_C_norm]ln_p1_norm_t + [S1]t = 0
- (13)  - [ln_C_norm]ln_p2_norm + [S2]_cons = 0
- (14)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S2]ln_p1_norm = 0
- (15)  - [ln_C_norm]ln_p2_norm_2 + [S2]ln_p2_norm = 0
- (16)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S2]ln_p3_norm = 0
- (17)  - [ln_C_norm]ln_y1_norm_ln_p2_norm + [S2]ln_y1_norm = 0
- (18)  - [ln_C_norm]ln_p2_norm_ln_z1_norm + [S2]ln_z1_norm = 0
- (19)  - [ln_C_norm]ln_p2_norm_ln_z2_norm + [S2]ln_z2_norm = 0
- (20)  - [ln_C_norm]ln_p2_norm_ln_z3_norm + [S2]ln_z3_norm = 0
- (21)  - [ln_C_norm]ln_p2_norm_ln_z4_norm + [S2]ln_z4_norm = 0
- (22)  - [ln_C_norm]ln_p2_norm_ln_z5_norm + [S2]ln_z5_norm = 0
- (23)  - [ln_C_norm]ln_p2_norm_ln_z6_norm + [S2]ln_z6_norm = 0
- (24)  - [ln_C_norm]ln_p2_norm_t + [S2]t = 0
- (25)  - [ln_C_norm]ln_p3_norm + [S3]_cons = 0
- (26)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S3]ln_p1_norm = 0
- (27)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S3]ln_p2_norm = 0
- (28)  - [ln_C_norm]ln_p3_norm_2 + [S3]ln_p3_norm = 0
- (29)  - [ln_C_norm]ln_y1_norm_ln_p3_norm + [S3]ln_y1_norm = 0
- (30)  - [ln_C_norm]ln_p3_norm_ln_z1_norm + [S3]ln_z1_norm = 0
- (31)  - [ln_C_norm]ln_p3_norm_ln_z2_norm + [S3]ln_z2_norm = 0
- (32)  - [ln_C_norm]ln_p3_norm_ln_z3_norm + [S3]ln_z3_norm = 0
- (33)  - [ln_C_norm]ln_p3_norm_ln_z4_norm + [S3]ln_z4_norm = 0
- (34)  - [ln_C_norm]ln_p3_norm_ln_z5_norm + [S3]ln_z5_norm = 0
- (35)  - [ln_C_norm]ln_p3_norm_ln_z6_norm + [S3]ln_z6_norm = 0
- (36)  - [ln_C_norm]ln_p3_norm_t + [S3]t = 0
+ ( 4)  - [ln_C_norm]ln_y1_norm_ln_p1_norm + [S1]ln_y1_norm = 0
+ ( 5)  - [ln_C_norm]ln_p1_norm_ln_z1_norm + [S1]ln_z1_norm = 0
+ ( 6)  - [ln_C_norm]ln_p1_norm_ln_z2_norm + [S1]ln_z2_norm = 0
+ ( 7)  - [ln_C_norm]ln_p1_norm_ln_z3_norm + [S1]ln_z3_norm = 0
+ ( 8)  - [ln_C_norm]ln_p1_norm_ln_z4_norm + [S1]ln_z4_norm = 0
+ ( 9)  - [ln_C_norm]ln_p1_norm_ln_z5_norm + [S1]ln_z5_norm = 0
+ (10)  - [ln_C_norm]ln_p1_norm_ln_z6_norm + [S1]ln_z6_norm = 0
+ (11)  - [ln_C_norm]ln_p1_norm_t + [S1]t = 0
+ (12)  - [ln_C_norm]ln_p2_norm + [S2]_cons = 0
+ (13)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S2]ln_p1_norm = 0
+ (14)  - [ln_C_norm]ln_p2_norm_2 + [S2]ln_p2_norm = 0
+ (15)  - [ln_C_norm]ln_y1_norm_ln_p2_norm + [S2]ln_y1_norm = 0
+ (16)  - [ln_C_norm]ln_p2_norm_ln_z1_norm + [S2]ln_z1_norm = 0
+ (17)  - [ln_C_norm]ln_p2_norm_ln_z2_norm + [S2]ln_z2_norm = 0
+ (18)  - [ln_C_norm]ln_p2_norm_ln_z3_norm + [S2]ln_z3_norm = 0
+ (19)  - [ln_C_norm]ln_p2_norm_ln_z4_norm + [S2]ln_z4_norm = 0
+ (20)  - [ln_C_norm]ln_p2_norm_ln_z5_norm + [S2]ln_z5_norm = 0
+ (21)  - [ln_C_norm]ln_p2_norm_ln_z6_norm + [S2]ln_z6_norm = 0
+ (22)  - [ln_C_norm]ln_p2_norm_t + [S2]t = 0
 ---------------------------------------------------------------------------------------
                       | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 ----------------------+----------------------------------------------------------------
 ln_C_norm             |
-           ln_y1_norm |   .3992599   .0506207     7.89   0.000     .2999849    .4985348
-           ln_p1_norm |   .3152704   .0043604    72.30   0.000     .3067189    .3238218
-           ln_p2_norm |   .3430425   .0064911    52.85   0.000     .3303124    .3557726
-           ln_p3_norm |   .1785943   .0021184    84.31   0.000     .1744397    .1827488
-           ln_z1_norm |   .7933774   .0520584    15.24   0.000     .6912829    .8954719
-           ln_z2_norm |  -.0585473    .017658    -3.32   0.001    -.0931773   -.0239173
-           ln_z3_norm |   .0659694   .0152478     4.33   0.000     .0360661    .0958726
-           ln_z4_norm |  -.0747176   .0417126    -1.79   0.073    -.1565224    .0070871
-           ln_z5_norm |  -.4024875   .0429908    -9.36   0.000    -.4867991    -.318176
-           ln_z6_norm |  -.0961317   .0362715    -2.65   0.008    -.1672657   -.0249977
-         ln_y1_norm_2 |   .3106982   .0851378     3.65   0.000     .1437298    .4776666
-         ln_p1_norm_2 |   .0654943   .0131554     4.98   0.000     .0396946     .091294
-         ln_p2_norm_2 |   .0931371   .0097821     9.52   0.000     .0739528    .1123213
-         ln_p3_norm_2 |   .1301183   .0021171    61.46   0.000     .1259664    .1342703
-         ln_z1_norm_2 |   .2471445   .0957836     2.58   0.010     .0592982    .4349909
-         ln_z2_norm_2 |   .0395881   .0103865     3.81   0.000     .0192186    .0599576
-         ln_z3_norm_2 |  -.0040191    .002806    -1.43   0.152     -.009522    .0014839
-         ln_z4_norm_2 |   .0732094   .0442546     1.65   0.098    -.0135807    .1599994
-         ln_z5_norm_2 |  -.3162835     .02917   -10.84   0.000    -.3734904   -.2590767
-         ln_z6_norm_2 |  -.0821735   .0451614    -1.82   0.069     -.170742     .006395
-ln_y1_norm_ln_p1_norm |   .0199805   .0137103     1.46   0.145    -.0069075    .0468685
-ln_y1_norm_ln_p2_norm |   -.183645   .0193187    -9.51   0.000    -.2215319   -.1457581
-ln_y1_norm_ln_p3_norm |   .0844248   .0065753    12.84   0.000     .0715297      .09732
-ln_p1_norm_ln_p2_norm |   .0055542   .0106162     0.52   0.601    -.0152657    .0263742
-ln_p1_norm_ln_p3_norm |  -.0412392   .0036742   -11.22   0.000    -.0484449   -.0340334
-ln_p2_norm_ln_p3_norm |  -.0480771   .0028263   -17.01   0.000    -.0536198   -.0425343
-ln_y1_norm_ln_z1_norm |  -.1790077   .0816749    -2.19   0.029    -.3391847   -.0188308
-ln_y1_norm_ln_z2_norm |  -.1326754    .027832    -4.77   0.000    -.1872582   -.0780925
-ln_y1_norm_ln_z3_norm |  -.0152525   .0243586    -0.63   0.531    -.0630235    .0325185
-ln_y1_norm_ln_z4_norm |    .088287   .0512709     1.72   0.085    -.0122631    .1888371
-ln_y1_norm_ln_z5_norm |  -.3269265   .0533978    -6.12   0.000    -.4316478   -.2222052
-ln_y1_norm_ln_z6_norm |  -.0535185   .0537894    -0.99   0.320    -.1590078    .0519708
-ln_p1_norm_ln_z1_norm |  -.0206206   .0136926    -1.51   0.132    -.0474739    .0062327
-ln_p2_norm_ln_z1_norm |   .2423544   .0197753    12.26   0.000     .2035721    .2811368
-ln_p3_norm_ln_z1_norm |  -.1161414   .0066976   -17.34   0.000    -.1292764   -.1030064
-ln_p1_norm_ln_z2_norm |  -.0179931    .004684    -3.84   0.000     -.027179   -.0088071
-ln_p2_norm_ln_z2_norm |  -.0076199   .0065181    -1.17   0.243    -.0204029     .005163
-ln_p3_norm_ln_z2_norm |    .015641   .0022458     6.96   0.000     .0112365    .0200454
-ln_p1_norm_ln_z3_norm |  -.0031527   .0026992    -1.17   0.243    -.0084463    .0021409
-ln_p2_norm_ln_z3_norm |   .0144469   .0039045     3.70   0.000     .0067896    .0221042
-ln_p3_norm_ln_z3_norm |  -.0058545   .0012966    -4.52   0.000    -.0083973   -.0033117
-ln_p1_norm_ln_z4_norm |   .0065413   .0102368     0.64   0.523    -.0135346    .0266173
-ln_p2_norm_ln_z4_norm |  -.0208737   .0147746    -1.41   0.158    -.0498489    .0081015
-ln_p3_norm_ln_z4_norm |   .0078811   .0049571     1.59   0.112    -.0018406    .0176028
-ln_p1_norm_ln_z5_norm |  -.0123835   .0106599    -1.16   0.245    -.0332891    .0085221
-ln_p2_norm_ln_z5_norm |   .0881014    .015426     5.71   0.000     .0578487    .1183541
-ln_p3_norm_ln_z5_norm |  -.0433884   .0051425    -8.44   0.000    -.0534735   -.0333032
-ln_p1_norm_ln_z6_norm |   .0052284   .0089666     0.58   0.560    -.0123565    .0228133
-ln_p2_norm_ln_z6_norm |  -.0085152   .0129597    -0.66   0.511    -.0339312    .0169007
-ln_p3_norm_ln_z6_norm |   .0034595   .0043137     0.80   0.423    -.0050003    .0119192
-ln_z1_norm_ln_z2_norm |   .0310127   .0294658     1.05   0.293    -.0267742    .0887996
-ln_z1_norm_ln_z3_norm |   .0520669   .0253878     2.05   0.040     .0022775    .1018562
-ln_z1_norm_ln_z4_norm |  -.2154247    .046155    -4.67   0.000    -.3059417   -.1249077
-ln_z1_norm_ln_z5_norm |   .2352142   .0547907     4.29   0.000     .1277613    .3426672
-ln_z1_norm_ln_z6_norm |   .1472179    .053763     2.74   0.006     .0417805    .2526553
-ln_z2_norm_ln_z3_norm |  -.0096037   .0092275    -1.04   0.298    -.0277002    .0084927
-ln_z2_norm_ln_z4_norm |   .0759994   .0184908     4.11   0.000     .0397361    .1122628
-ln_z2_norm_ln_z5_norm |   .1083849   .0160568     6.75   0.000      .076895    .1398747
-ln_z2_norm_ln_z6_norm |  -.0447365   .0171029    -2.62   0.009     -.078278   -.0111951
-ln_z3_norm_ln_z4_norm |   .0055313   .0087919     0.63   0.529    -.0117111    .0227736
-ln_z3_norm_ln_z5_norm |   .0043158    .011278     0.38   0.702    -.0178021    .0264337
-ln_z3_norm_ln_z6_norm |   .0119141   .0133045     0.90   0.371     -.014178    .0380063
-ln_z4_norm_ln_z5_norm |  -.0021556   .0251581    -0.09   0.932    -.0514945    .0471832
-ln_z4_norm_ln_z6_norm |   -.075153    .042595    -1.76   0.078    -.1586883    .0083824
-ln_z5_norm_ln_z6_norm |  -.0311107   .0356862    -0.87   0.383    -.1010968    .0388755
-       dummy_tar_gt_0 |  -.0487497   .0140337    -3.47   0.001     -.076272   -.0212274
-      dummy_tar_gt_60 |  -.0263173   .0135861    -1.94   0.053    -.0529617    .0003272
-                d_sup |  -.0314236   .0123676    -2.54   0.011    -.0556783   -.0071689
-                d_sub |   .0088293   .0149851     0.59   0.556    -.0205587    .0382173
-        region_sierra |  -.0116815   .0165396    -0.71   0.480    -.0441181    .0207552
-         region_selva |   .0280502   .0135342     2.07   0.038     .0015075    .0545928
-                    t |  -.0030805   .0039469    -0.78   0.435    -.0108209      .00466
-                   t2 |   .0008264   .0007305     1.13   0.258    -.0006062    .0022591
-         ln_y1_norm_t |   .0068584   .0039963     1.72   0.086     -.000979    .0146958
-         ln_p1_norm_t |  -.0008489   .0011081    -0.77   0.444     -.003022    .0013242
-         ln_p2_norm_t |  -.0021259   .0015764    -1.35   0.178    -.0052175    .0009658
-         ln_p3_norm_t |   .0016911   .0005312     3.18   0.001     .0006494    .0027328
-         ln_z1_norm_t |  -.0111409   .0041711    -2.67   0.008    -.0193211   -.0029606
-         ln_z2_norm_t |   .0034534   .0014003     2.47   0.014     .0007073    .0061995
-                _cons |   3.521454   .0206591   170.45   0.000     3.480939     3.56197
+           ln_y1_norm |   .1724169   .0671387     2.57   0.010     .0407028     .304131
+           ln_p1_norm |   .3143696   .0052986    59.33   0.000     .3039747    .3247645
+           ln_p2_norm |   .3500529   .0064273    54.46   0.000     .3374436    .3626622
+           ln_z1_norm |   .9397034   .0720419    13.04   0.000     .7983699    1.081037
+           ln_z2_norm |    .009359   .0264437     0.35   0.723    -.0425189    .0612368
+           ln_z3_norm |   .1974055   .0316091     6.25   0.000     .1353941    .2594168
+           ln_z4_norm |  -.0608485   .0607151    -1.00   0.316    -.1799608    .0582638
+           ln_z5_norm |  -.0779695   .0611765    -1.27   0.203    -.1979869    .0420479
+           ln_z6_norm |   .0919481   .0526393     1.75   0.081    -.0113209    .1952171
+         ln_y1_norm_2 |  -1.397021   .2157834    -6.47   0.000    -1.820349   -.9736924
+         ln_p1_norm_2 |  -.0186759   .0179598    -1.04   0.299    -.0539098     .016558
+         ln_p2_norm_2 |   .1185905   .0152708     7.77   0.000     .0886319     .148549
+         ln_z1_norm_2 |  -.3149922   .2390156    -1.32   0.188    -.7838983    .1539139
+         ln_z2_norm_2 |  -.0851714    .027968    -3.05   0.002    -.1400396   -.0303033
+         ln_z3_norm_2 |  -.0010496   .0066123    -0.16   0.874    -.0140219    .0119226
+         ln_z4_norm_2 |  -.1887667   .1038498    -1.82   0.069    -.3925016    .0149682
+         ln_z5_norm_2 |  -.3042193   .0683858    -4.45   0.000    -.4383802   -.1700585
+         ln_z6_norm_2 |  -.1451008   .1100043    -1.32   0.187    -.3609097    .0707081
+ln_y1_norm_ln_p1_norm |    .088938   .0168327     5.28   0.000     .0559153    .1219608
+ln_y1_norm_ln_p2_norm |  -.1261265   .0202994    -6.21   0.000    -.1659503   -.0863027
+ln_p1_norm_ln_p2_norm |   -.053542   .0109341    -4.90   0.000    -.0749929   -.0320912
+ln_y1_norm_ln_z1_norm |   .8556117   .2067447     4.14   0.000     .4500155    1.261208
+ln_y1_norm_ln_z2_norm |   .3480846   .0643779     5.41   0.000     .2217866    .4743826
+ln_y1_norm_ln_z3_norm |  -.0692966   .0586472    -1.18   0.238     -.184352    .0457587
+ln_y1_norm_ln_z4_norm |   .4864416   .1243966     3.91   0.000     .2423977    .7304855
+ln_y1_norm_ln_z5_norm |   .2548556   .1318637     1.93   0.053    -.0038375    .5135487
+ln_y1_norm_ln_z6_norm |  -.5717098   .1409123    -4.06   0.000    -.8481546    -.295265
+ln_p1_norm_ln_z1_norm |  -.0838894   .0165494    -5.07   0.000    -.1163563   -.0514224
+ln_p2_norm_ln_z1_norm |   .1907317   .0199814     9.55   0.000     .1515317    .2299317
+ln_p1_norm_ln_z2_norm |  -.0260583   .0058612    -4.45   0.000    -.0375569   -.0145597
+ln_p2_norm_ln_z2_norm |  -.0147665   .0070945    -2.08   0.038    -.0286847   -.0008483
+ln_p1_norm_ln_z3_norm |  -.0077307   .0031901    -2.42   0.016     -.013989   -.0014724
+ln_p2_norm_ln_z3_norm |   .0084938   .0038564     2.20   0.028     .0009283    .0160594
+ln_p1_norm_ln_z4_norm |   .0222413   .0123538     1.80   0.072    -.0019947    .0464773
+ln_p2_norm_ln_z4_norm |  -.0052692   .0148604    -0.35   0.723    -.0344226    .0238841
+ln_p1_norm_ln_z5_norm |  -.0431648    .013319    -3.24   0.001    -.0692942   -.0170354
+ln_p2_norm_ln_z5_norm |    .034823   .0160714     2.17   0.030     .0032937    .0663522
+ln_p1_norm_ln_z6_norm |  -.0108753   .0114807    -0.95   0.344    -.0333984    .0116478
+ln_p2_norm_ln_z6_norm |   .0363784   .0138531     2.63   0.009     .0092011    .0635557
+ln_z1_norm_ln_z2_norm |  -.2951677   .0706287    -4.18   0.000    -.4337286   -.1566069
+ln_z1_norm_ln_z3_norm |   .1604765   .0597522     2.69   0.007     .0432534    .2776996
+ln_z1_norm_ln_z4_norm |  -.5347851   .1104587    -4.84   0.000    -.7514855   -.3180847
+ln_z1_norm_ln_z5_norm |  -.0363888   .1406017    -0.26   0.796    -.3122243    .2394466
+ln_z1_norm_ln_z6_norm |   .4421925   .1353346     3.27   0.001     .1766901    .7076949
+ln_z2_norm_ln_z3_norm |   .0173026   .0215199     0.80   0.422    -.0249155    .0595207
+ln_z2_norm_ln_z4_norm |   .0131093   .0428489     0.31   0.760    -.0709527    .0971712
+ln_z2_norm_ln_z5_norm |  -.0485197   .0375112    -1.29   0.196      -.12211    .0250706
+ln_z2_norm_ln_z6_norm |   .0140195   .0419123     0.33   0.738    -.0682049    .0962439
+ln_z3_norm_ln_z4_norm |   .0292503   .0215201     1.36   0.174    -.0129683     .071469
+ln_z3_norm_ln_z5_norm |   .0003113   .0261881     0.01   0.991     -.051065    .0516876
+ln_z3_norm_ln_z6_norm |   .1029322   .0318682     3.23   0.001     .0404124     .165452
+ln_z4_norm_ln_z5_norm |  -.0623623   .0553403    -1.13   0.260    -.1709302    .0462055
+ln_z4_norm_ln_z6_norm |   .1809098   .1045797     1.73   0.084    -.0242569    .3860765
+ln_z5_norm_ln_z6_norm |   .3963009   .0938052     4.22   0.000     .2122718      .58033
+       dummy_tar_gt_0 |  -.1696284   .0360732    -4.70   0.000    -.2403976   -.0988592
+      dummy_tar_gt_60 |   .1646562   .0328378     5.01   0.000     .1002342    .2290783
+                d_sup |  -.0729725   .0305107    -2.39   0.017    -.1328291   -.0131158
+                d_sub |  -.0236827   .0380358    -0.62   0.534    -.0983021    .0509366
+        region_sierra |   .1442358   .0382271     3.77   0.000      .069241    .2192307
+         region_selva |  -.0799375   .0362439    -2.21   0.028    -.1510416   -.0088335
+                    t |  -.0127222   .0043923    -2.90   0.004     -.021339   -.0041053
+                   t2 |  -.0010652    .001749    -0.61   0.543    -.0044965     .002366
+         ln_y1_norm_t |  -.0107271    .009794    -1.10   0.274    -.0299412     .008487
+         ln_p1_norm_t |  -.0005333   .0014692    -0.36   0.717    -.0034155    .0023489
+         ln_p2_norm_t |  -.0079759   .0017909    -4.45   0.000    -.0114893   -.0044625
+         ln_z1_norm_t |   .0012886   .0102676     0.13   0.900    -.0188546    .0214318
+         ln_z2_norm_t |   .0020742   .0032962     0.63   0.529    -.0043923    .0085406
+                _cons |   2.666657    .034994    76.20   0.000     2.598005    2.735309
 ----------------------+----------------------------------------------------------------
 S1                    |
-           ln_p1_norm |   .0654943   .0131554     4.98   0.000     .0396946     .091294
-           ln_p2_norm |   .0055542   .0106162     0.52   0.601    -.0152657    .0263742
-           ln_p3_norm |  -.0412392   .0036742   -11.22   0.000    -.0484449   -.0340334
-           ln_y1_norm |   .0199805   .0137103     1.46   0.145    -.0069075    .0468685
-                    t |  -.0008489   .0011081    -0.77   0.444     -.003022    .0013242
-           ln_z1_norm |  -.0206206   .0136926    -1.51   0.132    -.0474739    .0062327
-           ln_z2_norm |  -.0179931    .004684    -3.84   0.000     -.027179   -.0088071
-           ln_z3_norm |  -.0031527   .0026992    -1.17   0.243    -.0084463    .0021409
-           ln_z4_norm |   .0065413   .0102368     0.64   0.523    -.0135346    .0266173
-           ln_z5_norm |  -.0123835   .0106599    -1.16   0.245    -.0332891    .0085221
-           ln_z6_norm |   .0052284   .0089666     0.58   0.560    -.0123565    .0228133
-                _cons |   .3152704   .0043604    72.30   0.000     .3067189    .3238218
+           ln_p1_norm |  -.0186759   .0179598    -1.04   0.299    -.0539098     .016558
+           ln_p2_norm |   -.053542   .0109341    -4.90   0.000    -.0749929   -.0320912
+           ln_y1_norm |    .088938   .0168327     5.28   0.000     .0559153    .1219608
+                    t |  -.0005333   .0014692    -0.36   0.717    -.0034155    .0023489
+           ln_z1_norm |  -.0838894   .0165494    -5.07   0.000    -.1163563   -.0514224
+           ln_z2_norm |  -.0260583   .0058612    -4.45   0.000    -.0375569   -.0145597
+           ln_z3_norm |  -.0077307   .0031901    -2.42   0.016     -.013989   -.0014724
+           ln_z4_norm |   .0222413   .0123538     1.80   0.072    -.0019947    .0464773
+           ln_z5_norm |  -.0431648    .013319    -3.24   0.001    -.0692942   -.0170354
+           ln_z6_norm |  -.0108753   .0114807    -0.95   0.344    -.0333984    .0116478
+                _cons |   .3143696   .0052986    59.33   0.000     .3039747    .3247645
 ----------------------+----------------------------------------------------------------
 S2                    |
-           ln_p1_norm |   .0055542   .0106162     0.52   0.601    -.0152657    .0263742
-           ln_p2_norm |   .0931371   .0097821     9.52   0.000     .0739528    .1123213
-           ln_p3_norm |  -.0480771   .0028263   -17.01   0.000    -.0536198   -.0425343
-           ln_y1_norm |   -.183645   .0193187    -9.51   0.000    -.2215319   -.1457581
-                    t |  -.0021259   .0015764    -1.35   0.178    -.0052175    .0009658
-           ln_z1_norm |   .2423544   .0197753    12.26   0.000     .2035721    .2811368
-           ln_z2_norm |  -.0076199   .0065181    -1.17   0.243    -.0204029     .005163
-           ln_z3_norm |   .0144469   .0039045     3.70   0.000     .0067896    .0221042
-           ln_z4_norm |  -.0208737   .0147746    -1.41   0.158    -.0498489    .0081015
-           ln_z5_norm |   .0881014    .015426     5.71   0.000     .0578487    .1183541
-           ln_z6_norm |  -.0085152   .0129597    -0.66   0.511    -.0339312    .0169007
-                _cons |   .3430425   .0064911    52.85   0.000     .3303124    .3557726
-----------------------+----------------------------------------------------------------
-S3                    |
-           ln_p1_norm |  -.0412392   .0036742   -11.22   0.000    -.0484449   -.0340334
-           ln_p2_norm |  -.0480771   .0028263   -17.01   0.000    -.0536198   -.0425343
-           ln_p3_norm |   .1301183   .0021171    61.46   0.000     .1259664    .1342703
-           ln_y1_norm |   .0844248   .0065753    12.84   0.000     .0715297      .09732
-                    t |   .0016911   .0005312     3.18   0.001     .0006494    .0027328
-           ln_z1_norm |  -.1161414   .0066976   -17.34   0.000    -.1292764   -.1030064
-           ln_z2_norm |    .015641   .0022458     6.96   0.000     .0112365    .0200454
-           ln_z3_norm |  -.0058545   .0012966    -4.52   0.000    -.0083973   -.0033117
-           ln_z4_norm |   .0078811   .0049571     1.59   0.112    -.0018406    .0176028
-           ln_z5_norm |  -.0433884   .0051425    -8.44   0.000    -.0534735   -.0333032
-           ln_z6_norm |   .0034595   .0043137     0.80   0.423    -.0050003    .0119192
-                _cons |   .1785943   .0021184    84.31   0.000     .1744397    .1827488
+           ln_p1_norm |   -.053542   .0109341    -4.90   0.000    -.0749929   -.0320912
+           ln_p2_norm |   .1185905   .0152708     7.77   0.000     .0886319     .148549
+           ln_y1_norm |  -.1261265   .0202994    -6.21   0.000    -.1659503   -.0863027
+                    t |  -.0079759   .0017909    -4.45   0.000    -.0114893   -.0044625
+           ln_z1_norm |   .1907317   .0199814     9.55   0.000     .1515317    .2299317
+           ln_z2_norm |  -.0147665   .0070945    -2.08   0.038    -.0286847   -.0008483
+           ln_z3_norm |   .0084938   .0038564     2.20   0.028     .0009283    .0160594
+           ln_z4_norm |  -.0052692   .0148604    -0.35   0.723    -.0344226    .0238841
+           ln_z5_norm |    .034823   .0160714     2.17   0.030     .0032937    .0663522
+           ln_z6_norm |   .0363784   .0138531     2.63   0.009     .0092011    .0635557
+                _cons |   .3500529   .0064273    54.46   0.000     .3374436    .3626622
 ---------------------------------------------------------------------------------------
-(results modelo_sur are active now)
-(44 missing values generated)
-(44 missing values generated)
-(44 observations deleted)
 
-Iteration 1:   tolerance =   .2087133
-Iteration 2:   tolerance =   .2857221
-Iteration 3:   tolerance =   .2393104
-Iteration 4:   tolerance =   .1529766
-Iteration 5:   tolerance =  .07518796
-Iteration 6:   tolerance =  .04053606
-Iteration 7:   tolerance =  .02257668
-Iteration 8:   tolerance =  .01277515
-Iteration 9:   tolerance =  .00765482
-Iteration 10:   tolerance =  .00514959
-Iteration 11:   tolerance =   .0034541
-Iteration 12:   tolerance =  .00231141
-Iteration 13:   tolerance =  .00154367
-Iteration 14:   tolerance =  .00102914
-Iteration 15:   tolerance =  .00068505
-Iteration 16:   tolerance =  .00045538
-Iteration 17:   tolerance =  .00030235
-Iteration 18:   tolerance =  .00020052
-Iteration 19:   tolerance =  .00013287
-Iteration 20:   tolerance =  .00008796
-Iteration 21:   tolerance =  .00005819
-Iteration 22:   tolerance =  .00003847
-Iteration 23:   tolerance =  .00002542
-Iteration 24:   tolerance =  .00001679
-Iteration 25:   tolerance =  .00001108
-Iteration 26:   tolerance =  7.315e-06
-Iteration 27:   tolerance =  4.826e-06
-Iteration 28:   tolerance =  3.183e-06
-Iteration 29:   tolerance =  2.099e-06
-Iteration 30:   tolerance =  1.383e-06
-Iteration 31:   tolerance =  9.118e-07
+. if _rc == 0 {
+.     local cc = invnormal(.975)
+.     if e(df_r)>0 & e(df_r)<. local cc = invttail(e(df_r),.025)
+.     capture noisily ee_rob_summary `ph' sin_sedapal `cc'
+. }
 
-Seemingly unrelated regression, iterated 
-------------------------------------------------------------------------------
-Equation             Obs   Params         RMSE  "R-squared"         F      P>F
-------------------------------------------------------------------------------
-ln_C_norm            484       79     .3413716      0.9446   12102.81   0.0000
-S1                   484       11     .0915868      0.3561      32.18   0.0000
-S2                   484       11     .1385724      0.1325      86.71   0.0000
-S3                   484       11     .0452344      0.6995     411.25   0.0000
-------------------------------------------------------------------------------
+. else display as error "No convergió la estimación sin SEDAPAL."
 
- ( 1)  - [ln_C_norm]ln_p1_norm + [S1]_cons = 0
- ( 2)  - [ln_C_norm]ln_p1_norm_2 + [S1]ln_p1_norm = 0
- ( 3)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S1]ln_p2_norm = 0
- ( 4)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S1]ln_p3_norm = 0
- ( 5)  - [ln_C_norm]ln_y1_norm_ln_p1_norm + [S1]ln_y1_norm = 0
- ( 6)  - [ln_C_norm]ln_p1_norm_ln_z1_norm + [S1]ln_z1_norm = 0
- ( 7)  - [ln_C_norm]ln_p1_norm_ln_z2_norm + [S1]ln_z2_norm = 0
- ( 8)  - [ln_C_norm]ln_p1_norm_ln_z3_norm + [S1]ln_z3_norm = 0
- ( 9)  - [ln_C_norm]ln_p1_norm_ln_z4_norm + [S1]ln_z4_norm = 0
- (10)  - [ln_C_norm]ln_p1_norm_ln_z5_norm + [S1]ln_z5_norm = 0
- (11)  - [ln_C_norm]ln_p1_norm_ln_z6_norm + [S1]ln_z6_norm = 0
- (12)  - [ln_C_norm]ln_p1_norm_t + [S1]t = 0
- (13)  - [ln_C_norm]ln_p2_norm + [S2]_cons = 0
- (14)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S2]ln_p1_norm = 0
- (15)  - [ln_C_norm]ln_p2_norm_2 + [S2]ln_p2_norm = 0
- (16)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S2]ln_p3_norm = 0
- (17)  - [ln_C_norm]ln_y1_norm_ln_p2_norm + [S2]ln_y1_norm = 0
- (18)  - [ln_C_norm]ln_p2_norm_ln_z1_norm + [S2]ln_z1_norm = 0
- (19)  - [ln_C_norm]ln_p2_norm_ln_z2_norm + [S2]ln_z2_norm = 0
- (20)  - [ln_C_norm]ln_p2_norm_ln_z3_norm + [S2]ln_z3_norm = 0
- (21)  - [ln_C_norm]ln_p2_norm_ln_z4_norm + [S2]ln_z4_norm = 0
- (22)  - [ln_C_norm]ln_p2_norm_ln_z5_norm + [S2]ln_z5_norm = 0
- (23)  - [ln_C_norm]ln_p2_norm_ln_z6_norm + [S2]ln_z6_norm = 0
- (24)  - [ln_C_norm]ln_p2_norm_t + [S2]t = 0
- (25)  - [ln_C_norm]ln_p3_norm + [S3]_cons = 0
- (26)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S3]ln_p1_norm = 0
- (27)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S3]ln_p2_norm = 0
- (28)  - [ln_C_norm]ln_p3_norm_2 + [S3]ln_p3_norm = 0
- (29)  - [ln_C_norm]ln_y1_norm_ln_p3_norm + [S3]ln_y1_norm = 0
- (30)  - [ln_C_norm]ln_p3_norm_ln_z1_norm + [S3]ln_z1_norm = 0
- (31)  - [ln_C_norm]ln_p3_norm_ln_z2_norm + [S3]ln_z2_norm = 0
- (32)  - [ln_C_norm]ln_p3_norm_ln_z3_norm + [S3]ln_z3_norm = 0
- (33)  - [ln_C_norm]ln_p3_norm_ln_z4_norm + [S3]ln_z4_norm = 0
- (34)  - [ln_C_norm]ln_p3_norm_ln_z5_norm + [S3]ln_z5_norm = 0
- (35)  - [ln_C_norm]ln_p3_norm_ln_z6_norm + [S3]ln_z6_norm = 0
- (36)  - [ln_C_norm]ln_p3_norm_t + [S3]t = 0
----------------------------------------------------------------------------------------
-                      | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
-----------------------+----------------------------------------------------------------
-ln_C_norm             |
-           ln_y1_norm |   .3539426   .0520189     6.80   0.000     .2519196    .4559655
-           ln_p1_norm |   .3098486   .0045599    67.95   0.000     .3009054    .3187919
-           ln_p2_norm |   .3383015   .0067129    50.40   0.000     .3251358    .3514673
-           ln_p3_norm |   .1836804   .0022173    82.84   0.000     .1793317    .1880291
-           ln_z1_norm |   .8229425   .0535072    15.38   0.000     .7180006    .9278844
-           ln_z2_norm |  -.0478151   .0180886    -2.64   0.008    -.0832917   -.0123385
-           ln_z3_norm |    .058249    .016904     3.45   0.001     .0250958    .0914022
-           ln_z4_norm |  -.0991601   .0443513    -2.24   0.025    -.1861448   -.0121754
-           ln_z5_norm |  -.0350294   .0449939    -0.78   0.436    -.1232746    .0532157
-           ln_z6_norm |  -.0672989   .0377779    -1.78   0.075    -.1413916    .0067937
-         ln_y1_norm_2 |   .4173302   .0845571     4.94   0.000     .2514909    .5831694
-         ln_p1_norm_2 |    .048451   .0139133     3.48   0.001     .0211632    .0757388
-         ln_p2_norm_2 |   .0803377   .0104491     7.69   0.000     .0598442    .1008311
-         ln_p3_norm_2 |   .1306346   .0022053    59.24   0.000     .1263095    .1349597
-         ln_z1_norm_2 |   .4196437   .0949126     4.42   0.000     .2334946    .6057929
-         ln_z2_norm_2 |   .0567855   .0105142     5.40   0.000     .0361643    .0774066
-         ln_z3_norm_2 |  -.0107654   .0049474    -2.18   0.030    -.0204685   -.0010622
-         ln_z4_norm_2 |  -.0036299   .0445044    -0.08   0.935     -.090915    .0836553
-         ln_z5_norm_2 |   .0033442    .031422     0.11   0.915    -.0582828    .0649713
-         ln_z6_norm_2 |  -.1004537   .0468134    -2.15   0.032    -.1922673   -.0086401
-ln_y1_norm_ln_p1_norm |   .0139635   .0143874     0.97   0.332    -.0142541    .0421812
-ln_y1_norm_ln_p2_norm |  -.1983144   .0200128    -9.91   0.000    -.2375648    -.159064
-ln_y1_norm_ln_p3_norm |   .0951041   .0068777    13.83   0.000     .0816151    .1085932
-ln_p1_norm_ln_p2_norm |   .0204384   .0113909     1.79   0.073    -.0019022    .0427789
-ln_p1_norm_ln_p3_norm |  -.0405931   .0038248   -10.61   0.000    -.0480946   -.0330915
-ln_p2_norm_ln_p3_norm |  -.0486966   .0030064   -16.20   0.000    -.0545929   -.0428003
-ln_y1_norm_ln_z1_norm |  -.2961691   .0813419    -3.64   0.000    -.4557024   -.1366358
-ln_y1_norm_ln_z2_norm |  -.1458907   .0273026    -5.34   0.000    -.1994385    -.092343
-ln_y1_norm_ln_z3_norm |   -.038537   .0246012    -1.57   0.117    -.0867865    .0097125
-ln_y1_norm_ln_z4_norm |   .1627143   .0541631     3.00   0.003     .0564859    .2689428
-ln_y1_norm_ln_z5_norm |  -.2096915   .0545287    -3.85   0.000    -.3166369   -.1027462
-ln_y1_norm_ln_z6_norm |  -.0937697   .0550963    -1.70   0.089    -.2018283    .0142889
-ln_p1_norm_ln_z1_norm |  -.0095699   .0143011    -0.67   0.503    -.0376183    .0184784
-ln_p2_norm_ln_z1_norm |   .2547623   .0204206    12.48   0.000     .2147121    .2948125
-ln_p3_norm_ln_z1_norm |   -.128426   .0069846   -18.39   0.000    -.1421248   -.1147273
-ln_p1_norm_ln_z2_norm |  -.0195939   .0048471    -4.04   0.000    -.0291003   -.0100874
-ln_p2_norm_ln_z2_norm |  -.0043538    .006677    -0.65   0.514    -.0174492    .0087416
-ln_p3_norm_ln_z2_norm |   .0149341   .0023188     6.44   0.000     .0103863    .0194818
-ln_p1_norm_ln_z3_norm |  -.0036673   .0030653    -1.20   0.232    -.0096791    .0023446
-ln_p2_norm_ln_z3_norm |   .0152826   .0043802     3.49   0.000     .0066918    .0238734
-ln_p3_norm_ln_z3_norm |  -.0061895   .0014557    -4.25   0.000    -.0090446   -.0033345
-ln_p1_norm_ln_z4_norm |   .0084907   .0111704     0.76   0.447    -.0134175    .0303989
-ln_p2_norm_ln_z4_norm |  -.0231966   .0160239    -1.45   0.148    -.0546237    .0082306
-ln_p3_norm_ln_z4_norm |    .008224   .0054053     1.52   0.128    -.0023771    .0188252
-ln_p1_norm_ln_z5_norm |  -.0324848   .0110522    -2.94   0.003    -.0541611   -.0108084
-ln_p2_norm_ln_z5_norm |   .0396899   .0161629     2.46   0.014     .0079902    .0713896
-ln_p3_norm_ln_z5_norm |  -.0078753   .0054016    -1.46   0.145    -.0184693    .0027188
-ln_p1_norm_ln_z6_norm |     .01094   .0094502     1.16   0.247    -.0075944    .0294743
-ln_p2_norm_ln_z6_norm |   -.001271   .0134891    -0.09   0.925    -.0277267    .0251848
-ln_p3_norm_ln_z6_norm |  -.0030365   .0045254    -0.67   0.502    -.0119119     .005839
-ln_z1_norm_ln_z2_norm |   .0220179   .0288083     0.76   0.445     -.034483    .0785187
-ln_z1_norm_ln_z3_norm |   .0535254   .0266399     2.01   0.045     .0012775    .1057734
-ln_z1_norm_ln_z4_norm |  -.2499349   .0488336    -5.12   0.000    -.3457107   -.1541591
-ln_z1_norm_ln_z5_norm |   .0811483   .0561555     1.45   0.149    -.0289878    .1912843
-ln_z1_norm_ln_z6_norm |   .1811188   .0544432     3.33   0.001     .0743411    .2878966
-ln_z2_norm_ln_z3_norm |  -.0121803   .0096664    -1.26   0.208    -.0311388    .0067782
-ln_z2_norm_ln_z4_norm |   .0381344   .0184005     2.07   0.038     .0020461    .0742227
-ln_z2_norm_ln_z5_norm |   .1149785   .0156955     7.33   0.000     .0841954    .1457616
-ln_z2_norm_ln_z6_norm |  -.0326241   .0171403    -1.90   0.057    -.0662408    .0009926
-ln_z3_norm_ln_z4_norm |   .0319323   .0124926     2.56   0.011     .0074309    .0564337
-ln_z3_norm_ln_z5_norm |   .0139319    .011142     1.25   0.211    -.0079206    .0357844
-ln_z3_norm_ln_z6_norm |  -.0009378   .0149735    -0.06   0.950    -.0303047    .0284292
-ln_z4_norm_ln_z5_norm |  -.0124714   .0246031    -0.51   0.612    -.0607247    .0357819
-ln_z4_norm_ln_z6_norm |  -.0421341   .0443126    -0.95   0.342     -.129043    .0447748
-ln_z5_norm_ln_z6_norm |  -.0622236   .0367515    -1.69   0.091    -.1343032     .009856
-       dummy_tar_gt_0 |  -.0551179    .014559    -3.79   0.000    -.0836721   -.0265638
-      dummy_tar_gt_60 |  -.0210458     .01408    -1.49   0.135    -.0486605    .0065689
-                d_sup |  -.0320567    .012368    -2.59   0.010    -.0563137   -.0077997
-                d_sub |   .0158645   .0148952     1.07   0.287     -.013349     .045078
-        region_sierra |  -.0060086   .0165652    -0.36   0.717    -.0384974    .0264801
-         region_selva |   .0394438   .0135946     2.90   0.004     .0127812    .0661064
-                    t |  -.0023099   .0044141    -0.52   0.601    -.0109671    .0063472
-                   t2 |   .0003336    .000833     0.40   0.689    -.0013002    .0019673
-         ln_y1_norm_t |    .001433   .0042968     0.33   0.739    -.0069941    .0098602
-         ln_p1_norm_t |   .0003337   .0012652     0.26   0.792    -.0021477    .0028151
-         ln_p2_norm_t |  -.0028016   .0017743    -1.58   0.115    -.0062815    .0006782
-         ln_p3_norm_t |   .0015229   .0006023     2.53   0.012     .0003415    .0027042
-         ln_z1_norm_t |  -.0031022   .0044982    -0.69   0.491    -.0119245      .00572
-         ln_z2_norm_t |   .0025463    .001494     1.70   0.088    -.0003839    .0054766
-                _cons |   3.989993   .0210419   189.62   0.000     3.948724    4.031262
-----------------------+----------------------------------------------------------------
-S1                    |
-           ln_p1_norm |    .048451   .0139133     3.48   0.001     .0211632    .0757388
-           ln_p2_norm |   .0204384   .0113909     1.79   0.073    -.0019022    .0427789
-           ln_p3_norm |  -.0405931   .0038248   -10.61   0.000    -.0480946   -.0330915
-           ln_y1_norm |   .0139635   .0143874     0.97   0.332    -.0142541    .0421812
-                    t |   .0003337   .0012652     0.26   0.792    -.0021477    .0028151
-           ln_z1_norm |  -.0095699   .0143011    -0.67   0.503    -.0376183    .0184784
-           ln_z2_norm |  -.0195939   .0048471    -4.04   0.000    -.0291003   -.0100874
-           ln_z3_norm |  -.0036673   .0030653    -1.20   0.232    -.0096791    .0023446
-           ln_z4_norm |   .0084907   .0111704     0.76   0.447    -.0134175    .0303989
-           ln_z5_norm |  -.0324848   .0110522    -2.94   0.003    -.0541611   -.0108084
-           ln_z6_norm |     .01094   .0094502     1.16   0.247    -.0075944    .0294743
-                _cons |   .3098486   .0045599    67.95   0.000     .3009054    .3187919
-----------------------+----------------------------------------------------------------
-S2                    |
-           ln_p1_norm |   .0204384   .0113909     1.79   0.073    -.0019022    .0427789
-           ln_p2_norm |   .0803377   .0104491     7.69   0.000     .0598442    .1008311
-           ln_p3_norm |  -.0486966   .0030064   -16.20   0.000    -.0545929   -.0428003
-           ln_y1_norm |  -.1983144   .0200128    -9.91   0.000    -.2375648    -.159064
-                    t |  -.0028016   .0017743    -1.58   0.115    -.0062815    .0006782
-           ln_z1_norm |   .2547623   .0204206    12.48   0.000     .2147121    .2948125
-           ln_z2_norm |  -.0043538    .006677    -0.65   0.514    -.0174492    .0087416
-           ln_z3_norm |   .0152826   .0043802     3.49   0.000     .0066918    .0238734
-           ln_z4_norm |  -.0231966   .0160239    -1.45   0.148    -.0546237    .0082306
-           ln_z5_norm |   .0396899   .0161629     2.46   0.014     .0079902    .0713896
-           ln_z6_norm |   -.001271   .0134891    -0.09   0.925    -.0277267    .0251848
-                _cons |   .3383015   .0067129    50.40   0.000     .3251358    .3514673
-----------------------+----------------------------------------------------------------
-S3                    |
-           ln_p1_norm |  -.0405931   .0038248   -10.61   0.000    -.0480946   -.0330915
-           ln_p2_norm |  -.0486966   .0030064   -16.20   0.000    -.0545929   -.0428003
-           ln_p3_norm |   .1306346   .0022053    59.24   0.000     .1263095    .1349597
-           ln_y1_norm |   .0951041   .0068777    13.83   0.000     .0816151    .1085932
-                    t |   .0015229   .0006023     2.53   0.012     .0003415    .0027042
-           ln_z1_norm |   -.128426   .0069846   -18.39   0.000    -.1421248   -.1147273
-           ln_z2_norm |   .0149341   .0023188     6.44   0.000     .0103863    .0194818
-           ln_z3_norm |  -.0061895   .0014557    -4.25   0.000    -.0090446   -.0033345
-           ln_z4_norm |    .008224   .0054053     1.52   0.128    -.0023771    .0188252
-           ln_z5_norm |  -.0078753   .0054016    -1.46   0.145    -.0184693    .0027188
-           ln_z6_norm |  -.0030365   .0045254    -0.67   0.502    -.0119119     .005839
-                _cons |   .1836804   .0022173    82.84   0.000     .1793317    .1880291
----------------------------------------------------------------------------------------
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
-(484 real changes made)
+. restore
 
-Iteration 1:   tolerance =   .2140696
-Iteration 2:   tolerance =    .158245
-Iteration 3:   tolerance =   .1171386
-Iteration 4:   tolerance =  .06909799
-Iteration 5:   tolerance =  .04010643
-Iteration 6:   tolerance =  .02402614
-Iteration 7:   tolerance =  .01463897
-Iteration 8:   tolerance =  .00900557
-Iteration 9:   tolerance =  .00557155
-Iteration 10:   tolerance =  .00345886
-Iteration 11:   tolerance =  .00215184
-Iteration 12:   tolerance =  .00134049
-Iteration 13:   tolerance =  .00083575
-Iteration 14:   tolerance =  .00052135
-Iteration 15:   tolerance =  .00032533
-Iteration 16:   tolerance =  .00020305
-Iteration 17:   tolerance =  .00012676
-Iteration 18:   tolerance =  .00007913
-Iteration 19:   tolerance =  .00004941
-Iteration 20:   tolerance =  .00003085
-Iteration 21:   tolerance =  .00001926
-Iteration 22:   tolerance =  .00001203
-Iteration 23:   tolerance =  7.510e-06
-Iteration 24:   tolerance =  4.689e-06
-Iteration 25:   tolerance =  2.928e-06
-Iteration 26:   tolerance =  1.828e-06
-Iteration 27:   tolerance =  1.142e-06
-Iteration 28:   tolerance =  7.129e-07
-
-Seemingly unrelated regression, iterated 
-------------------------------------------------------------------------------
-Equation             Obs   Params         RMSE  "R-squared"         F      P>F
-------------------------------------------------------------------------------
-ln_C_norm            484       79     .3139754      0.9534    2633.12   0.0000
-S1                   484       11     .0970862      0.2765      17.37   0.0000
-S2                   484       11     .1339308      0.1897      18.26   0.0000
-S3                   484       11      .058479      0.4977      51.58   0.0000
-------------------------------------------------------------------------------
-
- ( 1)  - [ln_C_norm]ln_p1_norm + [S1]_cons = 0
- ( 2)  - [ln_C_norm]ln_p1_norm_2 + [S1]ln_p1_norm = 0
- ( 3)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S1]ln_p2_norm = 0
- ( 4)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S1]ln_p3_norm = 0
- ( 5)  - [ln_C_norm]ln_y1_norm_ln_p1_norm + [S1]ln_y1_norm = 0
- ( 6)  - [ln_C_norm]ln_p1_norm_ln_z1_norm + [S1]ln_z1_norm = 0
- ( 7)  - [ln_C_norm]ln_p1_norm_ln_z2_norm + [S1]ln_z2_norm = 0
- ( 8)  - [ln_C_norm]ln_p1_norm_ln_z3_norm + [S1]ln_z3_norm = 0
- ( 9)  - [ln_C_norm]ln_p1_norm_ln_z4_norm + [S1]ln_z4_norm = 0
- (10)  - [ln_C_norm]ln_p1_norm_ln_z5_norm + [S1]ln_z5_norm = 0
- (11)  - [ln_C_norm]ln_p1_norm_ln_z6_norm + [S1]ln_z6_norm = 0
- (12)  - [ln_C_norm]ln_p1_norm_t + [S1]t = 0
- (13)  - [ln_C_norm]ln_p2_norm + [S2]_cons = 0
- (14)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S2]ln_p1_norm = 0
- (15)  - [ln_C_norm]ln_p2_norm_2 + [S2]ln_p2_norm = 0
- (16)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S2]ln_p3_norm = 0
- (17)  - [ln_C_norm]ln_y1_norm_ln_p2_norm + [S2]ln_y1_norm = 0
- (18)  - [ln_C_norm]ln_p2_norm_ln_z1_norm + [S2]ln_z1_norm = 0
- (19)  - [ln_C_norm]ln_p2_norm_ln_z2_norm + [S2]ln_z2_norm = 0
- (20)  - [ln_C_norm]ln_p2_norm_ln_z3_norm + [S2]ln_z3_norm = 0
- (21)  - [ln_C_norm]ln_p2_norm_ln_z4_norm + [S2]ln_z4_norm = 0
- (22)  - [ln_C_norm]ln_p2_norm_ln_z5_norm + [S2]ln_z5_norm = 0
- (23)  - [ln_C_norm]ln_p2_norm_ln_z6_norm + [S2]ln_z6_norm = 0
- (24)  - [ln_C_norm]ln_p2_norm_t + [S2]t = 0
- (25)  - [ln_C_norm]ln_p3_norm + [S3]_cons = 0
- (26)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S3]ln_p1_norm = 0
- (27)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S3]ln_p2_norm = 0
- (28)  - [ln_C_norm]ln_p3_norm_2 + [S3]ln_p3_norm = 0
- (29)  - [ln_C_norm]ln_y1_norm_ln_p3_norm + [S3]ln_y1_norm = 0
- (30)  - [ln_C_norm]ln_p3_norm_ln_z1_norm + [S3]ln_z1_norm = 0
- (31)  - [ln_C_norm]ln_p3_norm_ln_z2_norm + [S3]ln_z2_norm = 0
- (32)  - [ln_C_norm]ln_p3_norm_ln_z3_norm + [S3]ln_z3_norm = 0
- (33)  - [ln_C_norm]ln_p3_norm_ln_z4_norm + [S3]ln_z4_norm = 0
- (34)  - [ln_C_norm]ln_p3_norm_ln_z5_norm + [S3]ln_z5_norm = 0
- (35)  - [ln_C_norm]ln_p3_norm_ln_z6_norm + [S3]ln_z6_norm = 0
- (36)  - [ln_C_norm]ln_p3_norm_t + [S3]t = 0
----------------------------------------------------------------------------------------
-                      | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
-----------------------+----------------------------------------------------------------
-ln_C_norm             |
-           ln_y1_norm |   .4584641   .0624656     7.34   0.000     .3359522     .580976
-           ln_p1_norm |   .3116414   .0050362    61.88   0.000     .3017641    .3215188
-           ln_p2_norm |   .3436367      .0067    51.29   0.000     .3304963    .3567771
-           ln_p3_norm |   .1804604   .0029978    60.20   0.000      .174581    .1863398
-           ln_z1_norm |   .7719397    .066611    11.59   0.000     .6412975    .9025818
-           ln_z2_norm |  -.0617153   .0232874    -2.65   0.008    -.1073881   -.0160425
-           ln_z3_norm |   .1118054   .0334905     3.34   0.001     .0461215    .1774894
-           ln_z4_norm |  -.0935801   .0618362    -1.51   0.130    -.2148575    .0276973
-           ln_z5_norm |  -.1476753   .0612077    -2.41   0.016    -.2677201   -.0276305
-           ln_z6_norm |  -.0801837   .0528429    -1.52   0.129    -.1838228    .0234554
-         ln_y1_norm_2 |  -.4642926   .1947062    -2.38   0.017    -.8461637   -.0824215
-         ln_p1_norm_2 |   .0697792   .0139188     5.01   0.000     .0424806    .0970778
-         ln_p2_norm_2 |   .0828834   .0121064     6.85   0.000     .0591396    .1066273
-         ln_p3_norm_2 |   .0874384   .0049269    17.75   0.000     .0777753    .0971014
-         ln_z1_norm_2 |   .0567364   .2182163     0.26   0.795    -.3712442    .4847171
-         ln_z2_norm_2 |  -.0057335   .0244599    -0.23   0.815     -.053706     .042239
-         ln_z3_norm_2 |  -.0094957   .0114332    -0.83   0.406    -.0319193     .012928
-         ln_z4_norm_2 |  -.0732297   .1032121    -0.71   0.478    -.2756563     .129197
-         ln_z5_norm_2 |  -.1637821   .0714692    -2.29   0.022    -.3039524   -.0236118
-         ln_z6_norm_2 |  -.1371658    .108008    -1.27   0.204    -.3489985    .0746669
-ln_y1_norm_ln_p1_norm |    .023452   .0164478     1.43   0.154    -.0088066    .0557106
-ln_y1_norm_ln_p2_norm |  -.1704301   .0212349    -8.03   0.000    -.2120773   -.1287828
-ln_y1_norm_ln_p3_norm |   .0749701   .0098616     7.60   0.000     .0556288    .0943114
-ln_p1_norm_ln_p2_norm |    -.02536   .0108406    -2.34   0.019    -.0466213   -.0040988
-ln_p1_norm_ln_p3_norm |  -.0356073   .0061109    -5.83   0.000    -.0475924   -.0236222
-ln_p2_norm_ln_p3_norm |  -.0249463   .0058511    -4.26   0.000    -.0364219   -.0134706
-ln_y1_norm_ln_z1_norm |   .2970742   .1873097     1.59   0.113    -.0702904    .6644387
-ln_y1_norm_ln_z2_norm |   .0847105   .0622445     1.36   0.174    -.0373676    .2067887
-ln_y1_norm_ln_z3_norm |  -.0168474   .0573073    -0.29   0.769    -.1292424    .0955477
-ln_y1_norm_ln_z4_norm |   .3267639   .1236078     2.64   0.008     .0843358    .5691921
-ln_y1_norm_ln_z5_norm |  -.0025895   .1262244    -0.02   0.984    -.2501493    .2449704
-ln_y1_norm_ln_z6_norm |  -.3152055   .1262235    -2.50   0.013    -.5627636   -.0676473
-ln_p1_norm_ln_z1_norm |  -.0331345   .0164095    -2.02   0.044    -.0653178   -.0009511
-ln_p2_norm_ln_z1_norm |   .2366224   .0217199    10.89   0.000     .1940239    .2792209
-ln_p3_norm_ln_z1_norm |  -.1069869   .0100642   -10.63   0.000    -.1267255   -.0872483
-ln_p1_norm_ln_z2_norm |  -.0181831    .005559    -3.27   0.001    -.0290858   -.0072805
-ln_p2_norm_ln_z2_norm |  -.0144359   .0073335    -1.97   0.049    -.0288189    -.000053
-ln_p3_norm_ln_z2_norm |   .0197677   .0033181     5.96   0.000       .01326    .0262755
-ln_p1_norm_ln_z3_norm |  -.0046375   .0034128    -1.36   0.174    -.0113309    .0020559
-ln_p2_norm_ln_z3_norm |   .0137959   .0046472     2.97   0.003     .0046814    .0229104
-ln_p3_norm_ln_z3_norm |  -.0042482   .0020664    -2.06   0.040    -.0083009   -.0001956
-ln_p1_norm_ln_z4_norm |   .0147831   .0125001     1.18   0.237     -.009733    .0392992
-ln_p2_norm_ln_z4_norm |  -.0261916   .0168564    -1.55   0.120    -.0592516    .0068684
-ln_p3_norm_ln_z4_norm |   .0018615   .0075436     0.25   0.805    -.0129335    .0166565
-ln_p1_norm_ln_z5_norm |  -.0197669   .0121693    -1.62   0.104    -.0436341    .0041004
-ln_p2_norm_ln_z5_norm |   .0437169   .0166467     2.63   0.009     .0110682    .0763655
-ln_p3_norm_ln_z5_norm |  -.0192336   .0073115    -2.63   0.009    -.0335735   -.0048937
-ln_p1_norm_ln_z6_norm |   .0079436   .0106161     0.75   0.454    -.0128775    .0287646
-ln_p2_norm_ln_z6_norm |  -.0049397   .0143398    -0.34   0.731    -.0330639    .0231844
-ln_p3_norm_ln_z6_norm |  -.0102121   .0063558    -1.61   0.108    -.0226775    .0022532
-ln_z1_norm_ln_z2_norm |    -.15287   .0656122    -2.33   0.020    -.2815532   -.0241869
-ln_z1_norm_ln_z3_norm |    .125577   .0618845     2.03   0.043     .0042049    .2469491
-ln_z1_norm_ln_z4_norm |  -.4883544   .1098932    -4.44   0.000    -.7038844   -.2728244
-ln_z1_norm_ln_z5_norm |   .0098811   .1295966     0.08   0.939    -.2442925    .2640548
-ln_z1_norm_ln_z6_norm |   .2808101   .1250576     2.25   0.025     .0355386    .5260815
-ln_z2_norm_ln_z3_norm |   .0080644   .0224606     0.36   0.720    -.0359869    .0521157
-ln_z2_norm_ln_z4_norm |    .095751   .0426844     2.24   0.025     .0120354    .1794666
-ln_z2_norm_ln_z5_norm |   .0769491   .0362548     2.12   0.034     .0058437    .1480545
-ln_z2_norm_ln_z6_norm |   .0081233   .0399216     0.20   0.839    -.0701738    .0864203
-ln_z3_norm_ln_z4_norm |   .0120709   .0290398     0.42   0.678    -.0448838    .0690257
-ln_z3_norm_ln_z5_norm |  -.0042179   .0255389    -0.17   0.869    -.0543065    .0458708
-ln_z3_norm_ln_z6_norm |   .0978968   .0342174     2.86   0.004     .0307873    .1650062
-ln_z4_norm_ln_z5_norm |  -.0091186   .0549581    -0.17   0.868    -.1169061    .0986688
-ln_z4_norm_ln_z6_norm |  -.0444034    .102134    -0.43   0.664    -.2447157    .1559088
-ln_z5_norm_ln_z6_norm |   .1448497   .0846364     1.71   0.087     -.021145    .3108444
-       dummy_tar_gt_0 |   -.184261   .0337202    -5.46   0.000    -.2503955   -.1181266
-      dummy_tar_gt_60 |     .03888   .0324439     1.20   0.231    -.0247512    .1025112
-                d_sup |   .0037382   .0286413     0.13   0.896    -.0524351    .0599114
-                d_sub |  -.0185283   .0344397    -0.54   0.591    -.0860738    .0490172
-        region_sierra |   .0315272   .0377305     0.84   0.403    -.0424724    .1055268
-         region_selva |   .0408852   .0311255     1.31   0.189    -.0201604    .1019307
-                    t |  -.0026658   .0048966    -0.54   0.586    -.0122692    .0069377
-                   t2 |    .000148   .0019438     0.08   0.939    -.0036643    .0039602
-         ln_y1_norm_t |  -.0066764   .0098463    -0.68   0.498    -.0259876    .0126347
-         ln_p1_norm_t |   .0000186   .0014328     0.01   0.990    -.0027916    .0028288
-         ln_p2_norm_t |  -.0043447   .0019484    -2.23   0.026    -.0081661   -.0005234
-         ln_p3_norm_t |   .0031532   .0008648     3.65   0.000      .001457    .0048494
-         ln_z1_norm_t |    .004939   .0102567     0.48   0.630     -.015177    .0250551
-         ln_z2_norm_t |  -.0002282   .0034478    -0.07   0.947    -.0069902    .0065338
-                _cons |   4.152345   .0349833   118.70   0.000     4.083733    4.220957
-----------------------+----------------------------------------------------------------
-S1                    |
-           ln_p1_norm |   .0697792   .0139188     5.01   0.000     .0424806    .0970778
-           ln_p2_norm |    -.02536   .0108406    -2.34   0.019    -.0466213   -.0040988
-           ln_p3_norm |  -.0356073   .0061109    -5.83   0.000    -.0475924   -.0236222
-           ln_y1_norm |    .023452   .0164478     1.43   0.154    -.0088066    .0557106
-                    t |   .0000186   .0014328     0.01   0.990    -.0027916    .0028288
-           ln_z1_norm |  -.0331345   .0164095    -2.02   0.044    -.0653178   -.0009511
-           ln_z2_norm |  -.0181831    .005559    -3.27   0.001    -.0290858   -.0072805
-           ln_z3_norm |  -.0046375   .0034128    -1.36   0.174    -.0113309    .0020559
-           ln_z4_norm |   .0147831   .0125001     1.18   0.237     -.009733    .0392992
-           ln_z5_norm |  -.0197669   .0121693    -1.62   0.104    -.0436341    .0041004
-           ln_z6_norm |   .0079436   .0106161     0.75   0.454    -.0128775    .0287646
-                _cons |   .3116414   .0050362    61.88   0.000     .3017641    .3215188
-----------------------+----------------------------------------------------------------
-S2                    |
-           ln_p1_norm |    -.02536   .0108406    -2.34   0.019    -.0466213   -.0040988
-           ln_p2_norm |   .0828834   .0121064     6.85   0.000     .0591396    .1066273
-           ln_p3_norm |  -.0249463   .0058511    -4.26   0.000    -.0364219   -.0134706
-           ln_y1_norm |  -.1704301   .0212349    -8.03   0.000    -.2120773   -.1287828
-                    t |  -.0043447   .0019484    -2.23   0.026    -.0081661   -.0005234
-           ln_z1_norm |   .2366224   .0217199    10.89   0.000     .1940239    .2792209
-           ln_z2_norm |  -.0144359   .0073335    -1.97   0.049    -.0288189    -.000053
-           ln_z3_norm |   .0137959   .0046472     2.97   0.003     .0046814    .0229104
-           ln_z4_norm |  -.0261916   .0168564    -1.55   0.120    -.0592516    .0068684
-           ln_z5_norm |   .0437169   .0166467     2.63   0.009     .0110682    .0763655
-           ln_z6_norm |  -.0049397   .0143398    -0.34   0.731    -.0330639    .0231844
-                _cons |   .3436367      .0067    51.29   0.000     .3304963    .3567771
-----------------------+----------------------------------------------------------------
-S3                    |
-           ln_p1_norm |  -.0356073   .0061109    -5.83   0.000    -.0475924   -.0236222
-           ln_p2_norm |  -.0249463   .0058511    -4.26   0.000    -.0364219   -.0134706
-           ln_p3_norm |   .0874384   .0049269    17.75   0.000     .0777753    .0971014
-           ln_y1_norm |   .0749701   .0098616     7.60   0.000     .0556288    .0943114
-                    t |   .0031532   .0008648     3.65   0.000      .001457    .0048494
-           ln_z1_norm |  -.1069869   .0100642   -10.63   0.000    -.1267255   -.0872483
-           ln_z2_norm |   .0197677   .0033181     5.96   0.000       .01326    .0262755
-           ln_z3_norm |  -.0042482   .0020664    -2.06   0.040    -.0083009   -.0001956
-           ln_z4_norm |   .0018615   .0075436     0.25   0.805    -.0129335    .0166565
-           ln_z5_norm |  -.0192336   .0073115    -2.63   0.009    -.0335735   -.0048937
-           ln_z6_norm |  -.0102121   .0063558    -1.61   0.108    -.0226775    .0022532
-                _cons |   .1804604   .0029978    60.20   0.000      .174581    .1863398
----------------------------------------------------------------------------------------
-(results modelo_sur are active now)
-(0 observations deleted)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-(528 real changes made)
-
-Iteration 1:   tolerance =   .2554465
-Iteration 2:   tolerance =   .1881396
-Iteration 3:   tolerance =   .1046503
-Iteration 4:   tolerance =  .05444905
-Iteration 5:   tolerance =  .02961329
-Iteration 6:   tolerance =  .01650543
-Iteration 7:   tolerance =  .00932688
-Iteration 8:   tolerance =  .00531234
-Iteration 9:   tolerance =  .00303998
-Iteration 10:   tolerance =  .00174457
-Iteration 11:   tolerance =  .00100293
-Iteration 12:   tolerance =  .00057721
-Iteration 13:   tolerance =  .00033244
-Iteration 14:   tolerance =  .00019155
-Iteration 15:   tolerance =  .00011041
-Iteration 16:   tolerance =  .00006365
-Iteration 17:   tolerance =   .0000367
-Iteration 18:   tolerance =  .00002117
-Iteration 19:   tolerance =  .00001221
-Iteration 20:   tolerance =  7.040e-06
-Iteration 21:   tolerance =  4.060e-06
-Iteration 22:   tolerance =  2.342e-06
-Iteration 23:   tolerance =  1.351e-06
-Iteration 24:   tolerance =  7.792e-07
-
-Seemingly unrelated regression, iterated 
-------------------------------------------------------------------------------
-Equation             Obs   Params         RMSE  "R-squared"         F      P>F
-------------------------------------------------------------------------------
-ln_C_norm            528       79     .3209099      0.9600    2307.84   0.0000
-S1                   528       11     .1031806      0.1907      15.33   0.0000
-S2                   528       11     .1325676      0.2009      20.06   0.0000
-S3                   528       11      .067284      0.3145      20.91   0.0000
-------------------------------------------------------------------------------
-
- ( 1)  - [ln_C_norm]ln_p1_norm + [S1]_cons = 0
- ( 2)  - [ln_C_norm]ln_p1_norm_2 + [S1]ln_p1_norm = 0
- ( 3)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S1]ln_p2_norm = 0
- ( 4)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S1]ln_p3_norm = 0
- ( 5)  - [ln_C_norm]ln_y1_norm_ln_p1_norm + [S1]ln_y1_norm = 0
- ( 6)  - [ln_C_norm]ln_p1_norm_ln_z1_norm + [S1]ln_z1_norm = 0
- ( 7)  - [ln_C_norm]ln_p1_norm_ln_z2_norm + [S1]ln_z2_norm = 0
- ( 8)  - [ln_C_norm]ln_p1_norm_ln_z3_norm + [S1]ln_z3_norm = 0
- ( 9)  - [ln_C_norm]ln_p1_norm_ln_z4_norm + [S1]ln_z4_norm = 0
- (10)  - [ln_C_norm]ln_p1_norm_ln_z5_norm + [S1]ln_z5_norm = 0
- (11)  - [ln_C_norm]ln_p1_norm_ln_z6_norm + [S1]ln_z6_norm = 0
- (12)  - [ln_C_norm]ln_p1_norm_t + [S1]t = 0
- (13)  - [ln_C_norm]ln_p2_norm + [S2]_cons = 0
- (14)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S2]ln_p1_norm = 0
- (15)  - [ln_C_norm]ln_p2_norm_2 + [S2]ln_p2_norm = 0
- (16)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S2]ln_p3_norm = 0
- (17)  - [ln_C_norm]ln_y1_norm_ln_p2_norm + [S2]ln_y1_norm = 0
- (18)  - [ln_C_norm]ln_p2_norm_ln_z1_norm + [S2]ln_z1_norm = 0
- (19)  - [ln_C_norm]ln_p2_norm_ln_z2_norm + [S2]ln_z2_norm = 0
- (20)  - [ln_C_norm]ln_p2_norm_ln_z3_norm + [S2]ln_z3_norm = 0
- (21)  - [ln_C_norm]ln_p2_norm_ln_z4_norm + [S2]ln_z4_norm = 0
- (22)  - [ln_C_norm]ln_p2_norm_ln_z5_norm + [S2]ln_z5_norm = 0
- (23)  - [ln_C_norm]ln_p2_norm_ln_z6_norm + [S2]ln_z6_norm = 0
- (24)  - [ln_C_norm]ln_p2_norm_t + [S2]t = 0
- (25)  - [ln_C_norm]ln_p3_norm + [S3]_cons = 0
- (26)  - [ln_C_norm]ln_p1_norm_ln_p3_norm + [S3]ln_p1_norm = 0
- (27)  - [ln_C_norm]ln_p2_norm_ln_p3_norm + [S3]ln_p2_norm = 0
- (28)  - [ln_C_norm]ln_p3_norm_2 + [S3]ln_p3_norm = 0
- (29)  - [ln_C_norm]ln_y1_norm_ln_p3_norm + [S3]ln_y1_norm = 0
- (30)  - [ln_C_norm]ln_p3_norm_ln_z1_norm + [S3]ln_z1_norm = 0
- (31)  - [ln_C_norm]ln_p3_norm_ln_z2_norm + [S3]ln_z2_norm = 0
- (32)  - [ln_C_norm]ln_p3_norm_ln_z3_norm + [S3]ln_z3_norm = 0
- (33)  - [ln_C_norm]ln_p3_norm_ln_z4_norm + [S3]ln_z4_norm = 0
- (34)  - [ln_C_norm]ln_p3_norm_ln_z5_norm + [S3]ln_z5_norm = 0
- (35)  - [ln_C_norm]ln_p3_norm_ln_z6_norm + [S3]ln_z6_norm = 0
- (36)  - [ln_C_norm]ln_p3_norm_t + [S3]t = 0
----------------------------------------------------------------------------------------
-                      | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
-----------------------+----------------------------------------------------------------
-ln_C_norm             |
-           ln_y1_norm |   .2894248   .0616053     4.70   0.000     .1686073    .4102423
-           ln_p1_norm |   .3226921   .0048481    66.56   0.000     .3131842    .3321999
-           ln_p2_norm |   .3417345   .0061967    55.15   0.000     .3295818    .3538872
-           ln_p3_norm |   .1735675   .0032026    54.20   0.000     .1672868    .1798482
-           ln_z1_norm |   .9028532   .0658617    13.71   0.000     .7736883    1.032018
-           ln_z2_norm |   .0161738   .0232867     0.69   0.487    -.0294949    .0618425
-           ln_z3_norm |   .2300138   .0306665     7.50   0.000     .1698721    .2901555
-           ln_z4_norm |   -.114966   .0618833    -1.86   0.063    -.2363286    .0063966
-           ln_z5_norm |  -.2488656   .0596731    -4.17   0.000    -.3658938   -.1318374
-           ln_z6_norm |  -.0828634   .0520606    -1.59   0.112    -.1849622    .0192353
-         ln_y1_norm_2 |  -1.014957   .2026662    -5.01   0.000    -1.412417   -.6174977
-         ln_p1_norm_2 |  -.0099489   .0171315    -0.58   0.561    -.0435465    .0236486
-         ln_p2_norm_2 |   .1201497   .0137712     8.72   0.000     .0931423    .1471571
-         ln_p3_norm_2 |     .02209   .0172215     1.28   0.200    -.0116841     .055864
-         ln_z1_norm_2 |   .0115394   .2274629     0.05   0.960    -.4345502     .457629
-         ln_z2_norm_2 |  -.0072161   .0249365    -0.29   0.772    -.0561203    .0416882
-         ln_z3_norm_2 |  -.0076845   .0067495    -1.14   0.255    -.0209214    .0055523
-         ln_z4_norm_2 |  -.2827728   .1045816    -2.70   0.007    -.4878733   -.0776722
-         ln_z5_norm_2 |  -.3256396   .0692503    -4.70   0.000      -.46145   -.1898291
-         ln_z6_norm_2 |  -.1666817   .1078142    -1.55   0.122     -.378122    .0447585
-ln_y1_norm_ln_p1_norm |   .0625814   .0154807     4.04   0.000     .0322214    .0929415
-ln_y1_norm_ln_p2_norm |  -.1246827   .0197481    -6.31   0.000    -.1634117   -.0859536
-ln_y1_norm_ln_p3_norm |   .0184262   .0101663     1.81   0.070    -.0015115    .0383638
-ln_p1_norm_ln_p2_norm |  -.0409331    .010643    -3.85   0.000    -.0618057   -.0200606
-ln_p1_norm_ln_p3_norm |   .0265533   .0131672     2.02   0.044     .0007304    .0523762
-ln_p2_norm_ln_p3_norm |  -.0535651   .0091977    -5.82   0.000    -.0716032   -.0355271
-ln_y1_norm_ln_z1_norm |   .6152764   .1946652     3.16   0.002     .2335082    .9970446
-ln_y1_norm_ln_z2_norm |   .3106505   .0648685     4.79   0.000     .1834335    .4378675
-ln_y1_norm_ln_z3_norm |   -.089141   .0584522    -1.53   0.127    -.2037747    .0254928
-ln_y1_norm_ln_z4_norm |   .5122029   .1210889     4.23   0.000      .274729    .7496768
-ln_y1_norm_ln_z5_norm |   .0576744   .1277082     0.45   0.652    -.1927811    .3081298
-ln_y1_norm_ln_z6_norm |  -.4562378   .1273446    -3.58   0.000    -.7059801   -.2064954
-ln_p1_norm_ln_z1_norm |  -.0672003   .0157053    -4.28   0.000    -.0980009   -.0363998
-ln_p2_norm_ln_z1_norm |   .1905216   .0200778     9.49   0.000      .151146    .2298972
-ln_p3_norm_ln_z1_norm |  -.0543193   .0102964    -5.28   0.000     -.074512   -.0341266
-ln_p1_norm_ln_z2_norm |  -.0293902   .0055708    -5.28   0.000    -.0403154    -.018465
-ln_p2_norm_ln_z2_norm |  -.0205458    .006986    -2.94   0.003    -.0342463   -.0068452
-ln_p3_norm_ln_z2_norm |   .0304952   .0037202     8.20   0.000     .0231993     .037791
-ln_p1_norm_ln_z3_norm |   -.007633   .0031732    -2.41   0.016     -.013856   -.0014099
-ln_p2_norm_ln_z3_norm |   .0106554   .0040481     2.63   0.009     .0027165    .0185943
-ln_p3_norm_ln_z3_norm |   .0017308   .0020922     0.83   0.408    -.0023724    .0058339
-ln_p1_norm_ln_z4_norm |   .0307938   .0121676     2.53   0.011     .0069312    .0546563
-ln_p2_norm_ln_z4_norm |  -.0126293   .0153195    -0.82   0.410    -.0426731    .0174146
-ln_p3_norm_ln_z4_norm |   -.026748     .00809    -3.31   0.001    -.0426138   -.0108822
-ln_p1_norm_ln_z5_norm |    -.02558    .012281    -2.08   0.037    -.0496649   -.0014952
-ln_p2_norm_ln_z5_norm |   .0501695   .0156358     3.21   0.001     .0195053    .0808338
-ln_p3_norm_ln_z5_norm |  -.0241069   .0080519    -2.99   0.003    -.0398978    -.008316
-ln_p1_norm_ln_z6_norm |   .0095586    .010726     0.89   0.373    -.0114768    .0305939
-ln_p2_norm_ln_z6_norm |  -.0224173    .013545    -1.66   0.098     -.048981    .0041464
-ln_p3_norm_ln_z6_norm |  -.0150928   .0072743    -2.07   0.038    -.0293589   -.0008267
-ln_z1_norm_ln_z2_norm |  -.3874142     .06816    -5.68   0.000    -.5210863    -.253742
-ln_z1_norm_ln_z3_norm |   .2079789   .0609306     3.41   0.001     .0884848    .3274731
-ln_z1_norm_ln_z4_norm |  -.5301648   .1079872    -4.91   0.000    -.7419443   -.3183853
-ln_z1_norm_ln_z5_norm |   .0650802   .1307098     0.50   0.619    -.1912618    .3214223
-ln_z1_norm_ln_z6_norm |   .4118424   .1278122     3.22   0.001     .1611831    .6625017
-ln_z2_norm_ln_z3_norm |   .0210044   .0222198     0.95   0.345     -.022572    .0645808
-ln_z2_norm_ln_z4_norm |  -.0232938   .0438081    -0.53   0.595    -.1092082    .0626205
-ln_z2_norm_ln_z5_norm |   .0126505   .0377752     0.33   0.738    -.0614324    .0867334
-ln_z2_norm_ln_z6_norm |  -.0016662   .0410642    -0.04   0.968    -.0821993     .078867
-ln_z3_norm_ln_z4_norm |   .0501323   .0209755     2.39   0.017     .0089961    .0912686
-ln_z3_norm_ln_z5_norm |  -.0013811   .0267266    -0.05   0.959    -.0537961    .0510338
-ln_z3_norm_ln_z6_norm |   .1507174   .0317743     4.74   0.000      .088403    .2130317
-ln_z4_norm_ln_z5_norm |  -.0445229   .0578878    -0.77   0.442    -.1580497    .0690039
-ln_z4_norm_ln_z6_norm |   .0056085   .1010957     0.06   0.956    -.1926558    .2038727
-ln_z5_norm_ln_z6_norm |   .2602022   .0852368     3.05   0.002     .0930398    .4273645
-       dummy_tar_gt_0 |  -.2126845   .0335116    -6.35   0.000    -.2784059   -.1469631
-      dummy_tar_gt_60 |   .1316582   .0320835     4.10   0.000     .0687376    .1945788
-                d_sup |   .0210067    .029624     0.71   0.478    -.0370905    .0791039
-                d_sub |   .0068774   .0357889     0.19   0.848    -.0633101    .0770648
-        region_sierra |   .1136882    .038632     2.94   0.003      .037925    .1894515
-         region_selva |   .1621741   .0326923     4.96   0.000     .0980595    .2262887
-                    t |  -.0111528   .0044151    -2.53   0.012    -.0198115   -.0024942
-                   t2 |   -.000241   .0017513    -0.14   0.891    -.0036756    .0031937
-         ln_y1_norm_t |  -.0093556   .0095943    -0.98   0.330    -.0281715    .0094602
-         ln_p1_norm_t |  -.0033324   .0014364    -2.32   0.020    -.0061494   -.0005153
-         ln_p2_norm_t |   -.000931   .0017566    -0.53   0.596     -.004376     .002514
-         ln_p3_norm_t |   .0030247   .0010442     2.90   0.004     .0009768    .0050726
-         ln_z1_norm_t |   .0075747   .0099666     0.76   0.447    -.0119713    .0271207
-         ln_z2_norm_t |  -.0020466   .0033568    -0.61   0.542    -.0086298    .0045365
-                _cons |   3.949856   .0364065   108.49   0.000     3.878457    4.021254
-----------------------+----------------------------------------------------------------
-S1                    |
-           ln_p1_norm |  -.0099489   .0171315    -0.58   0.561    -.0435465    .0236486
-           ln_p2_norm |  -.0409331    .010643    -3.85   0.000    -.0618057   -.0200606
-           ln_p3_norm |   .0265533   .0131672     2.02   0.044     .0007304    .0523762
-           ln_y1_norm |   .0625814   .0154807     4.04   0.000     .0322214    .0929415
-                    t |  -.0033324   .0014364    -2.32   0.020    -.0061494   -.0005153
-           ln_z1_norm |  -.0672003   .0157053    -4.28   0.000    -.0980009   -.0363998
-           ln_z2_norm |  -.0293902   .0055708    -5.28   0.000    -.0403154    -.018465
-           ln_z3_norm |   -.007633   .0031732    -2.41   0.016     -.013856   -.0014099
-           ln_z4_norm |   .0307938   .0121676     2.53   0.011     .0069312    .0546563
-           ln_z5_norm |    -.02558    .012281    -2.08   0.037    -.0496649   -.0014952
-           ln_z6_norm |   .0095586    .010726     0.89   0.373    -.0114768    .0305939
-                _cons |   .3226921   .0048481    66.56   0.000     .3131842    .3321999
-----------------------+----------------------------------------------------------------
-S2                    |
-           ln_p1_norm |  -.0409331    .010643    -3.85   0.000    -.0618057   -.0200606
-           ln_p2_norm |   .1201497   .0137712     8.72   0.000     .0931423    .1471571
-           ln_p3_norm |  -.0535651   .0091977    -5.82   0.000    -.0716032   -.0355271
-           ln_y1_norm |  -.1246827   .0197481    -6.31   0.000    -.1634117   -.0859536
-                    t |   -.000931   .0017566    -0.53   0.596     -.004376     .002514
-           ln_z1_norm |   .1905216   .0200778     9.49   0.000      .151146    .2298972
-           ln_z2_norm |  -.0205458    .006986    -2.94   0.003    -.0342463   -.0068452
-           ln_z3_norm |   .0106554   .0040481     2.63   0.009     .0027165    .0185943
-           ln_z4_norm |  -.0126293   .0153195    -0.82   0.410    -.0426731    .0174146
-           ln_z5_norm |   .0501695   .0156358     3.21   0.001     .0195053    .0808338
-           ln_z6_norm |  -.0224173    .013545    -1.66   0.098     -.048981    .0041464
-                _cons |   .3417345   .0061967    55.15   0.000     .3295818    .3538872
-----------------------+----------------------------------------------------------------
-S3                    |
-           ln_p1_norm |   .0265533   .0131672     2.02   0.044     .0007304    .0523762
-           ln_p2_norm |  -.0535651   .0091977    -5.82   0.000    -.0716032   -.0355271
-           ln_p3_norm |     .02209   .0172215     1.28   0.200    -.0116841     .055864
-           ln_y1_norm |   .0184262   .0101663     1.81   0.070    -.0015115    .0383638
-                    t |   .0030247   .0010442     2.90   0.004     .0009768    .0050726
-           ln_z1_norm |  -.0543193   .0102964    -5.28   0.000     -.074512   -.0341266
-           ln_z2_norm |   .0304952   .0037202     8.20   0.000     .0231993     .037791
-           ln_z3_norm |   .0017308   .0020922     0.83   0.408    -.0023724    .0058339
-           ln_z4_norm |   -.026748     .00809    -3.31   0.001    -.0426138   -.0108822
-           ln_z5_norm |  -.0241069   .0080519    -2.99   0.003    -.0398978    -.008316
-           ln_z6_norm |  -.0150928   .0072743    -2.07   0.038    -.0293589   -.0008267
-                _cons |   .1735675   .0032026    54.20   0.000     .1672868    .1798482
----------------------------------------------------------------------------------------
+. estimates restore modelo_sur
 (results modelo_sur are active now)
 
 . postclose `ph'
@@ -1234,33 +393,21 @@ S3                    |
 
 . list, noobs sepby(modelo)
 
-  +----------------------------------------------------------------------------------------------------------------+
-  |          modelo   indica~r     N   validas     mediana   clasif~s   econom~s   no_rec~o   deseco~s   pct_des~s |
-  |----------------------------------------------------------------------------------------------------------------|
-  |            base        EPD   528       527   2.5958763        527        522          5          0           0 |
-  |            base        ECD   528       528   .83714241        528         17        101        410   77.651515 |
-  |            base         ES   528       528   .88353938        528          6         71        451   85.416667 |
-  |----------------------------------------------------------------------------------------------------------------|
-  |     sin_presion        EPD   528       528   2.4657953        528        514         14          0           0 |
-  |     sin_presion        ECD   528       528   .82225404        528         10         52        466   88.257576 |
-  |     sin_presion         ES   528       528   .87920917        528          1         46        481   91.098485 |
-  |----------------------------------------------------------------------------------------------------------------|
-  | facturado_aprox        EPD   528       528   2.3989747        528        514         14          0           0 |
-  | facturado_aprox        ECD   528       528   .82527569        528         14         97        417   78.977273 |
-  | facturado_aprox         ES   528       528   .88528418        528          4         77        447   84.659091 |
-  |----------------------------------------------------------------------------------------------------------------|
-  |     base_rezago        EPD   484       475   2.7470822        475        470          5          0           0 |
-  |     base_rezago        ECD   484       484   .83378575        484         18         99        367   75.826446 |
-  |     base_rezago         ES   484       484   .87660809        484          6         65        413   85.330579 |
-  |----------------------------------------------------------------------------------------------------------------|
-  |          rezago        EPD   484       454   2.1270755        454        386         68          0           0 |
-  |          rezago        ECD   484       483   .80823957        483         11        109        363    75.15528 |
-  |          rezago         ES   484       476    .8606993        476         14        106        356   74.789916 |
-  |----------------------------------------------------------------------------------------------------------------|
-  | region_anio_loo        EPD   528       395   2.1024282        395        292         94          9    2.278481 |
-  | region_anio_loo        ECD   528       518   .83604117        518         59        117        342   66.023166 |
-  | region_anio_loo         ES   528       518   .84183387        518         21        102        395   76.254826 |
-  +----------------------------------------------------------------------------------------------------------------+
+  +------------------------------------------------------------------------------------------------------------+
+  |      modelo   indica~r     N   validas     mediana   clasif~s   econom~s   no_rec~o   deseco~s   pct_des~s |
+  |------------------------------------------------------------------------------------------------------------|
+  |        base        EPD   468       318   1.9925652        318        220         84         14   4.4025157 |
+  |        base        ECD   468       459   .87249478        459         61        153        245   53.376906 |
+  |        base         ES   468       458   .90223969        458         20        160        278    60.69869 |
+  |------------------------------------------------------------------------------------------------------------|
+  | sin_presion        EPD   468       332   2.4094108        332        241         68         23   6.9277108 |
+  | sin_presion        ECD   468       467   .90726366        467         50        188        229   49.036403 |
+  | sin_presion         ES   468       458   .91597013        458         26        146        286   62.445415 |
+  |------------------------------------------------------------------------------------------------------------|
+  | sin_sedapal        EPD   456       287   2.3149367        287        202         71         14   4.8780488 |
+  | sin_sedapal        ECD   456       455   .87700076        455         68        154        233   51.208791 |
+  | sin_sedapal         ES   456       446   .90553645        446         26        179        241   54.035874 |
+  +------------------------------------------------------------------------------------------------------------+
 
 . capture noisily export excel using "`workbook'", sheet("sensibilidad") firstrow(variables) sheetreplace
 file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/robustez_desagregado.xlsx saved

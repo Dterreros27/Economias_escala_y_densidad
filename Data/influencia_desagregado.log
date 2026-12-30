@@ -1,58 +1,53 @@
 
 . capture noisily ee_inf_run "`repo'"
 (results modelo_sur are active now)
-(484 observations deleted)
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_00000d.tmp not found)
-file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_00000d.tmp saved as .dta format
+(429 observations deleted)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000f.tmp not found)
+file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000f.tmp saved as .dta format
 (results modelo_sur are active now)
-1 2 3 4 5 6 7 10 11 12 13 14 15 16 17 18 19 20 21 22 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 42 43 44 45 46 50 51
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_00000b.tmp not found)
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_00000c.tmp not found)
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_1a20_00000a.tmp not found)
-Influencia: 1/44 (se excluye EP 1)
-Influencia: 2/44 (se excluye EP 2)
-Influencia: 3/44 (se excluye EP 3)
-Influencia: 4/44 (se excluye EP 4)
-Influencia: 5/44 (se excluye EP 5)
-Influencia: 6/44 (se excluye EP 6)
-Influencia: 7/44 (se excluye EP 7)
-Influencia: 8/44 (se excluye EP 10)
-Influencia: 9/44 (se excluye EP 11)
-Influencia: 10/44 (se excluye EP 12)
-Influencia: 11/44 (se excluye EP 13)
-Influencia: 12/44 (se excluye EP 14)
-Influencia: 13/44 (se excluye EP 15)
-Influencia: 14/44 (se excluye EP 16)
-Influencia: 15/44 (se excluye EP 17)
-Influencia: 16/44 (se excluye EP 18)
-Influencia: 17/44 (se excluye EP 19)
-Influencia: 18/44 (se excluye EP 20)
-Influencia: 19/44 (se excluye EP 21)
-Influencia: 20/44 (se excluye EP 22)
-Influencia: 21/44 (se excluye EP 24)
-Influencia: 22/44 (se excluye EP 25)
-Influencia: 23/44 (se excluye EP 26)
-Influencia: 24/44 (se excluye EP 27)
-Influencia: 25/44 (se excluye EP 28)
-Influencia: 26/44 (se excluye EP 29)
-Influencia: 27/44 (se excluye EP 30)
-Influencia: 28/44 (se excluye EP 31)
-Influencia: 29/44 (se excluye EP 32)
-Influencia: 30/44 (se excluye EP 33)
-Influencia: 31/44 (se excluye EP 34)
-Influencia: 32/44 (se excluye EP 35)
-Influencia: 33/44 (se excluye EP 36)
-Influencia: 34/44 (se excluye EP 37)
-Influencia: 35/44 (se excluye EP 38)
-Influencia: 36/44 (se excluye EP 39)
-Influencia: 37/44 (se excluye EP 40)
-Influencia: 38/44 (se excluye EP 42)
-Influencia: 39/44 (se excluye EP 43)
-Influencia: 40/44 (se excluye EP 44)
-Influencia: 41/44 (se excluye EP 45)
-Influencia: 42/44 (se excluye EP 46)
-Influencia: 43/44 (se excluye EP 50)
-Influencia: 44/44 (se excluye EP 51)
+1 3 4 5 6 7 12 13 14 15 16 17 18 19 20 21 22 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 40 42 43 44 45 46 51
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000d.tmp not found)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000e.tmp not found)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_420_00000c.tmp not found)
+Influencia: 1/39 (se excluye EP 1)
+Influencia: 2/39 (se excluye EP 3)
+Influencia: 3/39 (se excluye EP 4)
+Influencia: 4/39 (se excluye EP 5)
+Influencia: 5/39 (se excluye EP 6)
+Influencia: 6/39 (se excluye EP 7)
+Influencia: 7/39 (se excluye EP 12)
+Influencia: 8/39 (se excluye EP 13)
+Influencia: 9/39 (se excluye EP 14)
+Influencia: 10/39 (se excluye EP 15)
+Influencia: 11/39 (se excluye EP 16)
+Influencia: 12/39 (se excluye EP 17)
+Influencia: 13/39 (se excluye EP 18)
+Influencia: 14/39 (se excluye EP 19)
+Influencia: 15/39 (se excluye EP 20)
+Influencia: 16/39 (se excluye EP 21)
+Influencia: 17/39 (se excluye EP 22)
+Influencia: 18/39 (se excluye EP 24)
+Influencia: 19/39 (se excluye EP 25)
+Influencia: 20/39 (se excluye EP 26)
+Influencia: 21/39 (se excluye EP 27)
+Influencia: 22/39 (se excluye EP 28)
+Influencia: 23/39 (se excluye EP 29)
+Influencia: 24/39 (se excluye EP 30)
+Influencia: 25/39 (se excluye EP 31)
+Influencia: 26/39 (se excluye EP 32)
+Influencia: 27/39 (se excluye EP 33)
+Influencia: 28/39 (se excluye EP 34)
+Influencia: 29/39 (se excluye EP 35)
+Influencia: 30/39 (se excluye EP 36)
+Influencia: 31/39 (se excluye EP 37)
+Influencia: 32/39 (se excluye EP 38)
+Influencia: 33/39 (se excluye EP 40)
+Influencia: 34/39 (se excluye EP 42)
+Influencia: 35/39 (se excluye EP 43)
+Influencia: 36/39 (se excluye EP 44)
+Influencia: 37/39 (se excluye EP 45)
+Influencia: 38/39 (se excluye EP 46)
+Influencia: 39/39 (se excluye EP 51)
 (results modelo_sur are active now)
 file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influencia_desagregado.xlsx saved
 (variable id was long, now double to accommodate using data's values)
@@ -60,11 +55,22 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influenci
     Result                      Number of obs
     -----------------------------------------
     Not matched                             0
-    Matched                               461  
+    Matched                               468  
     -----------------------------------------
 file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influencia_desagregado.xlsx saved
-(1 missing value generated)
-(1 missing value generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(15 missing values generated)
+(16 missing values generated)
+(16 missing values generated)
 (variable id was long, now double to accommodate using data's values)
 
     Result                      Number of obs
@@ -73,69 +79,63 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influenci
         from master                         1  
         from using                          0  
 
-    Matched                                44  
+    Matched                                39  
     -----------------------------------------
 (1 real change made)
-(1 missing value generated)
+(16 missing values generated)
 file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influencia_desagregado.xlsx saved
-Reestimaciones evaluadas: 44 de 44
+Reestimaciones evaluadas: 24 de 39
 
-  +-----------------------------------------------------------------------------------------------------------------------+
-  | id                          Siglas     med_epd    med_ecd     med_es   delta_med_es   pct_concav   rc_fit   rc_metric |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 50   EMSAPA YAULI LA OROYA  S.R.L.   3.1400426   .8479636   .8997216      .01618224     39.20454        0           0 |
-  | 51                  EPS RIOJA S.A.    3.052313   .8648362   .8967046      .01316518     41.66667        0           0 |
-  | 11                EPS SEDACAJ S.A.   2.4456259   .8626249   .8953561      .01181674     37.68939        0           0 |
-  | 27                    EPS ILO S.A.   2.5275849   .8238115    .873906     -.00963336     39.39394        0           0 |
-  | 38             EPS EMPSSAPAL  S.A.     2.19576   .8452809   .8740197     -.00951964     38.82576        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 26                         SEDAPAL   2.5261573   .8308181    .874496     -.00904334     40.90909        0           0 |
-  | 21               EMAPA - HVCA S.A.   2.7590938   .8366094   .8752623     -.00827706     39.20454        0           0 |
-  | 10                   EMAPISCO S.A.   2.5693533   .8439546   .8761228     -.00741661     38.06818        0           0 |
-  | 44           EPS EMSAP CHANKA S.A.   2.4896599   .8393707   .8908852       .0073458     38.63636        0           0 |
-  | 14               SEDACHIMBOTE S.A.   2.5366699   .8321245   .8771717     -.00636768     40.34091        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 40               EPS NOR PUNO S.A.   3.1620519   .8408415   .8893494      .00581002     34.84848        0           0 |
-  |  6                   EMSAPUNO S.A.   2.6202602   .8273814   .8787708     -.00476861     36.55303        0           0 |
-  | 46         EPS SEDAM HUANCAYO S.A.   2.4502382   .8261798    .879318     -.00422138     40.15152        0           0 |
-  | 36               EPS BARRANCA S.A.   2.4881786   .8337347   .8799179     -.00362152      40.7197        0           0 |
-  | 35                    EMAPAB S.A.    2.6025305   .8366027   .8867041      .00316471     38.44697        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 24                EMAPA HUARAL S.A   2.6135673   .8381001   .8865498      .00301039     40.34091        0           0 |
-  |  1                     EMUSAP S.A.   2.4887231   .8239321   .8805445     -.00299489     39.20454        0           0 |
-  | 15              SEDA AYACUCHO S.A.   2.5754005   .8287032   .8805711     -.00296825     38.25758        0           0 |
-  | 45                EPS MARAÑON S.A.   2.7861099   .8361504   .8809135     -.00262588     39.96212        0           0 |
-  | 13                  EMAPAVIGS S.A.   2.6881244    .831697   .8809814     -.00255793     40.15152        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 18                EPS SEMAPACH S.A   2.7029832   .8325082   .8812255     -.00231391     40.34091        0           0 |
-  | 31              EPS SEDACUSCO S.A.   2.5212825   .8391302   .8858237      .00228429     39.20454        0           0 |
-  |  3                   EMAPACOP S.A.   2.7199669   .8290914   .8815027     -.00203663     39.01515        0           0 |
-  | 32                  EPS GRAU S.A.    2.5448259   .8376295   .8855133      .00197393     39.20454        0           0 |
-  | 19                     EPSSSC S.A.   2.4221819   .8382065   .8854095      .00187016     38.06818        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 20              EPS MOYOBAMBA S.A.   2.5527381   .8315946   .8820677     -.00147164     39.58333        0           0 |
-  | 28                    SEDALIB S.A.   2.6075003    .836295    .884828      .00128865     39.77273        0           0 |
-  | 30                   SEDAPAR  S.A.   2.6892434   .8351266   .8823216     -.00121778     38.82576        0           0 |
-  | 12                  EPS TACNA S.A.   2.6741152   .8381483   .8847288      .00118941     39.39394        0           0 |
-  | 17                EPS EMAPAT S.A.    2.4975985   .8343922   .8825734     -.00096601     39.20454        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 33                 EPS CHAVIN S.A.    2.497603   .8323062   .8826153     -.00092411     38.63636        0           0 |
-  | 22               EPS MOQUEGUA S.A.   2.5545991   .8254855    .882639     -.00090039     39.20454        0           0 |
-  | 39       EPS SIERRA CENTRAL S.R.L.   2.6479904   .8405039   .8843526      .00081325     39.20454        0           0 |
-  |  5            EPS EMAPA CAÑETE S.A   2.7219686   .8472647   .8827368     -.00080258     39.39394        0           0 |
-  | 16           EMAPA SAN MARTÍN S.A.   2.5983161   .8378149    .884283      .00074363     38.44697        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 25    EPS AGUAS DE LIMA NORTE S.A.   2.5936913   .8367934   .8828195     -.00071985     38.82576        0           0 |
-  |  7                     EPSSMU S.A.   2.5779422    .837248   .8842069      .00066751     39.01515        0           0 |
-  |  2           EPS SEDA HUANUCO S.A.   2.5669058   .8405629   .8829576      -.0005818     39.96212        0           0 |
-  | 34                 EPS EMAQ S.R.L.   2.6389025   .8360514   .8839745      .00043511     38.63636        0           0 |
-  | 42      EPS MUNICIPAL MANTARO S.A.   2.4850908   .8120009   .8838862      .00034678     37.87879        0           0 |
-  |-----------------------------------------------------------------------------------------------------------------------|
-  | 43       EPS EMUSAP ABANCAY S.A.C.   2.5725094   .8375412   .8832046     -.00033474     38.44697        0           0 |
-  | 37                EPS EMAPICA S.A.   2.6676013   .8363412   .8837659       .0002265     36.36364        0           0 |
-  |  4             EPS SEDALORETO S.A.   2.5868711   .8366259   .8833405     -.00019884     39.77273        0           0 |
-  | 29                      EPSEL S.A.   2.5114511   .8393416   .8833755     -.00016385     39.01515        0           0 |
-  +-----------------------------------------------------------------------------------------------------------------------+
+  +----------------------------------------------------------------------------------------------------------------------+
+  | id                         Siglas     med_epd    med_ecd     med_es   delta_med_es   pct_concav   rc_fit   rc_metric |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 33                EPS CHAVIN S.A.   1.9958708   .8420799   .8709179     -.03132176     98.50427        0           0 |
+  | 51                 EPS RIOJA S.A.   2.4979538   .9372689   .9297358       .0274961      99.1453        0           0 |
+  |  4            EPS SEDALORETO S.A.   1.9570867   .8459088   .8761232     -.02611649     97.22222        0           0 |
+  | 36              EPS BARRANCA S.A.   2.1581849   .8681839   .8808892      -.0213505     98.07692        0           0 |
+  | 30                  SEDAPAR  S.A.   2.2790922   .8612574   .8831202      -.0191195     97.86325        0           0 |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 44          EPS EMSAP CHANKA S.A.   1.9286913   .8707595   .9197392      .01749951     98.50427        0           0 |
+  |  5           EPS EMAPA CAÑETE S.A    2.103704   .9153454   .8887078     -.01353186      98.2906        0           0 |
+  | 31             EPS SEDACUSCO S.A.   1.8260885    .886919   .9127108      .01047111     97.64957        0           0 |
+  | 46        EPS SEDAM HUANCAYO S.A.   1.9855534   .8756176   .9096078      .00736815     98.50427        0           0 |
+  |  1                    EMUSAP S.A.   2.0541317   .8681293   .8964909     -.00574875      98.2906        0           0 |
+  |----------------------------------------------------------------------------------------------------------------------|
+  |  3                  EMAPACOP S.A.   2.3140727   .8738495   .9074697      .00523001     97.00854        0           0 |
+  | 35                   EMAPAB S.A.    1.9759815   .8755704   .8973777     -.00486195     97.86325        0           0 |
+  |  7                    EPSSMU S.A.   2.1080668   .8524227   .8974839      -.0047558     98.07692        0           0 |
+  | 32                 EPS GRAU S.A.    2.0042654   .8766283   .9063251      .00408542     98.50427        0           0 |
+  | 40              EPS NOR PUNO S.A.   1.8760302    .869449   .8994969     -.00274283     97.86325        0           0 |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 34                EPS EMAQ S.R.L.    2.259972   .8694625   .8995104     -.00272924      96.5812        0           0 |
+  | 29                     EPSEL S.A.   1.9956172   .8948314   .9048697         .00263     98.50427        0           0 |
+  | 45               EPS MARAÑON S.A.   2.1682474   .8630649   .8996734     -.00256628     97.22222        0           0 |
+  |  6                  EMSAPUNO S.A.   2.0206228   .8704072   .9044578      .00221813     98.50427        0           0 |
+  | 37               EPS EMAPICA S.A.   1.9630204   .8648742   .9002312     -.00200844      98.2906        0           0 |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 42     EPS MUNICIPAL MANTARO S.A.   1.9205819   .8581077   .9035755      .00133586     97.86325        0           0 |
+  | 12                 EPS TACNA S.A.    2.178617   .8693205   .9028046      .00056487     98.07692        0           0 |
+  | 43      EPS EMUSAP ABANCAY S.A.C.   1.9580583   .8696216   .9017534     -.00048631      98.2906        0           0 |
+  | 38            EPS EMPSSAPAL  S.A.   1.7545299   .8880377   .9026161       .0003764     98.50427        0           0 |
+  | 13                 EMAPAVIGS S.A.           .          .          .              .            .        1           . |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 14              SEDACHIMBOTE S.A.           .          .          .              .            .        1           . |
+  | 15             SEDA AYACUCHO S.A.           .          .          .              .            .        1           . |
+  | 16          EMAPA SAN MARTÍN S.A.           .          .          .              .            .        1           . |
+  | 17               EPS EMAPAT S.A.            .          .          .              .            .        1           . |
+  | 18               EPS SEMAPACH S.A           .          .          .              .            .        1           . |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 19                    EPSSSC S.A.           .          .          .              .            .        1           . |
+  | 20             EPS MOYOBAMBA S.A.           .          .          .              .            .        1           . |
+  | 21              EMAPA - HVCA S.A.           .          .          .              .            .        1           . |
+  | 22              EPS MOQUEGUA S.A.           .          .          .              .            .        1           . |
+  | 24               EMAPA HUARAL S.A           .          .          .              .            .        1           . |
+  |----------------------------------------------------------------------------------------------------------------------|
+  | 25   EPS AGUAS DE LIMA NORTE S.A.           .          .          .              .            .        1           . |
+  | 26                        SEDAPAL           .          .          .              .            .        1           . |
+  | 27                   EPS ILO S.A.           .          .          .              .            .        1           . |
+  | 28                   SEDALIB S.A.           .          .          .              .            .        1           . |
+  +----------------------------------------------------------------------------------------------------------------------+
 file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influencia_escala.png saved as PNG format
 file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/influencia_economias.png saved as PNG format
 (results modelo_sur are active now)
