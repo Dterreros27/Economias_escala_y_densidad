@@ -86,7 +86,7 @@ save `ee_base'
 * Para cnf y agua_sub se conserva la interpolación interna del modelo
 * anterior, sin extrapolar extremos ni imputar partidas financieras de 2024.
 local revisadas reclamo cobertura cnf moro long_ra long_rs vf vp iop ///
-    importe tarifa conex conex_act cot co_adj rt vrar vtar cen cen_vf ///
+    importe tarifa conex conex_act cot rt vrar vtar cen cen_vf ///
     gpe gpe_vf presion cont tar afijo dep dep_am rotura atoro micro ///
     Labor Labor_p ptercero tercero agua_sub
 local primera 1
@@ -129,7 +129,7 @@ merge 1:1 codep year using `ee_excel', assert(match) nogenerate
 
 * Mantener las unidades del panel original: millones de soles y m³,
 * y conexiones en miles. Las otras series conservan su unidad de origen.
-foreach v in cot co_adj gpe tercero dep afijo vp {
+foreach v in cot gpe tercero dep afijo vp {
     recast double nuevo_`v'
     replace nuevo_`v' = nuevo_`v'/1000000
 }
@@ -141,7 +141,7 @@ foreach v of local revisadas {
     quietly count if missing(nuevo_`v') & year == 2024
     display as text "`v': observaciones sin dato nuevo en 2024 = " r(N)
     recast double `v'
-    if inlist("`v'", "co_adj", "gpe", "dep", "afijo") {
+    if inlist("`v'", "cot", "gpe", "dep", "afijo") {
         replace `v' = nuevo_`v'
     }
     else replace `v' = nuevo_`v' if !missing(nuevo_`v')
@@ -249,9 +249,9 @@ gen double ee_delta = dep/afijo if afijo>0 & !missing(afijo)
 gen double w2 = wacc + ee_delta
 label variable w2 "Precio del capital (tasa anual real)"
 
-* Resto: gasto operativo sin personal, depreciación ni provisiones.
-* co_adj ya excluye depreciación y provisiones: no restar dep otra vez.
-gen double gasto_resto_nom = co_adj-gpe
+* Resto: costos operativos totales menos gasto de personal y depreciación.
+* COT incluye depreciación y provisiones; la depreciación se asigna al capital.
+gen double gasto_resto_nom = cot-gpe-dep
 gen double w3 = ipm_rel/deflactor_ipc
 gen double x3 = gasto_resto_nom/ipm_rel
 label variable w3 "Precio del resto de insumos (IPM real, 2013=1)"
@@ -269,7 +269,7 @@ label variable S1 "Cuota del trabajo (proporción)"
 label variable S2 "Cuota del capital (proporción)"
 label variable S3 "Cuota del resto de insumos (proporción)"
 
-assert abs(cto-(co_adj+dep+wacc*afijo)/deflactor_ipc)<1e-8*max(1,abs(cto)) if !missing(cto,co_adj,dep,wacc,afijo)
+assert abs(cto-(cot+wacc*afijo)/deflactor_ipc)<1e-8*max(1,abs(cto)) if !missing(cto,cot,dep,wacc,afijo)
 assert abs(S1+S2+S3-1)<1e-8 if !missing(S1,S2,S3)
 count if ee_delta>1 & !missing(ee_delta)
 display as text "Registros con depreciación superior al valor neto de activos: " r(N)
@@ -431,7 +431,7 @@ restore
 preserve
 gen byte ee_exclusion_manual = inlist(codep, 8, 9, 47)
 gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
-keep id year Siglas cot co_adj gpe dep afijo ing wacc deflactor_ipc ipm_rel gasto_resto_nom w1 w2 w3 ///
+keep id year Siglas cot gpe dep afijo ing wacc deflactor_ipc ipm_rel gasto_resto_nom w1 w2 w3 ///
     S1 S2 S3 z1 z2 micro z3 z4 cnf z5 z6 agua_sub ///
     ee_interp_cnf ee_interp_agua_sub complete_obs datos_completos ///
     count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
@@ -1126,7 +1126,7 @@ do "`repo_root'/Resultados_adicionales.do" "`repo_root'"
 * Habilitar resultados del manuscrito solo una vez regeneradas tablas y figuras.
 tempname ee_mark
 file open `ee_mark' using "`repo_root'/Tablas/resultados_tres_insumos.tex", write text replace
-file write `ee_mark' "% Resultados generados por el SUR de tres insumos." _n
+file write `ee_mark' "% Resultados generados por el SUR de tres insumos basado en COT." _n
 file close `ee_mark' 
 
 * Auditoría y sensibilidad: no reemplazan tablas base del artículo.

@@ -72,7 +72,7 @@ sort cod year
 
 local vars_year ///
     cnf conex reclamo tercero agua_sub ptercero ///
-    vf vp importe vrar gpe presion micro cont co_adj
+    vf vp importe vrar gpe presion micro cont
 
 foreach v of local vars_year {
 

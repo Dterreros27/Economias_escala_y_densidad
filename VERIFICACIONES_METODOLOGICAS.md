@@ -28,3 +28,8 @@ Actualizar la inferencia, resumen y conclusiones solo después de revisar las nu
 - `Data/indices_precios_2013_2024.csv` contiene la serie de IPC y el IPM de referencia exportados por el paper de rentabilidad. `Data/ingreso_enaho_rentabilidad.csv` conserva el ingreso nominal mensual por empresa-año de sus auxiliares, sin modificar el WACC de la base de escala.
 - Ejecutar EE_desagregado.do desde la raíz del repositorio. Se mantiene el criterio de selección balanceada y las exclusiones manuales vigentes. Los costos financieros faltantes no se recuperan de versiones antiguas. Los resultados del modelo anterior permanecen en el historial; el marcador Tablas/resultados_tres_insumos.tex se crea solo después de exportar los resultados principales nuevos.
 - La regresión y los archivos de resultados requieren Stata; la interpretación de resultados del manuscrito deberá completarse después de reestimar. EE_agrupado.do corresponde a la especificación histórica y no debe emplearse para exportar los resultados del manuscrito actualizado.
+
+## Base de costos operativos totales
+
+- La especificación utiliza exclusivamente los COT observados; no se recuperan valores faltantes de la base histórica. Se deducen el gasto de personal y la depreciación para determinar el costo residual de los demás insumos. La suma de los tres costos es (COT + WACC real × activo fijo neto) / IPC. Las provisiones permanecen en el costo residual. Se requiere verificar la composición y el perímetro contable de las partidas de cada empresa.
+- Volver a ejecutar el dofile principal antes de interpretar los resultados. Se desactiva el marcador de la estimación previa hasta que se regeneren las tablas y figuras.
