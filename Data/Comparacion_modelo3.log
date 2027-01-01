@@ -1,0 +1,538 @@
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  ee_m3
+       log:  C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad/Data/Comparacion_modelo3.log
+  log type:  text
+ opened on:   1 Jan 2027, 09:25:29
+
+. 
+. * Contraste anidado de las 18 restricciones en el modelo completo.
+. local restr
+
+. forvalues i=3/6 {
+  2.     local restr `restr' ([ln_C_norm]ln_z`i'_norm_2=0)
+  3.     local restr `restr' ([ln_C_norm]ln_p1_norm_ln_z`i'_norm=0)
+  4.     local restr `restr' ([ln_C_norm]ln_p2_norm_ln_z`i'_norm=0)
+  5.     if `i'<6 {
+  6.         forvalues j=`=`i'+1'/6 {
+  7.             local restr `restr' ([ln_C_norm]ln_z`i'_norm_ln_z`j'_norm=0)
+  8.         }
+  9.     }
+ 10. }
+
+. display as text "Wald conjunto: 18 términos excluidos"
+Wald conjunto: 18 términos excluidos
+
+. test `restr'
+
+ ( 1)  [ln_C_norm]ln_z3_norm_2 = 0
+ ( 2)  [ln_C_norm]ln_p1_norm_ln_z3_norm = 0
+ ( 3)  [ln_C_norm]ln_p2_norm_ln_z3_norm = 0
+ ( 4)  [ln_C_norm]ln_z3_norm_ln_z4_norm = 0
+ ( 5)  [ln_C_norm]ln_z3_norm_ln_z5_norm = 0
+ ( 6)  [ln_C_norm]ln_z3_norm_ln_z6_norm = 0
+ ( 7)  [ln_C_norm]ln_z4_norm_2 = 0
+ ( 8)  [ln_C_norm]ln_p1_norm_ln_z4_norm = 0
+ ( 9)  [ln_C_norm]ln_p2_norm_ln_z4_norm = 0
+ (10)  [ln_C_norm]ln_z4_norm_ln_z5_norm = 0
+ (11)  [ln_C_norm]ln_z4_norm_ln_z6_norm = 0
+ (12)  [ln_C_norm]ln_z5_norm_2 = 0
+ (13)  [ln_C_norm]ln_p1_norm_ln_z5_norm = 0
+ (14)  [ln_C_norm]ln_p2_norm_ln_z5_norm = 0
+ (15)  [ln_C_norm]ln_z5_norm_ln_z6_norm = 0
+ (16)  [ln_C_norm]ln_z6_norm_2 = 0
+ (17)  [ln_C_norm]ln_p1_norm_ln_z6_norm = 0
+ (18)  [ln_C_norm]ln_p2_norm_ln_z6_norm = 0
+
+       F( 18,  1494) =    6.97
+            Prob > F =    0.0000
+
+. 
+. * Modelo 3: conservar todos los efectos lineales, la translog de las
+. * cinco dimensiones centrales, interacciones físicas x controles,
+. * seis dummies y siete términos de cambio tecnológico.
+. local cost ln_y1_norm ln_p1_norm ln_p2_norm ///
+>     ln_y1_norm_2 ln_p1_norm_2 ln_p2_norm_2 ///
+>     ln_y1_norm_ln_p1_norm ln_y1_norm_ln_p2_norm ln_p1_norm_ln_p2_norm
+
+. local shares ln_p1_norm ln_p2_norm ln_y1_norm t ln_z1_norm ln_z2_norm
+
+. forvalues i=1/6 {
+  2.     local cost `cost' ln_z`i'_norm ln_y1_norm_ln_z`i'_norm
+  3.     if `i'<=2 {
+  4.         local cost `cost' ln_z`i'_norm_2 ln_p1_norm_ln_z`i'_norm ln_p2_norm_ln_z`i'_norm
+  5.         forvalues j=`=`i'+1'/6 {
+  6.             local cost `cost' ln_z`i'_norm_ln_z`j'_norm
+  7.         }
+  8.     }
+  9. }
+
+. local cost `cost' dummy_tar_gt_0 dummy_tar_gt_60 d_sup d_sub region_sierra region_selva ///
+>     t t2 ln_y1_norm_t ln_p1_norm_t ln_p2_norm_t ln_z1_norm_t ln_z2_norm_t
+
+. local k : word count `cost'
+
+. assert `k'+1 == 50
+
+. display as text "Modelo 3: parámetros libres = " `k'+1
+Modelo 3: parámetros libres = 50
+
+. 
+. * Restricciones de consistencia entre ecuación de costos y cuotas.
+. * Usar índices libres para no sobrescribir restricciones del modelo base.
+. local ids
+
+. forvalues m=1/2 {
+  2.     foreach term in _cons ln_p1_norm ln_p2_norm ln_y1_norm t ln_z1_norm ln_z2_norm {
+  3.         if "`term'"=="_cons" local cp ln_p`m'_norm
+  4.         else if "`term'"=="ln_p`m'_norm" local cp ln_p`m'_norm_2
+  5.         else if inlist("`term'","ln_p1_norm","ln_p2_norm") local cp ln_p1_norm_ln_p2_norm
+  6.         else if "`term'"=="ln_y1_norm" local cp ln_y1_norm_ln_p`m'_norm
+  7.         else if "`term'"=="t" local cp ln_p`m'_norm_t
+  8.         else local cp ln_p`m'_norm_`term'
+  9.         constraint free
+ 10.         local c = r(free)
+ 11.         constraint `c' _b[S`m':`term'] = _b[ln_C_norm:`cp']
+ 12.         local ids `ids' `c'
+ 13.     }
+ 14. }
+
+. capture noisily sureg (ln_C_norm = `cost') (S1 = `shares') (S2 = `shares'), ///
+>     const(`ids') corr isure small dfk
+
+Iteration 1:   tolerance =   .1991673
+Iteration 2:   tolerance =   .1435313
+Iteration 3:   tolerance =  .07897559
+Iteration 4:   tolerance =  .04048794
+Iteration 5:   tolerance =  .02147933
+Iteration 6:   tolerance =   .0115923
+Iteration 7:   tolerance =  .00631138
+Iteration 8:   tolerance =  .00345173
+Iteration 9:   tolerance =  .00189215
+Iteration 10:   tolerance =  .00103845
+Iteration 11:   tolerance =  .00057025
+Iteration 12:   tolerance =  .00031323
+Iteration 13:   tolerance =  .00017207
+Iteration 14:   tolerance =  .00009453
+Iteration 15:   tolerance =  .00005194
+Iteration 16:   tolerance =  .00002853
+Iteration 17:   tolerance =  .00001567
+Iteration 18:   tolerance =  8.611e-06
+Iteration 19:   tolerance =  4.731e-06
+Iteration 20:   tolerance =  2.599e-06
+Iteration 21:   tolerance =  1.428e-06
+Iteration 22:   tolerance =  7.843e-07
+
+Seemingly unrelated regression, iterated 
+------------------------------------------------------------------------------
+Equation             Obs   Params         RMSE  "R-squared"         F      P>F
+------------------------------------------------------------------------------
+ln_C_norm            528       49     .3188503      0.9591    1257.32   0.0000
+S1                   528        6     .1032254      0.1822      29.57   0.0000
+S2                   528        6     .1332537      0.1848      31.99   0.0000
+------------------------------------------------------------------------------
+
+ ( 1)  - [ln_C_norm]ln_p1_norm + [S1]_cons = 0
+ ( 2)  - [ln_C_norm]ln_p1_norm_2 + [S1]ln_p1_norm = 0
+ ( 3)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S1]ln_p2_norm = 0
+ ( 4)  - [ln_C_norm]ln_y1_norm_ln_p1_norm + [S1]ln_y1_norm = 0
+ ( 5)  - [ln_C_norm]ln_p1_norm_t + [S1]t = 0
+ ( 6)  - [ln_C_norm]ln_p1_norm_ln_z1_norm + [S1]ln_z1_norm = 0
+ ( 7)  - [ln_C_norm]ln_p1_norm_ln_z2_norm + [S1]ln_z2_norm = 0
+ ( 8)  - [ln_C_norm]ln_p2_norm + [S2]_cons = 0
+ ( 9)  - [ln_C_norm]ln_p1_norm_ln_p2_norm + [S2]ln_p1_norm = 0
+ (10)  - [ln_C_norm]ln_p2_norm_2 + [S2]ln_p2_norm = 0
+ (11)  - [ln_C_norm]ln_y1_norm_ln_p2_norm + [S2]ln_y1_norm = 0
+ (12)  - [ln_C_norm]ln_p2_norm_t + [S2]t = 0
+ (13)  - [ln_C_norm]ln_p2_norm_ln_z1_norm + [S2]ln_z1_norm = 0
+ (14)  - [ln_C_norm]ln_p2_norm_ln_z2_norm + [S2]ln_z2_norm = 0
+---------------------------------------------------------------------------------------
+                      | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+ln_C_norm             |
+           ln_y1_norm |   .2348117   .0524182     4.48   0.000     .1319919    .3376314
+           ln_p1_norm |   .3219591   .0045998    69.99   0.000     .3129364    .3309818
+           ln_p2_norm |   .3417895    .005936    57.58   0.000     .3301459    .3534331
+         ln_y1_norm_2 |  -.7218666   .1722481    -4.19   0.000    -1.059736   -.3839975
+         ln_p1_norm_2 |  -.0491162   .0165271    -2.97   0.003    -.0815345   -.0166978
+         ln_p2_norm_2 |   .1121602   .0135446     8.28   0.000     .0855921    .1387282
+ln_y1_norm_ln_p1_norm |   .0514135   .0125951     4.08   0.000     .0267078    .0761191
+ln_y1_norm_ln_p2_norm |  -.0928112   .0161637    -5.74   0.000    -.1245168   -.0611057
+ln_p1_norm_ln_p2_norm |  -.0379587   .0105639    -3.59   0.000      -.05868   -.0172374
+           ln_z1_norm |   .9829169    .056268    17.47   0.000     .8725458    1.093288
+ln_y1_norm_ln_z1_norm |   .4752313   .1669124     2.85   0.004     .1478284    .8026342
+         ln_z1_norm_2 |    -.06738   .1975274    -0.34   0.733     -.454835    .3200751
+ln_p1_norm_ln_z1_norm |  -.0616332   .0134489    -4.58   0.000    -.0880135   -.0352528
+ln_p2_norm_ln_z1_norm |   .1732187   .0172644    10.03   0.000     .1393542    .2070833
+ln_z1_norm_ln_z2_norm |  -.2684383   .0624688    -4.30   0.000    -.3909724   -.1459041
+ln_z1_norm_ln_z3_norm |   .2106153   .0384906     5.47   0.000      .135115    .2861157
+ln_z1_norm_ln_z4_norm |  -.6074319   .0910457    -6.67   0.000    -.7860204   -.4288434
+ln_z1_norm_ln_z5_norm |   .3483719   .1043035     3.34   0.001     .1437778    .5529659
+ln_z1_norm_ln_z6_norm |   .2745582   .0958594     2.86   0.004     .0865275    .4625889
+           ln_z2_norm |  -.0210115   .0221023    -0.95   0.342    -.0643657    .0223426
+ln_y1_norm_ln_z2_norm |   .2332257   .0603541     3.86   0.000     .1148395    .3516118
+         ln_z2_norm_2 |  -.0376364   .0246161    -1.53   0.126    -.0859215    .0106487
+ln_p1_norm_ln_z2_norm |  -.0229336   .0052567    -4.36   0.000    -.0332447   -.0126225
+ln_p2_norm_ln_z2_norm |  -.0323308   .0067341    -4.80   0.000      -.04554   -.0191216
+ln_z2_norm_ln_z3_norm |  -.0092292   .0162985    -0.57   0.571    -.0411991    .0227407
+ln_z2_norm_ln_z4_norm |   .0615121   .0366097     1.68   0.093    -.0102987    .1333229
+ln_z2_norm_ln_z5_norm |   .0659171   .0292887     2.25   0.025     .0084664    .1233677
+ln_z2_norm_ln_z6_norm |  -.0197178    .035993    -0.55   0.584    -.0903189    .0508833
+           ln_z3_norm |   .1113831   .0211714     5.26   0.000     .0698548    .1529114
+ln_y1_norm_ln_z3_norm |   -.108667   .0284404    -3.82   0.000    -.1644535   -.0528805
+           ln_z4_norm |  -.0248896   .0366812    -0.68   0.498    -.0968407    .0470615
+ln_y1_norm_ln_z4_norm |   .4806562   .0959951     5.01   0.000     .2923592    .6689531
+           ln_z5_norm |  -.2407228   .0393456    -6.12   0.000    -.3179003   -.1635453
+ln_y1_norm_ln_z5_norm |  -.3176646   .0947151    -3.35   0.001    -.5034507   -.1318784
+           ln_z6_norm |  -.0437257   .0383449    -1.14   0.254    -.1189402    .0314888
+ln_y1_norm_ln_z6_norm |  -.2177705   .0921657    -2.36   0.018    -.3985559   -.0369851
+       dummy_tar_gt_0 |  -.1734397   .0326565    -5.31   0.000    -.2374962   -.1093832
+      dummy_tar_gt_60 |   .1262118   .0313572     4.02   0.000     .0647037    .1877198
+                d_sup |   .0343478   .0288154     1.19   0.233    -.0221744    .0908701
+                d_sub |  -.0047704   .0354177    -0.13   0.893    -.0742432    .0647025
+        region_sierra |   .0935913   .0366946     2.55   0.011     .0216139    .1655686
+         region_selva |  -.0899002   .0323676    -2.78   0.006    -.1533901   -.0264104
+                    t |  -.0091185   .0043387    -2.10   0.036     -.017629   -.0006081
+                   t2 |  -.0025534   .0017623    -1.45   0.148    -.0060101    .0009034
+         ln_y1_norm_t |  -.0031498   .0092211    -0.34   0.733    -.0212373    .0149376
+         ln_p1_norm_t |  -.0008404   .0013309    -0.63   0.528    -.0034511    .0017702
+         ln_p2_norm_t |  -.0066994   .0017126    -3.91   0.000    -.0100586   -.0033402
+         ln_z1_norm_t |  -.0054095   .0096519    -0.56   0.575     -.024342    .0135229
+         ln_z2_norm_t |    .003333   .0032954     1.01   0.312     -.003131     .009797
+                _cons |   2.594569   .0351438    73.83   0.000     2.525634    2.663504
+----------------------+----------------------------------------------------------------
+S1                    |
+           ln_p1_norm |  -.0491162   .0165271    -2.97   0.003    -.0815345   -.0166978
+           ln_p2_norm |  -.0379587   .0105639    -3.59   0.000      -.05868   -.0172374
+           ln_y1_norm |   .0514135   .0125951     4.08   0.000     .0267078    .0761191
+                    t |  -.0008404   .0013309    -0.63   0.528    -.0034511    .0017702
+           ln_z1_norm |  -.0616332   .0134489    -4.58   0.000    -.0880135   -.0352528
+           ln_z2_norm |  -.0229336   .0052567    -4.36   0.000    -.0332447   -.0126225
+                _cons |   .3219591   .0045998    69.99   0.000     .3129364    .3309818
+----------------------+----------------------------------------------------------------
+S2                    |
+           ln_p1_norm |  -.0379587   .0105639    -3.59   0.000      -.05868   -.0172374
+           ln_p2_norm |   .1121602   .0135446     8.28   0.000     .0855921    .1387282
+           ln_y1_norm |  -.0928112   .0161637    -5.74   0.000    -.1245168   -.0611057
+                    t |  -.0066994   .0017126    -3.91   0.000    -.0100586   -.0033402
+           ln_z1_norm |   .1732187   .0172644    10.03   0.000     .1393542    .2070833
+           ln_z2_norm |  -.0323308   .0067341    -4.80   0.000      -.04554   -.0191216
+                _cons |   .3417895    .005936    57.58   0.000     .3301459    .3534331
+---------------------------------------------------------------------------------------
+
+Correlation matrix of residuals:
+
+           ln_C_norm         S1         S2
+ln_C_norm     1.0000
+       S1    -0.7007     1.0000
+       S2     0.7489    -0.7676     1.0000
+
+Breusch–Pagan test of independence: chi2(3) =   866.461, Pr = 0.0000
+
+. local rc = _rc
+
+. if `rc' {
+.     foreach c of local ids {
+  2.         constraint drop `c'
+  3.     }
+.     estimates restore modelo_sur
+.     log close ee_m3
+.     exit `rc'
+. }
+
+. assert e(N)==`n'
+
+. assert e(sample)==1
+
+. capture estimates drop modelo_3
+
+. estimates store modelo_3
+
+. 
+. * Funciones Mata definidas fuera de los bucles de Stata.
+. * Las llamadas dentro del bucle se realizan con mata: en una sola línea.
+. capture mata: mata drop ee_m3_eig()
+
+. capture mata: mata drop ee_m3_ll()
+
+. mata:
+------------------------------------------------- mata (type end to exit) ---------------------------------------------------------------------------------------------
+: void ee_m3_eig(string scalar gname, string rowvector svars, string scalar outvar)
+> {
+>     real matrix G, S
+>     real colvector v, q
+>     real scalar i
+>     G=st_matrix(gname)
+>     S=st_data(.,svars)
+>     v=J(rows(S),1,.)
+>     for (i=1;i<=rows(S);i++) {
+>         q=S[i,.]'
+>         if (sum(q:>=.)==0) {
+>             v[i]=max(symeigenvalues(G+q*q'-diag(q)))
+>         }
+>     }
+>     st_store(.,outvar,v)
+> }
+
+: real scalar ee_m3_ll(string rowvector rvars)
+> {
+>     real matrix E
+>     real scalar N
+>     E=st_data(.,rvars)
+>     N=rows(E)
+>     return(-N/2*(3*(1+ln(2*3.141592653589793))+ln(det(quadcross(E,E)/N))))
+> }
+
+: end
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+. 
+. * Comparar los dos modelos con la misma muestra, sin cambiar las
+. * variables de trabajo. Indicadores evaluados solo con denominador positivo.
+. foreach model in modelo_sur modelo_3 {
+  2.     estimates restore `model'
+  3.     local npar = cond("`model'"=="modelo_sur",68,50)
+  4.     display as result "===== `model' ====="
+  5.     preserve
+  6.     tempvar py pc pa sy sc sa s1 s2 s3 eig mono_y mono_p conc conjunta cy er0 er1 er2 tc
+  7.     local eyexpr "_b[ln_C_norm:ln_y1_norm]+_b[ln_C_norm:ln_y1_norm_2]*ln_y1_norm+_b[ln_C_norm:ln_y1_norm_ln_p1_norm]*ln_p1_norm+_b[ln_C_norm:ln_y1_norm_ln_p2_norm
+> ]*ln_p2_norm+_b[ln_C_norm:ln_y1_norm_t]*t"
+  8.     forvalues i=1/6 {
+  9.         local eyexpr "`eyexpr'+_b[ln_C_norm:ln_y1_norm_ln_z`i'_norm]*ln_z`i'_norm"
+ 10.     }
+ 11.     forvalues i=1/2 {
+ 12.         local zexpr`i' "_b[ln_C_norm:ln_z`i'_norm]+_b[ln_C_norm:ln_z`i'_norm_2]*ln_z`i'_norm+_b[ln_C_norm:ln_y1_norm_ln_z`i'_norm]*ln_y1_norm+_b[ln_C_norm:ln_z`i'
+> _norm_t]*t"
+ 13.         forvalues m=1/2 {
+ 14.             local zexpr`i' "`zexpr`i''+_b[ln_C_norm:ln_p`m'_norm_ln_z`i'_norm]*ln_p`m'_norm"
+ 15.         }
+ 16.         forvalues j=1/6 {
+ 17.             if `j'!=`i' {
+ 18.                 local lo=min(`i',`j')
+ 19.                 local hi=max(`i',`j')
+ 20.                 local zexpr`i' "`zexpr`i''+_b[ln_C_norm:ln_z`lo'_norm_ln_z`hi'_norm]*ln_z`j'_norm"
+ 21.             }
+ 22.         }
+ 23.     }
+ 24.     quietly predictnl double `py' = (`eyexpr'), se(`sy')
+ 25.     quietly predictnl double `pc' = (`eyexpr')+(`zexpr1'), se(`sc')
+ 26.     quietly predictnl double `pa' = (`eyexpr')+(`zexpr1')+(`zexpr2'), se(`sa')
+ 27.     local crit = invnormal(.975)
+ 28.     if e(df_r)>0 & e(df_r)<. local crit=invttail(e(df_r),.025)
+ 29.     foreach ind in EPD ECD ES {
+ 30.         local d `py'
+ 31.         local se `sy'
+ 32.         if "`ind'"=="ECD" {
+ 33.             local d `pc'
+ 34.             local se `sc'
+ 35.         }
+ 36.         if "`ind'"=="ES" {
+ 37.             local d `pa'
+ 38.             local se `sa'
+ 39.         }
+ 40.         tempvar inv
+ 41.         quietly gen double `inv'=1/`d' if `d'>0 & `d'<.
+ 42.         quietly summarize `inv', detail
+ 43.         display as text "`ind': N=" r(N) " P10=" r(p10) " P50=" r(p50) " P90=" r(p90)
+ 44.         quietly count if `inv'<. & `se'>0 & `se'<.
+ 45.         local cls=r(N)
+ 46.         quietly count if `inv'<. & `se'>0 & `se'<. & `d'-`crit'*`se'>1
+ 47.         display as text "Deseconomías significativas: " r(N) " de " `cls' " (" %6.2f 100*r(N)/`cls' "%)"
+ 48.     }
+ 49. 
+.     * Participaciones estimadas y concavidad en precios.
+.     quietly predict double `s1', xb equation(S1)
+ 50.     quietly predict double `s2', xb equation(S2)
+ 51.     gen double `s3'=1-`s1'-`s2'
+ 52.     gen byte `mono_y'=(`py'>=0) if !missing(`py')
+ 53.     gen byte `mono_p'=(min(`s1',`s2',`s3')>=-1e-8) if !missing(`s1',`s2',`s3')
+ 54.     gen double `eig'=.
+ 55.     tempname G
+ 56.     matrix `G'=J(3,3,0)
+ 57.     matrix `G'[1,1]=_b[ln_C_norm:ln_p1_norm_2]
+ 58.     matrix `G'[2,2]=_b[ln_C_norm:ln_p2_norm_2]
+ 59.     matrix `G'[1,2]=_b[ln_C_norm:ln_p1_norm_ln_p2_norm]
+ 60.     matrix `G'[2,1]=`G'[1,2]
+ 61.     forvalues i=1/2 {
+ 62.         matrix `G'[`i',3]=-`G'[`i',1]-`G'[`i',2]
+ 63.         matrix `G'[3,`i']=`G'[`i',3]
+ 64.     }
+ 65.     matrix `G'[3,3]=-`G'[3,1]-`G'[3,2]
+ 66.     mata: ee_m3_eig("`G'",("`s1'","`s2'","`s3'"),"`eig'")
+ 67.     gen byte `conc'=(`eig'<=1e-8) if !missing(`eig')
+ 68.     gen byte `conjunta'=(`mono_y' & `mono_p' & `conc') if !missing(`mono_y',`mono_p',`conc')
+ 69.     foreach v in mono_y mono_p conc conjunta {
+ 70.         quietly summarize ``v'', meanonly
+ 71.         display as text "`v': " %6.2f 100*r(mean) "%"
+ 72.     }
+ 73. 
+.     * Criterios descriptivos de ajuste: log-verosimilitud gaussiana
+.     * evaluada en los coeficientes SUR con covarianza residual MLE.
+.     quietly predict double `cy', xb equation(ln_C_norm)
+ 74.     gen double `er0'=ln_C_norm-`cy'
+ 75.     gen double `er1'=S1-`s1'
+ 76.     gen double `er2'=S2-`s2'
+ 77.     tempname ll
+ 78.     mata: st_numscalar("`ll'",ee_m3_ll(("`er0'","`er1'","`er2'")))
+ 79.     display as text "LL gaussiana evaluada: " %12.4f scalar(`ll')
+ 80.     display as text "AIC: " %12.4f (-2*scalar(`ll')+2*(`npar'+6))
+ 81.     display as text "BIC: " %12.4f (-2*scalar(`ll')+ln(_N)*(`npar'+6))
+ 82. 
+.     * Cambio tecnológico: mismas pruebas y convención de signos.
+.     test ([ln_C_norm]t=0) ([ln_C_norm]t2=0)
+ 83.     test ([ln_C_norm]ln_p1_norm_t=0) ([ln_C_norm]ln_p2_norm_t=0)
+ 84.     test ([ln_C_norm]ln_y1_norm_t=0) ([ln_C_norm]ln_z1_norm_t=0) ([ln_C_norm]ln_z2_norm_t=0)
+ 85.     test ([ln_C_norm]t=0) ([ln_C_norm]t2=0) ([ln_C_norm]ln_p1_norm_t=0) ([ln_C_norm]ln_p2_norm_t=0) ([ln_C_norm]ln_y1_norm_t=0) ([ln_C_norm]ln_z1_norm_t=0) ([ln_C
+> _norm]ln_z2_norm_t=0)
+ 86.     gen double `tc'=-100*(_b[ln_C_norm:t]+_b[ln_C_norm:t2]*t+_b[ln_C_norm:ln_y1_norm_t]*ln_y1_norm+_b[ln_C_norm:ln_p1_norm_t]*ln_p1_norm+_b[ln_C_norm:ln_p2_norm_t
+> ]*ln_p2_norm+_b[ln_C_norm:ln_z1_norm_t]*ln_z1_norm+_b[ln_C_norm:ln_z2_norm_t]*ln_z2_norm)
+ 87.     tabstat `tc', by(year) stat(mean)
+ 88.     restore
+ 89. }
+(results modelo_sur are active now)
+===== modelo_sur =====
+EPD: N=403 P10=1.0374926 P50=2.1519312 P90=6.4358997
+Deseconomías significativas: 11 de 403 (  2.73%)
+ECD: N=518 P10=.65327216 P50=.82449219 P90=1.1661083
+Deseconomías significativas: 344 de 518 ( 66.41%)
+ES: N=518 P10=.74413361 P50=.85160823 P90=1.0381726
+Deseconomías significativas: 389 de 518 ( 75.10%)
+(528 missing values generated)
+mono_y:  76.33%
+mono_p: 100.00%
+conc:  97.92%
+conjunta:  75.95%
+LL gaussiana evaluada:    1192.5822
+AIC:   -2237.1645
+BIC:   -1921.2513
+
+ ( 1)  [ln_C_norm]t = 0
+ ( 2)  [ln_C_norm]t2 = 0
+
+       F(  2,  1494) =    4.15
+            Prob > F =    0.0159
+
+ ( 1)  [ln_C_norm]ln_p1_norm_t = 0
+ ( 2)  [ln_C_norm]ln_p2_norm_t = 0
+
+       F(  2,  1494) =   25.81
+            Prob > F =    0.0000
+
+ ( 1)  [ln_C_norm]ln_y1_norm_t = 0
+ ( 2)  [ln_C_norm]ln_z1_norm_t = 0
+ ( 3)  [ln_C_norm]ln_z2_norm_t = 0
+
+       F(  3,  1494) =    2.64
+            Prob > F =    0.0483
+
+ ( 1)  [ln_C_norm]t = 0
+ ( 2)  [ln_C_norm]t2 = 0
+ ( 3)  [ln_C_norm]ln_p1_norm_t = 0
+ ( 4)  [ln_C_norm]ln_p2_norm_t = 0
+ ( 5)  [ln_C_norm]ln_y1_norm_t = 0
+ ( 6)  [ln_C_norm]ln_z1_norm_t = 0
+ ( 7)  [ln_C_norm]ln_z2_norm_t = 0
+
+       F(  7,  1494) =    8.65
+            Prob > F =    0.0000
+
+Summary for variables: __00000I
+Group variable: year 
+
+    year |      Mean
+---------+----------
+    2013 |  .1086257
+    2014 |  .3593546
+    2015 |  .8225808
+    2016 |   .989667
+    2017 |  1.048335
+    2018 |  1.170307
+    2019 |  1.278747
+    2020 |  1.387867
+    2021 |  1.521707
+    2022 |  1.808443
+    2023 |  2.005967
+    2024 |  2.097036
+---------+----------
+   Total |  1.216553
+--------------------
+(results modelo_3 are active now)
+===== modelo_3 =====
+EPD: N=421 P10=1.1389153 P50=2.8462375 P90=7.4081956
+Deseconomías significativas: 10 de 421 (  2.38%)
+ECD: N=525 P10=.68000302 P50=.82595922 P90=1.0657639
+Deseconomías significativas: 371 de 525 ( 70.67%)
+ES: N=522 P10=.76593655 P50=.84378309 P90=.98849264
+Deseconomías significativas: 412 de 522 ( 78.93%)
+(528 missing values generated)
+mono_y:  79.73%
+mono_p: 100.00%
+conc:  99.43%
+conjunta:  79.73%
+LL gaussiana evaluada:    1128.7882
+AIC:   -2145.5764
+BIC:   -1906.5070
+
+ ( 1)  [ln_C_norm]t = 0
+ ( 2)  [ln_C_norm]t2 = 0
+
+       F(  2,  1520) =    3.46
+            Prob > F =    0.0318
+
+ ( 1)  [ln_C_norm]ln_p1_norm_t = 0
+ ( 2)  [ln_C_norm]ln_p2_norm_t = 0
+
+       F(  2,  1520) =   22.58
+            Prob > F =    0.0000
+
+ ( 1)  [ln_C_norm]ln_y1_norm_t = 0
+ ( 2)  [ln_C_norm]ln_z1_norm_t = 0
+ ( 3)  [ln_C_norm]ln_z2_norm_t = 0
+
+       F(  3,  1520) =    1.96
+            Prob > F =    0.1181
+
+ ( 1)  [ln_C_norm]t = 0
+ ( 2)  [ln_C_norm]t2 = 0
+ ( 3)  [ln_C_norm]ln_p1_norm_t = 0
+ ( 4)  [ln_C_norm]ln_p2_norm_t = 0
+ ( 5)  [ln_C_norm]ln_y1_norm_t = 0
+ ( 6)  [ln_C_norm]ln_z1_norm_t = 0
+ ( 7)  [ln_C_norm]ln_z2_norm_t = 0
+
+       F(  7,  1520) =    7.76
+            Prob > F =    0.0000
+
+Summary for variables: __000016
+Group variable: year 
+
+    year |      Mean
+---------+----------
+    2013 | -.7701256
+    2014 |  -.414768
+    2015 |  .1191388
+    2016 |  .4021011
+    2017 |  .5908422
+    2018 |  .8360866
+    2019 |  1.071226
+    2020 |  1.292647
+    2021 |  1.552367
+    2022 |   1.93224
+    2023 |  2.243719
+    2024 |  2.468165
+---------+----------
+   Total |  .9436366
+--------------------
+
+. estimates restore modelo_sur
+(results modelo_sur are active now)
+
+. foreach c of local ids {
+  2.     constraint drop `c'
+  3. }
+
+. log close ee_m3
+      name:  ee_m3
+       log:  C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad/Data/Comparacion_modelo3.log
+  log type:  text
+ closed on:   1 Jan 2027, 09:25:33
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
