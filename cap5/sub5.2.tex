@@ -1,9 +1,32 @@
 \subsection{Economías de escala y densidad}
 
-La Tabla~\ref{tab:escala} presenta la distribución de las economías de densidad de producción, densidad de clientes y escala. La inferencia se reporta mediante pruebas puntuales de rendimientos constantes. La unidad constituye la referencia para interpretar las economías y deseconomías.
+El panel A de la Tabla~\ref{tab:escala} presenta la distribución de las economías de densidad de producción, densidad de clientes y escala, estimadas sobre un panel de 528 observaciones empresa-año. Los percentiles se calculan para los denominadores positivos de cada indicador, por lo que no necesariamente corresponden a las mismas observaciones: se dispone de 403 valores válidos para EPD y 518 para ECD y ES. Tampoco corresponden a grupos de empresas ordenados por tamaño.
+
 \input{Tablas/economias_integradas}
 
-La distribución de los indicadores según el número de conexiones y su evolución anual permite examinar las diferencias entre tamaños y a lo largo del periodo.
+Las economías de densidad de producción superan la unidad en todos los percentiles reportados, desde 1.04 en el percentil 10 hasta 6.44 en el percentil 90, con una mediana de 2.15. Entre las observaciones con elasticidad-costo positiva, los resultados sugieren que existen posibilidades de reducir el costo medio mediante aumentos de la producción sin modificar el número de conexiones ni el área servida. La dispersión de EPD es elevada y la exclusión de 125 observaciones con elasticidad del producto no positiva aconseja cautela al generalizar este hallazgo a toda la muestra.
+
+Al incorporar las conexiones en la trayectoria de expansión, la mediana de las economías de densidad de clientes disminuye a 0.82 y su percentil 90 se sitúa en 1.17. Cuando crece también el área servida, la mediana de las economías de escala es 0.85, y su percentil 90 es 1.04. La mediana de escala es ligeramente superior a la de densidad de clientes, de modo que no se observa una disminución estrictamente monótona entre los tres indicadores. Sin embargo, ambos se sitúan por debajo de la unidad en su mediana, en marcado contraste con las economías de densidad de producción. El resultado indica que los ahorros asociados al aumento del volumen no necesariamente se mantienen cuando la expansión comprende otras dimensiones de la prestación.
+
+Las pruebas puntuales de rendimientos constantes, reportadas en la Tabla~\ref{tab:inferencia_economias} del apéndice, complementan esta evidencia. Entre las observaciones clasificadas, se identifican economías de densidad de producción estadísticamente significativas al 5\% en el 75.2\%, frente al 10.6\% en densidad de clientes y al 4.4\% en escala. Por su parte, las deseconomías corresponden al 2.7\%, 66.4\% y 75.1\%, respectivamente. Estas frecuencias son descriptivas de pruebas individuales por observación empresa-año, basadas en la covarianza convencional del SUR; no constituyen una prueba conjunta sobre las empresas ni permiten interpretar el no rechazo como evidencia de rendimientos constantes.
+
+La Figura~\ref{fig:economias_escala} muestra la evolución de la mediana anual de las economías de escala y de su intervalo intercuartílico. La mediana se mantiene por debajo de uno durante todo el periodo, fluctuando entre 0.83 y 0.86, y alcanza 0.86 en 2024. El percentil 75, cercano a uno al inicio del periodo, permanece por debajo de esa referencia desde 2015 y se sitúa en 0.89 en 2024. No se aprecia, por tanto, una reversión del predominio de las deseconomías de escala en las observaciones válidas. Las variaciones anuales son descriptivas y no pueden atribuirse exclusivamente al cambio tecnológico.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Evolución de las economías de escala}
+    \label{fig:economias_escala}
+    \IfFileExists{Imagen/es_evol.pdf}{\includegraphics[width=\columnwidth]{Imagen/es_evol.pdf}}{\includegraphics[width=\columnwidth]{Imagen/es_evol.png}}
+    \begin{minipage}{\columnwidth}
+        \raggedright
+        {\footnotesize \textit{Nota:} Los puntos indican las medianas anuales y la franja, el intervalo intercuartílico (P25--P75). Elaboración propia.\par}
+    \end{minipage}
+\end{figure}
+
+El panel B de la Tabla~\ref{tab:escala} clasifica a las empresas según el número de conexiones en su último año observado, manteniendo fijo el grupo durante el periodo de análisis. La mediana de ES desciende de 0.99 en las empresas con menos de 15 mil conexiones a 0.85 en el grupo de 15 a menos de 40 mil, 0.83 entre 40 y menos de 100 mil, y 0.76 en los dos grupos de mayor tamaño. Las estimaciones superiores a uno representan el 40.7\% de las observaciones válidas de las empresas más pequeñas, el 7.8\% del segundo grupo y el 10.8\% del tercero, sin identificarse en los dos grupos restantes. Las deseconomías, por tanto, no son exclusivas de los grandes operadores, aunque los resultados muestran diferencias relevantes según el tamaño. El último grupo corresponde únicamente a SEDAPAL y no presenta valores de EPD con denominador positivo.
+
+La Figura~\ref{fig:escala_conexiones} complementa la clasificación por grupos y permite comparar los tres indicadores según el número de conexiones de cada empresa-año. Se utiliza esta medida por su relevancia para la determinación de la escala eficiente en el marco regulatorio peruano. La dispersión dentro de los grupos de menor tamaño muestra que el número de conexiones no determina por sí solo el comportamiento de los costos. Las estimaciones reflejan las condiciones observadas de cada empresa, no el efecto causal de incrementar sus conexiones. \IfFileExists{Imagen/economias_volumen.pdf}{La Figura~\ref{fig:economias_volumen} del apéndice presenta los mismos indicadores según el volumen producido, lo que facilita la comparación con estudios que utilizan dicha medida del tamaño.}{}
+
 \begin{figure*}[htbp]
     \centering
     \caption{Economías de densidad y escala según el número de conexiones}
@@ -15,9 +38,8 @@ La distribución de los indicadores según el número de conexiones y su evoluci
     \end{minipage}
 \end{figure*}
 
+La Figura~\ref{fig:costo_trayectorias} compara el costo medio relativo ante las tres trayectorias de expansión, tomando como referencia las medianas de las variables normalizadas, con la tendencia centrada y manteniendo constantes los precios y demás controles. En torno al punto de referencia, el costo medio disminuye cuando aumenta únicamente el volumen producido y aumenta cuando crecen también las conexiones o las tres dimensiones conjuntamente. Estas diferencias se corresponden con las elasticidades locales de cada trayectoria. La trayectoria de densidad de producción incluye tramos con elasticidad-costo del producto no positiva, por lo que su comportamiento fuera del entorno donde se satisface la monotonicidad no admite una interpretación económica convencional. Los extremos de las curvas son condicionales a la trayectoria y al rango evaluado; el ejercicio no identifica una escala óptima única ni simula una fusión.
 
-
-La Figura~\ref{fig:costo_trayectorias} compara el costo medio relativo ante las tres trayectorias, manteniendo los precios y demás controles constantes en el punto de expansión. Los mínimos son condicionales a cada trayectoria y no identifican una escala óptima única.
 \begin{figure}[htbp]
     \centering
     \caption{Costo medio relativo según trayectoria de expansión}
@@ -28,3 +50,7 @@ La Figura~\ref{fig:costo_trayectorias} compara el costo medio relativo ante las 
         {\footnotesize \textit{Nota:} Índice de costo medio con base 100 en el punto de referencia de la estimación (intersección de las tres curvas). Elaboración propia.\par}
     \end{minipage}
 \end{figure}
+
+Como análisis de sensibilidad, se reestima el modelo sin el control de presión y, por separado, excluyendo a SEDAPAL. Las medianas de ES son 0.85 y 0.85, respectivamente, y las deseconomías estadísticamente significativas representan el 78.2\% y el 75.9\% de las observaciones clasificadas. La mediana de EPD es más sensible (2.67 sin presión y 2.14 sin SEDAPAL), y persisten observaciones sin elasticidad positiva del producto. Los contrastes respaldan el predominio de deseconomías de escala bajo estas variantes, sin resolver las limitaciones de regularidad de la función.
+
+En conjunto, el contraste entre EPD y ES es cualitativamente consistente con lo reportado por \citet{mercadier2016economies} para el Perú. Las magnitudes no son directamente comparables, pues difieren los periodos, las medidas de la dimensión territorial y las especificaciones de costos. La evidencia sugiere que las posibilidades de reducir costos medios mediante una mayor utilización de la infraestructura no se trasladan necesariamente a una expansión conjunta del volumen, las conexiones y el área de servicio.
