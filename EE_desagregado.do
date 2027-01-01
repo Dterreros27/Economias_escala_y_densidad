@@ -8,7 +8,20 @@ clear all
 * Localizar el repositorio antes de cambiar al directorio de datos.
 * Permite ejecutar directamente desde el editor de do-files (sin argumentos).
 * Una ruta explícita o la global repo tienen prioridad sobre la búsqueda.
-args repo_root
+args repo_root deflactor_mode
+* IPM: estimación principal. IPC: contraste con los mismos datos y restricciones.
+if "`deflactor_mode'" == "" local deflactor_mode "ipm"
+local deflactor_mode = lower("`deflactor_mode'")
+if !inlist("`deflactor_mode'", "ipm", "ipc") {
+    display as error "Deflactor no válido: especifique ipm o ipc."
+    exit 198
+}
+local audit_file "auditoria_muestra_desagregado.xlsx"
+local sur_file "resultados_sur_desagregado.csv"
+if "`deflactor_mode'" == "ipc" {
+    local audit_file "auditoria_muestra_desagregado_ipc.xlsx"
+    local sur_file "resultados_sur_desagregado_ipc.csv"
+}
 if "`repo_root'" == "" local repo_root "$repo"
 
 if "`repo_root'" == "" {
@@ -50,7 +63,11 @@ if _rc {
 global repo "`repo_root'"
 display as text "Repositorio de GitHub: `repo_root'"
 
-capture erase "`repo_root'/Tablas/resultados_tres_insumos.tex"
+display as text "Escenario de deflactación: `deflactor_mode' (2013=1)"
+if "`deflactor_mode'" == "ipm" {
+    capture erase "`repo_root'/Tablas/resultados_tres_insumos_ipm.tex"
+    capture erase "`repo_root'/Tablas/resultados_ipm_validados.tex"
+}
 cd "`repo_root'/Data"
 
 * Panel 2013–2024: Excel consolidado v7 e ingresos observados.
@@ -210,6 +227,13 @@ save `ee_indices', replace
 use `ee_panel', clear
 merge 1:1 codep year using `ee_ing_aux', assert(match) nogenerate
 merge m:1 year using `ee_indices', assert(match) nogenerate
+* Ambos índices conservan base 2013=1. No deflactar tasas.
+gen double deflactor = ipm_rel
+if "`deflactor_mode'" == "ipc" replace deflactor = deflactor_ipc
+assert deflactor > 0 & !missing(deflactor)
+assert abs(deflactor-1)<1e-10 if year==2013
+gen str3 deflactor_escenario = "`deflactor_mode'"
+label variable deflactor "Deflactor general de costos y activos (2013=1)"
 recast double ing
 replace ing = ing_mensual
 
@@ -238,13 +262,13 @@ label variable y1 "Volumen producido (mill. de m³)"
 
 * Los gastos y activos nominales están en millones de soles.
 * Trabajo: salario anual real (soles de 2013 por trabajador equivalente).
-gen double w1 = 12*ing_mensual/deflactor_ipc
+gen double w1 = 12*ing_mensual/deflactor
 gen double x1 = gpe/(12*ing_mensual)
 label variable w1 "Precio del trabajo (S/ 2013 por trabajador-año)"
 label variable x1 "Trabajadores equivalentes (millones)"
 
 * Capital: valor neto de activos a precios de 2013; tasa real de uso.
-gen double x2 = afijo/deflactor_ipc
+gen double x2 = afijo/deflactor
 gen double ee_delta = dep/afijo if afijo>0 & !missing(afijo)
 gen double w2 = wacc + ee_delta
 label variable w2 "Precio del capital (tasa anual real)"
@@ -252,9 +276,11 @@ label variable w2 "Precio del capital (tasa anual real)"
 * Resto: costos operativos totales menos gasto de personal y depreciación.
 * COT incluye depreciación y provisiones; la depreciación se asigna al capital.
 gen double gasto_resto_nom = cot-gpe-dep
-gen double w3 = ipm_rel/deflactor_ipc
+* El IPM es el precio nominal del numerario. En el escenario IPM, w3=1.
+gen double w3 = ipm_rel/deflactor
 gen double x3 = gasto_resto_nom/ipm_rel
-label variable w3 "Precio del resto de insumos (IPM real, 2013=1)"
+label variable w3 "Precio del resto de insumos (IPM/deflactor)"
+if "`deflactor_mode'" == "ipm" assert abs(w3-1)<1e-10
 
 gen double costo_trabajo = x1*w1
 gen double costo_capital = x2*w2
@@ -269,7 +295,10 @@ label variable S1 "Cuota del trabajo (proporción)"
 label variable S2 "Cuota del capital (proporción)"
 label variable S3 "Cuota del resto de insumos (proporción)"
 
-assert abs(cto-(cot+wacc*afijo)/deflactor_ipc)<1e-8*max(1,abs(cto)) if !missing(cto,cot,dep,wacc,afijo)
+assert abs(cto-(cot+wacc*afijo)/deflactor)<1e-8*max(1,abs(cto)) if !missing(cto,cot,dep,wacc,afijo)
+* El costo y el precio laboral normalizados no dependen del deflactor común.
+assert abs(cto/w3-(cot+wacc*afijo)/ipm_rel)<1e-8*max(1,abs(cto/w3)) if !missing(cto,cot,wacc,afijo)
+assert abs(w1/w3-12*ing_mensual/ipm_rel)<1e-8*max(1,abs(w1/w3)) if !missing(w1,ing_mensual)
 assert abs(S1+S2+S3-1)<1e-8 if !missing(S1,S2,S3)
 count if ee_delta>1 & !missing(ee_delta)
 display as text "Registros con depreciación superior al valor neto de activos: " r(N)
@@ -424,19 +453,19 @@ keep id region ee_reg_min ee_reg_max ee_reg_miss ee_tar_miss ee_fuente_miss ee_p
 sort id
 list id region count_complete_years ee_exclusion_manual ee_incluida, noobs
 tab region ee_incluida, missing
-capture noisily export excel using "auditoria_muestra_desagregado.xlsx", sheet("empresas") firstrow(variables) replace
+capture noisily export excel using "`audit_file'", sheet("empresas") firstrow(variables) replace
 restore
 
 * Detalle empresa-año: identificar partidas faltantes o precios no positivos.
 preserve
 gen byte ee_exclusion_manual = inlist(codep, 8, 9, 47)
 gen byte ee_incluida = datos_completos_periodo == 1 & !ee_exclusion_manual
-keep id year Siglas cot gpe dep afijo ing wacc deflactor_ipc ipm_rel gasto_resto_nom w1 w2 w3 ///
+keep id year Siglas cot gpe dep afijo ing wacc deflactor_ipc ipm_rel deflactor deflactor_escenario gasto_resto_nom w1 w2 w3 ///
     S1 S2 S3 z1 z2 micro z3 z4 cnf z5 z6 agua_sub ///
     ee_interp_cnf ee_interp_agua_sub complete_obs datos_completos ///
     count_complete_years datos_completos_periodo ee_exclusion_manual ee_incluida
 sort id year
-capture noisily export excel using "auditoria_muestra_desagregado.xlsx", ///
+capture noisily export excel using "`audit_file'", ///
     sheet("observaciones") firstrow(variables) sheetreplace
 restore
 
@@ -685,7 +714,7 @@ if _rc == 0 {
 }
 else display as error "No convergió el modelo sin presión; se conserva el modelo ampliado."
 estimates restore modelo_sur
-capture noisily esttab modelo_sur using "resultados_sur_desagregado.csv", ///
+capture noisily esttab modelo_sur using "`sur_file'", ///
 keep(ln_C_norm:) not label replace ///
 star(* 0.10 ** 0.05 *** 0.01)
 *---------------------------------------------------
@@ -1119,14 +1148,27 @@ matrix colnames EE_DESC = N mediana media DE minimo maximo
 *===================================================================
 * EXPORTACIÓN AUTOMÁTICA DE RESULTADOS A LATEX
 *===================================================================
+* Exportar resultados empresa-año por escenario; permite comparar exactamente la muestra.
+estimates restore modelo_sur
+preserve
+keep id year deflactor_escenario deflactor deflactor_ipc ipm_rel cto w1 w2 w3 p1 p2 S1 S2 S3 EPD ECD ES TC T1 T2 T3 elas_costo_y elas_costo_conex elas_costo_area
+sort id year
+export delimited using "comparacion_deflactores_`deflactor_mode'.csv", replace
+restore
+* El contraste IPC no reemplaza tablas, figuras ni diagnósticos del modelo principal.
+if "`deflactor_mode'" == "ipc" {
+    display as text "Contraste IPC completado; las tablas y figuras IPM no se modificaron."
+    exit 0
+}
 * El módulo utiliza las matrices calculadas arriba; no reestima.
 do "`repo_root'/Exportar_LaTeX.do" "`repo_root'"
 do "`repo_root'/Exportar_Graficos.do" "`repo_root'"
 do "`repo_root'/Resultados_adicionales.do" "`repo_root'"
 * Habilitar resultados del manuscrito solo una vez regeneradas tablas y figuras.
 tempname ee_mark
-file open `ee_mark' using "`repo_root'/Tablas/resultados_tres_insumos.tex", write text replace
-file write `ee_mark' "% Resultados generados por el SUR de tres insumos basado en COT." _n
+file open `ee_mark' using "`repo_root'/Tablas/resultados_tres_insumos_ipm.tex", write text replace
+file write `ee_mark' "% Resultados IPM generados por el SUR de tres insumos basado en COT." _n
+* El manuscrito se habilita tras verificar las cifras narrativas contra la nueva estimación.
 file close `ee_mark' 
 
 * Auditoría y sensibilidad: no reemplazan tablas base del artículo.
