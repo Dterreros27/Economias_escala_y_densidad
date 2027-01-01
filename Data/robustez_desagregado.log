@@ -72,7 +72,7 @@
 . gen byte ee_r_conjunta = ee_r_monprod & ee_r_monprec & ee_r_concav if !missing(ee_r_monprod,ee_r_monprec,ee_r_concav)
 
 . postfile `pr' str30 condicion long N evaluadas cumple double porcentaje using "`regsum'", replace
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_6f58_00000b.tmp not found)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_4724_00000b.tmp not found)
 
 . foreach v in monprod monprec concav conjunta {
   2.     quietly count if !missing(ee_r_`v')
@@ -172,7 +172,7 @@ file C:\Users\Lenovo\Documents\GitHub\Economias_escala_y_densidad\Data/robustez_
 . 
 . postfile `ph' str30 modelo str4 indicador long N validas double mediana long clasificadas economias no_rechazo deseconomias double pct_deseconomias using "`robustsum
 > '", replace
-(file C:\Users\Lenovo\AppData\Local\Temp\ST_6f58_00000c.tmp not found)
+(file C:\Users\Lenovo\AppData\Local\Temp\ST_4724_00000c.tmp not found)
 
 . estimates restore modelo_sur
 (results modelo_sur are active now)
