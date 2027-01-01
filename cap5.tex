@@ -2,41 +2,72 @@
 
 Para evaluar empíricamente la presencia de economías de escala considerando simultáneamente las distintas dimensiones del servicio, se estima una función de costos translog mediante un sistema de ecuaciones aparentemente no relacionadas (SUR). En esta sección se describe la especificación de la función de costos, el procedimiento de estimación, el análisis del progreso tecnológico y los datos y variables utilizados.
 
-
-
 \subsection{Especificación y estimación de la función de costos}
 
 La elección de la forma funcional es un aspecto central en la estimación empírica de funciones de costos. De acuerdo con \citet{saal2013scale}, una especificación adecuada debe cumplir propiedades teóricas como homogeneidad lineal en precios, concavidad respecto a estos y no decrecencia en los niveles de producción, además de ser suficientemente flexible para no imponer restricciones a priori sobre las economías de escala o las complementariedades entre productos. La forma funcional Cobb--Douglas impone elasticidades de costos constantes respecto de las variables explicativas, por lo que restringe la posibilidad de identificar variaciones en las economías de escala según el tamaño y las características operativas de los prestadores. En contraste, la especificación Translog, introducida por \citet{christensen1973transcendental}, constituye una aproximación de segundo orden a una función de costos arbitraria y permite que las elasticidades de sustitución y las economías de escala varíen con el nivel de producción. Por estas razones, la función de costos Translog se ha consolidado como la especificación más utilizada en estudios empíricos del sector de agua potable y saneamiento \citep{saal2013scale}, y es la adoptada en este estudio.
 
-En la función de costos, $C$ representa el costo total, $y$ el volumen de agua producido y $w_m$ los precios de los tres insumos ($M=3$). El vector de variables continuas $z=(z_1,\ldots,z_6)$ comprende el número de conexiones de agua potable, el área servida, la micromedición, la continuidad, el agua no facturada y la presión del servicio, respectivamente. Estas variables ingresan en logaritmos, incluyendo términos cuadráticos e interacciones. El vector $D_r$ recoge los controles dicotómicos de tratamiento de aguas residuales, fuente de abastecimiento y región geográfica. En la tabla de coeficientes, los parámetros $\kappa_r$ se identifican mediante $\lambda_{PT}$, $\lambda_{TR60}$, $\lambda_{SUP}$, $\lambda_{SUB}$, $\lambda_{SIE}$ y $\lambda_{SEL}$, según el control correspondiente. Los controles PT y TR60 identifican tratamiento de aguas residuales positivo y superior al 60\%; SUP y SUB indican fuente superficial y subterránea, y SIE y SEL corresponden a Sierra y Selva. $t$ es una tendencia temporal centrada que permite capturar el cambio técnico. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida. La especificación estimada no incluye efectos fijos ni aleatorios individuales; los controles observables capturan parte de la heterogeneidad entre prestadores, sin descartar la incidencia de factores individuales no observados.
-
-La formulación translog general y las restricciones de homogeneidad se presentan en el apéndice. Para imponer homogeneidad de grado uno en los precios, se opta por normalizar los costos y los precios de los insumos por el precio de uno de ellos, denotado como $w_o$. Esta normalización permite incorporar la homogeneidad directamente en la especificación estimada, evitando la necesidad de restricciones lineales adicionales durante la estimación. Definiendo los precios relativos como $p_m = w_m / w_o$ para $m=1,2$ (trabajo y capital, respectivamente), la función de costos puede reescribirse como:
+La forma funcional general de la función de costos translog con un solo producto puede expresarse como:
 
 \begin{equation}
 \begin{aligned}
-\ln \left(\frac{C}{w_o}\right)
-=&\ \alpha_0 + \beta_y \ln y
-+ \sum_{m=1}^{M-1} \gamma_m \ln p_m
-+ \sum_{l=1}^{L} \phi_l \ln z_l
-+ \frac{1}{2}\beta_{yy}(\ln y)^2 \\
-&+ \frac{1}{2}
-\sum_{i=1}^{M-1}\sum_{j=1}^{M-1}
-\gamma_{ij}\ln p_i \ln p_j
-+ \frac{1}{2}
-\sum_{l=1}^{L}\sum_{k=1}^{L}
-\phi_{lk}\ln z_l \ln z_k \\
-&+ \sum_{m=1}^{M-1}
-\gamma_{ym}\ln y \ln p_m
-+ \sum_{l=1}^{L}
-\phi_{yl}\ln y \ln z_l \\
+\ln C ={}& \alpha_0 + \beta_y \ln y
++ \sum_{m=1}^{M} \gamma_m \ln w_m\\
+&+ \sum_{l=1}^{L} \phi_l \ln z_l
++ \frac{1}{2}\beta_{yy}(\ln y)^2\\
+&+ \frac{1}{2}\sum_{i=1}^{M}\sum_{j=1}^{M}
+  \gamma_{ij}\ln w_i\ln w_j\\
+&+ \frac{1}{2}\sum_{l=1}^{L}\sum_{k=1}^{L}
+  \phi_{lk}\ln z_l\ln z_k\\
+&+ \sum_{m=1}^{M}\gamma_{ym}\ln y\ln w_m
++ \sum_{l=1}^{L}\phi_{yl}\ln y\ln z_l\\
+&+ \sum_{m=1}^{M}\sum_{l=1}^{L}\eta_{ml}\ln w_m\ln z_l\\
+&+ \delta_t t + \frac{1}{2}\delta_{tt}t^2
++ \lambda_{yt}(\ln y)t\\
+&+ \sum_{m=1}^{M}\varphi_{p_mt}(\ln w_m)t\\
+&+ \sum_{l=1}^{L}\psi_{z_lt}(\ln z_l)t
++ \sum_{r=1}^{R}\kappa_r D_r.
+\end{aligned}
+\label{eq:translog_cost}
+\end{equation}
+
+donde $C$ representa el costo total, $y$ el volumen de agua producido, $w_m$ el precio del insumo $m$ ($m=1,\ldots,M$), $z_l$ las variables continuas que caracterizan el sistema de prestación ($l=1,\ldots,L$), $D_r$ los controles dicotómicos ($r=1,\ldots,R$) y $t$ una tendencia temporal centrada que permite capturar el cambio técnico. En la aplicación empírica se consideran tres insumos ($M=3$): trabajo, capital y resto de insumos. El vector de variables continuas $z=(z_1,\ldots,z_6)$, con $L=6$, comprende el número de conexiones de agua potable, el área servida, la micromedición, la continuidad, el agua no facturada y la presión del servicio, respectivamente. Estas variables ingresan en logaritmos, incluyendo términos cuadráticos e interacciones. Los indicadores $D_r$ recogen los controles dicotómicos de tratamiento de aguas residuales, fuente de abastecimiento y región geográfica. En la tabla de coeficientes, los parámetros $\kappa_r$ se identifican mediante $\lambda_{PT}$, $\lambda_{TR60}$, $\lambda_{SUP}$, $\lambda_{SUB}$, $\lambda_{SIE}$ y $\lambda_{SEL}$, según el control correspondiente. Los controles PT y TR60 identifican tratamiento de aguas residuales positivo y superior al 60\%; SUP y SUB indican fuente superficial y subterránea, y SIE y SEL corresponden a Sierra y Selva. En la especificación empírica, las interacciones de la tendencia con las variables estructurales se restringen al número de conexiones y al área servida, es decir, $\psi_{z_lt}=0$ para $l=3,\ldots,L$. La especificación estimada no incluye efectos fijos ni aleatorios individuales; los controles observables capturan parte de la heterogeneidad entre prestadores, sin descartar la incidencia de factores individuales no observados.
+
+Para que la función de costos sea homogénea de grado uno en los precios de los insumos, de modo que un incremento proporcional de todos los precios produzca un incremento en la misma proporción del costo, deben satisfacerse las siguientes restricciones sobre los parámetros de la ecuación~\eqref{eq:translog_cost}:
+
+\begin{equation}
+\begin{aligned}
+\sum_{m=1}^{M}\gamma_m &= 1, &
+\sum_{j=1}^{M}\gamma_{ij} &= 0,\\
+\sum_{m=1}^{M}\gamma_{ym} &= 0, &
+\sum_{m=1}^{M}\eta_{ml} &= 0,\\
+\sum_{m=1}^{M}\varphi_{p_mt} &= 0. &&
+\end{aligned}
+\label{eq:homogeneidad_costos}
+\end{equation}
+
+Las restricciones con índices libres se cumplen para todo $i=1,\ldots,M$ y $l=1,\ldots,L$, según corresponda. Asimismo, la simetría de las derivadas cruzadas implica $\gamma_{ij}=\gamma_{ji}$ y $\phi_{lk}=\phi_{kl}$. La monotonicidad en el producto y los precios y la concavidad de la función respecto de los precios, no quedan garantizadas por estas restricciones y requieren una verificación adicional de la regularidad de la función estimada.
+
+Una forma de imponer las restricciones de homogeneidad consiste en normalizar el costo total y los precios de los insumos por el precio de uno de ellos. En este estudio se emplea como numerario el precio del resto de insumos, denotado por $w_o$. Dado que $C/w_o$ no varía ante un incremento proporcional de todos los precios, la normalización permite incorporar la homogeneidad directamente en la especificación estimada. Definiendo los precios relativos como $p_m=w_m/w_o$ para $m=1,2$ (trabajo y capital, respectivamente), y restringiendo las interacciones temporales con $z_l$ a las dos dimensiones de expansión del sistema, la ecuación~\eqref{eq:translog_cost} se reescribe como:
+
+\begin{equation}
+\begin{aligned}
+\ln\left(\frac{C}{w_o}\right) ={}&
+  \alpha_0 + \beta_y\ln y\\
+&+ \sum_{m=1}^{M-1}\gamma_m\ln p_m
++ \sum_{l=1}^{L}\phi_l\ln z_l\\
+&+ \frac{1}{2}\beta_{yy}(\ln y)^2\\
+&+ \frac{1}{2}\sum_{i=1}^{M-1}\sum_{j=1}^{M-1}
+  \gamma_{ij}\ln p_i\ln p_j\\
+&+ \frac{1}{2}\sum_{l=1}^{L}\sum_{k=1}^{L}
+  \phi_{lk}\ln z_l\ln z_k\\
+&+ \sum_{m=1}^{M-1}\gamma_{ym}\ln y\ln p_m\\
+&+ \sum_{l=1}^{L}\phi_{yl}\ln y\ln z_l\\
 &+ \sum_{m=1}^{M-1}\sum_{l=1}^{L}
-\eta_{ml}\ln p_m \ln z_l
-+ \delta_t t + \frac{1}{2}\delta_{tt} t^2 \\
-&+ \lambda_{yt}(\ln y)t
-+ \sum_{m=1}^{M-1}
-\varphi_{p_mt}(\ln p_m)t
-+ \sum_{l=1}^{L}
-\psi_{z_lt}(\ln z_l)t
+  \eta_{ml}\ln p_m\ln z_l\\
+&+ \delta_t t + \frac{1}{2}\delta_{tt}t^2
++ \lambda_{yt}(\ln y)t\\
+&+ \sum_{m=1}^{M-1}\varphi_{p_mt}(\ln p_m)t\\
+&+ \sum_{l=1}^{2}\psi_{z_lt}(\ln z_l)t
 + \sum_{r=1}^{R}\kappa_r D_r.
 \end{aligned}
 \label{eq:normalized_cost}
@@ -60,7 +91,7 @@ S_m =
 + \varphi_{p_mt} t
 \end{equation}
 
-En la estimación empírica se considera un sistema compuesto por la ecuación de costos y dos ecuaciones de participación de insumos --trabajo y capital--, el cual se estima conjuntamente mediante SUR iterado. La participación del resto de insumos se recupera por la condición de suma a uno. Esta estrategia permite incorporar la información contenida en las participaciones de costos e imponer de manera consistente las restricciones de simetría y homogeneidad.
+La condición de homogeneidad implica que las participaciones de los insumos suman uno. En consecuencia, solo $M-1$ ecuaciones de participación son linealmente independientes. En la estimación empírica se considera un sistema compuesto por la ecuación de costos y dos ecuaciones de participación de insumos ---trabajo y capital---, que se estima conjuntamente mediante SUR iterado. La participación del resto de insumos se recupera como $S_o=1-S_1-S_2$. La estimación conjunta aprovecha la información contenida en las participaciones de costos y permite imponer las restricciones de igualdad de los parámetros compartidos entre la ecuación de costos y las de participación. De esta manera se mantiene la consistencia con las restricciones de simetría y homogeneidad de la función de costos.
 
 La inclusión simultánea del volumen de agua producido, el número de conexiones y el área servida puede generar problemas de multicolinealidad, particularmente en una especificación translogarítmica. No obstante, su incorporación responde a la necesidad de distinguir las economías de densidad de producción, densidad de clientes y escala. Para mejorar el condicionamiento numérico de la estimación, las variables explicativas se centran respecto de las medianas de sus logaritmos, mientras que la estimación conjunta de la función de costos y las ecuaciones de participación de los insumos mediante SUR iterado permite aprovechar información adicional. Estas decisiones no eliminan necesariamente la multicolinealidad entre las dimensiones del servicio. Asimismo, como se precisa en la siguiente subsección, la evaluación estadística de las economías de densidad y escala considera la covarianza entre los parámetros que intervienen en el cálculo de las correspondientes elasticidades de costo.
 
