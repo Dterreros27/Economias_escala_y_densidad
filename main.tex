@@ -75,7 +75,8 @@
 
 %=================================================================
 \newif\ifresultadostres
-\IfFileExists{Tablas/resultados_tres_insumos.tex}{\resultadostrestrue}{\resultadostresfalse}
+% Las tablas IPM se regeneran con Stata; validar también las cifras narrativas antes de habilitarlas.
+\IfFileExists{Tablas/resultados_ipm_validados.tex}{\resultadostrestrue}{\resultadostresfalse}
 \begin{document}
 
 \jnlPage{1}{13}
