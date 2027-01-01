@@ -2,6 +2,7 @@
 * Ejecutar después de EE_desagregado.do en la misma sesión de Stata.
 * No sustituye modelo_sur, las tablas ni las figuras del paper.
 args repo
+set more off
 if "`repo'" == "" local repo "$repo"
 if "`repo'" == "" {
     display as error "Indique la ruta del repositorio o ejecute EE_desagregado.do primero."
@@ -88,6 +89,37 @@ assert e(sample)==1
 capture estimates drop modelo_3
 estimates store modelo_3
 
+* Funciones Mata definidas fuera de los bucles de Stata.
+* Las llamadas dentro del bucle se realizan con mata: en una sola línea.
+capture mata: mata drop ee_m3_eig()
+capture mata: mata drop ee_m3_ll()
+mata:
+void ee_m3_eig(string scalar gname, string rowvector svars, string scalar outvar)
+{
+    real matrix G, S
+    real colvector v, q
+    real scalar i
+    G=st_matrix(gname)
+    S=st_data(.,svars)
+    v=J(rows(S),1,.)
+    for (i=1;i<=rows(S);i++) {
+        q=S[i,.]'
+        if (sum(q:>=.)==0) {
+            v[i]=max(symeigenvalues(G+q*q'-diag(q)))
+        }
+    }
+    st_store(.,outvar,v)
+}
+real scalar ee_m3_ll(string rowvector rvars)
+{
+    real matrix E
+    real scalar N
+    E=st_data(.,rvars)
+    N=rows(E)
+    return(-N/2*(3*(1+ln(2*3.141592653589793))+ln(det(quadcross(E,E)/N))))
+}
+end
+
 * Comparar los dos modelos con la misma muestra, sin cambiar las
 * variables de trabajo. Indicadores evaluados solo con denominador positivo.
 foreach model in modelo_sur modelo_3 {
@@ -143,8 +175,8 @@ foreach model in modelo_sur modelo_3 {
     quietly predict double `s1', xb equation(S1)
     quietly predict double `s2', xb equation(S2)
     gen double `s3'=1-`s1'-`s2'
-    gen byte `mono_y'=(`py'>=0 & `py'<.)
-    gen byte `mono_p'=(min(`s1',`s2',`s3')>=-1e-8)
+    gen byte `mono_y'=(`py'>=0) if !missing(`py')
+    gen byte `mono_p'=(min(`s1',`s2',`s3')>=-1e-8) if !missing(`s1',`s2',`s3')
     gen double `eig'=.
     tempname G
     matrix `G'=J(3,3,0)
@@ -157,18 +189,9 @@ foreach model in modelo_sur modelo_3 {
         matrix `G'[3,`i']=`G'[`i',3]
     }
     matrix `G'[3,3]=-`G'[3,1]-`G'[3,2]
-    mata:
-        m3_G=st_matrix(st_local("G"))
-        m3_s=st_data(.,(st_local("s1"),st_local("s2"),st_local("s3")))
-        m3_v=J(rows(m3_s),1,.)
-        for (m3_i=1;m3_i<=rows(m3_s);m3_i++) {
-            m3_q=m3_s[m3_i,.]'
-            m3_v[m3_i]=max(symeigenvalues(m3_G+m3_q*m3_q'-diag(m3_q)))
-        }
-        st_store(.,st_local("eig"),m3_v)
-    end
-    gen byte `conc'=(`eig'<=1e-8)
-    gen byte `conjunta'=(`mono_y' & `mono_p' & `conc')
+    mata: ee_m3_eig("`G'",("`s1'","`s2'","`s3'"),"`eig'")
+    gen byte `conc'=(`eig'<=1e-8) if !missing(`eig')
+    gen byte `conjunta'=(`mono_y' & `mono_p' & `conc') if !missing(`mono_y',`mono_p',`conc')
     foreach v in mono_y mono_p conc conjunta {
         quietly summarize ``v'', meanonly
         display as text "`v': " %6.2f 100*r(mean) "%"
@@ -180,15 +203,11 @@ foreach model in modelo_sur modelo_3 {
     gen double `er0'=ln_C_norm-`cy'
     gen double `er1'=S1-`s1'
     gen double `er2'=S2-`s2'
-    mata:
-        m3_E=st_data(.,(st_local("er0"),st_local("er1"),st_local("er2")))
-        m3_N=rows(m3_E)
-        m3_ll=-m3_N/2*(3*(1+ln(2*pi()))+ln(det(quadcross(m3_E,m3_E)/m3_N)))
-        st_numscalar("m3_ll",m3_ll)
-    end
-    display as text "LL gaussiana evaluada: " %12.4f scalar(m3_ll)
-    display as text "AIC: " %12.4f (-2*scalar(m3_ll)+2*(`npar'+6))
-    display as text "BIC: " %12.4f (-2*scalar(m3_ll)+ln(_N)*(`npar'+6))
+    tempname ll
+    mata: st_numscalar("`ll'",ee_m3_ll(("`er0'","`er1'","`er2'")))
+    display as text "LL gaussiana evaluada: " %12.4f scalar(`ll')
+    display as text "AIC: " %12.4f (-2*scalar(`ll')+2*(`npar'+6))
+    display as text "BIC: " %12.4f (-2*scalar(`ll')+ln(_N)*(`npar'+6))
 
     * Cambio tecnológico: mismas pruebas y convención de signos.
     test ([ln_C_norm]t=0) ([ln_C_norm]t2=0)
