@@ -147,13 +147,13 @@ file close `fh'
 
 * 2. Coeficientes de la función translog normalizada
 file open `fh' using "`te'", write text replace
-file write `fh' (char(92)) "begin{table*}[htbp]" _n
+file write `fh' (char(92)) "begin{table}[htbp]" _n
 file write `fh' (char(92)) "centering" _n
-file write `fh' (char(92)) "small" _n
-file write `fh' (char(92)) "setlength{" (char(92)) "tabcolsep}{4pt}" _n
+file write `fh' (char(92)) "footnotesize" _n
+file write `fh' (char(92)) "setlength{" (char(92)) "tabcolsep}{2pt}" _n
 file write `fh' (char(92)) "caption{Resultados de la estimación de la función de costo translog normalizada}" _n
 file write `fh' (char(92)) "label{tab:translog_estimacion}" _n
-file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "textwidth}{@{" (char(92)) "extracolsep{" (char(92)) "fill}}llll}" _n
+file write `fh' (char(92)) "begin{tabular*}{" (char(92)) "columnwidth}{@{" (char(92)) "extracolsep{" (char(92)) "fill}}llll@{}}" _n
 file write `fh' (char(92)) "hline" _n
 file write `fh' (char(92)) "textbf{Parámetro} & " (char(92)) "textbf{Coeficiente} & " (char(92)) "textbf{Parámetro} & " (char(92)) "textbf{Coeficiente} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
@@ -193,9 +193,13 @@ file write `fh' (char(36)) (char(92)) "phi_{z2z6}" (char(36)) " & " (strtrim(str
 file write `fh' (char(36)) (char(92)) "phi_{z4z6}" (char(36)) " & " (strtrim(string(_b[ln_C_norm:ln_z4_norm_ln_z6_norm],"%10.4f"))) (cond(missing(2*ttail(`df',abs(_b[ln_C_norm:ln_z4_norm_ln_z6_norm]/_se[ln_C_norm:ln_z4_norm_ln_z6_norm]))),"",cond(2*ttail(`df',abs(_b[ln_C_norm:ln_z4_norm_ln_z6_norm]/_se[ln_C_norm:ln_z4_norm_ln_z6_norm]))<.01,"***",cond(2*ttail(`df',abs(_b[ln_C_norm:ln_z4_norm_ln_z6_norm]/_se[ln_C_norm:ln_z4_norm_ln_z6_norm]))<.05,"**",cond(2*ttail(`df',abs(_b[ln_C_norm:ln_z4_norm_ln_z6_norm]/_se[ln_C_norm:ln_z4_norm_ln_z6_norm]))<.10,"*",""))))) " (" (strtrim(string(_se[ln_C_norm:ln_z4_norm_ln_z6_norm],"%10.4f"))) ")" " & " (char(36)) (char(92)) "phi_{z5z6}" (char(36)) " & " (strtrim(string(_b[ln_C_norm:ln_z5_norm_ln_z6_norm],"%10.4f"))) (cond(missing(2*ttail(`df',abs(_b[ln_C_norm:ln_z5_norm_ln_z6_norm]/_se[ln_C_norm:ln_z5_norm_ln_z6_norm]))),"",cond(2*ttail(`df',abs(_b[ln_C_norm:ln_z5_norm_ln_z6_norm]/_se[ln_C_norm:ln_z5_norm_ln_z6_norm]))<.01,"***",cond(2*ttail(`df',abs(_b[ln_C_norm:ln_z5_norm_ln_z6_norm]/_se[ln_C_norm:ln_z5_norm_ln_z6_norm]))<.05,"**",cond(2*ttail(`df',abs(_b[ln_C_norm:ln_z5_norm_ln_z6_norm]/_se[ln_C_norm:ln_z5_norm_ln_z6_norm]))<.10,"*",""))))) " (" (strtrim(string(_se[ln_C_norm:ln_z5_norm_ln_z6_norm],"%10.4f"))) ")" " " (char(92)) (char(92)) _n
 file write `fh' "Observaciones & " (strtrim(string(`nobs',"%10.0f"))) " & & " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "hline" _n
-file write `fh' (char(92)) "multicolumn{4}{p{0.92" (char(92)) "linewidth}}{" (char(92)) "footnotesize Nota: errores estándar entre paréntesis. *, ** y *** indican significancia estadística al 10" (char(92)) "%, 5" (char(92)) "% y 1" (char(92)) "%, respectivamente. Prueba de Breusch--Pagan: " (char(36)) (char(92)) "chi^2(" (strtrim(string(`dbp',"%8.0f"))) ") = " (strtrim(string(`bp',"%12.3f"))) (char(36)) ", " (char(36)) "p" (cond(`pbp'<.001,char(60),"=")) " " (cond(`pbp'<.001,"0.001",strtrim(string(`pbp',"%7.3f")))) (char(36)) ".} " (char(92)) (char(92)) _n
 file write `fh' (char(92)) "end{tabular*}" _n
-file write `fh' (char(92)) "end{table*}" _n
+file write `fh' (char(92)) "vspace{1mm}" _n
+file write `fh' (char(92)) "begin{minipage}{" (char(92)) "columnwidth}" _n
+file write `fh' (char(92)) "raggedright" _n
+file write `fh' "{" (char(92)) "footnotesize Nota: errores estándar entre paréntesis. *, ** y *** indican significancia estadística al 10" (char(92)) "%, 5" (char(92)) "% y 1" (char(92)) "%, respectivamente. Prueba de Breusch--Pagan: " (char(36)) (char(92)) "chi^2(" (strtrim(string(`dbp',"%8.0f"))) ") = " (strtrim(string(`bp',"%12.3f"))) (char(36)) ", " (char(36)) "p" (cond(`pbp'<.001,char(60),"=")) " " (cond(`pbp'<.001,"0.001",strtrim(string(`pbp',"%7.3f")))) (char(36)) "." (char(92)) "par}" _n
+file write `fh' (char(92)) "end{minipage}" _n
+file write `fh' (char(92)) "end{table}" _n
 file close `fh'
 
 * 3-4. Exportar las matrices de elasticidades calculadas en la estimación
