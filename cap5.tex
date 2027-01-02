@@ -11,19 +11,17 @@ La forma funcional general de la función de costos translog con un solo product
 \begin{equation}
 \begin{aligned}
 \ln C ={}& \alpha_0 + \beta_y \ln y
-+ \sum_{m=1}^{M} \gamma_m \ln w_m\\
-&+ \sum_{l=1}^{L} \phi_l \ln z_l
++ \sum_{m=1}^{M}\gamma_m\ln w_m\\
+&+ \sum_{l=1}^{L}\phi_l\ln z_l
 + \frac{1}{2}\beta_{yy}(\ln y)^2\\
-&+ \frac{1}{2}\sum_{i=1}^{M}\sum_{j=1}^{M}
-  \gamma_{ij}\ln w_i\ln w_j\\
-&+ \frac{1}{2}\sum_{l=1}^{L}\sum_{k=1}^{L}
-  \phi_{lk}\ln z_l\ln z_k\\
+&+ \frac{1}{2}\sum_{i,j=1}^{M}\gamma_{ij}\ln w_i\ln w_j
++ \frac{1}{2}\sum_{l,k=1}^{L}\phi_{lk}\ln z_l\ln z_k\\
 &+ \sum_{m=1}^{M}\gamma_{ym}\ln y\ln w_m
 + \sum_{l=1}^{L}\phi_{yl}\ln y\ln z_l\\
-&+ \sum_{m=1}^{M}\sum_{l=1}^{L}\eta_{ml}\ln w_m\ln z_l\\
-&+ \delta_t t + \frac{1}{2}\delta_{tt}t^2
-+ \lambda_{yt}(\ln y)t\\
-&+ \sum_{m=1}^{M}\varphi_{p_mt}(\ln w_m)t\\
+&+ \sum_{m=1}^{M}\sum_{l=1}^{L}\eta_{ml}\ln w_m\ln z_l
++ \delta_t t + \frac{1}{2}\delta_{tt}t^2\\
+&+ \lambda_{yt}(\ln y)t
++ \sum_{m=1}^{M}\varphi_{p_mt}(\ln w_m)t\\
 &+ \sum_{l=1}^{L}\psi_{z_lt}(\ln z_l)t
 + \sum_{r=1}^{R}\kappa_r D_r.
 \end{aligned}
@@ -36,11 +34,12 @@ Para que la función de costos sea homogénea de grado uno en los precios de los
 
 \begin{equation}
 \begin{aligned}
-\sum_{m=1}^{M}\gamma_m &= 1, &
-\sum_{j=1}^{M}\gamma_{ij} &= 0,\\
-\sum_{m=1}^{M}\gamma_{ym} &= 0, &
-\sum_{m=1}^{M}\eta_{ml} &= 0,\\
-\sum_{m=1}^{M}\varphi_{p_mt} &= 0. &&
+\sum_{m=1}^{M}\gamma_m &= 1,\\
+\sum_{j=1}^{M}\gamma_{ij}
+= \sum_{m=1}^{M}\gamma_{ym}
+&= \sum_{m=1}^{M}\eta_{ml}
+= \sum_{m=1}^{M}\varphi_{p_mt}
+= 0.
 \end{aligned}
 \label{eq:homogeneidad_costos}
 \end{equation}
@@ -52,21 +51,18 @@ Una forma de imponer las restricciones de homogeneidad consiste en normalizar el
 \begin{equation}
 \begin{aligned}
 \ln\left(\frac{C}{w_o}\right) ={}&
-  \alpha_0 + \beta_y\ln y\\
-&+ \sum_{m=1}^{M-1}\gamma_m\ln p_m
-+ \sum_{l=1}^{L}\phi_l\ln z_l\\
-&+ \frac{1}{2}\beta_{yy}(\ln y)^2\\
-&+ \frac{1}{2}\sum_{i=1}^{M-1}\sum_{j=1}^{M-1}
-  \gamma_{ij}\ln p_i\ln p_j\\
-&+ \frac{1}{2}\sum_{l=1}^{L}\sum_{k=1}^{L}
-  \phi_{lk}\ln z_l\ln z_k\\
-&+ \sum_{m=1}^{M-1}\gamma_{ym}\ln y\ln p_m\\
-&+ \sum_{l=1}^{L}\phi_{yl}\ln y\ln z_l\\
-&+ \sum_{m=1}^{M-1}\sum_{l=1}^{L}
-  \eta_{ml}\ln p_m\ln z_l\\
-&+ \delta_t t + \frac{1}{2}\delta_{tt}t^2
-+ \lambda_{yt}(\ln y)t\\
-&+ \sum_{m=1}^{M-1}\varphi_{p_mt}(\ln p_m)t\\
+  \alpha_0 + \beta_y\ln y
++ \sum_{m=1}^{M-1}\gamma_m\ln p_m\\
+&+ \sum_{l=1}^{L}\phi_l\ln z_l
++ \frac{1}{2}\beta_{yy}(\ln y)^2\\
+&+ \frac{1}{2}\sum_{i,j=1}^{M-1}\gamma_{ij}\ln p_i\ln p_j
++ \frac{1}{2}\sum_{l,k=1}^{L}\phi_{lk}\ln z_l\ln z_k\\
+&+ \sum_{m=1}^{M-1}\gamma_{ym}\ln y\ln p_m
++ \sum_{l=1}^{L}\phi_{yl}\ln y\ln z_l\\
+&+ \sum_{m=1}^{M-1}\sum_{l=1}^{L}\eta_{ml}\ln p_m\ln z_l
++ \delta_t t + \frac{1}{2}\delta_{tt}t^2\\
+&+ \lambda_{yt}(\ln y)t
++ \sum_{m=1}^{M-1}\varphi_{p_mt}(\ln p_m)t\\
 &+ \sum_{l=1}^{2}\psi_{z_lt}(\ln z_l)t
 + \sum_{r=1}^{R}\kappa_r D_r.
 \end{aligned}
@@ -128,11 +124,12 @@ A partir de la ecuación~\eqref{eq:normalized_cost}, las elasticidades de costos
 
 \begin{equation}
 \begin{aligned}
-\epsilon_y={}&\beta_y+\beta_{yy}\ln y
-+\sum_{m=1}^{M-1}\gamma_{ym}\ln p_m\\
-&+\sum_{l=1}^{L}\phi_{yl}\ln z_l+\lambda_{yt} t,\\
-\epsilon_{z_j}={}&\phi_j+\sum_{l=1}^{L}\phi_{jl}\ln z_l+\phi_{yj}\ln y\\
-&+\sum_{m=1}^{M-1}\eta_{mj}\ln p_m+\psi_{z_jt} t,\quad j=1,2 .
+\epsilon_y &= \beta_y+\beta_{yy}\ln y+\lambda_{yt}t\\
+&\quad+\sum_{m=1}^{M-1}\gamma_{ym}\ln p_m
++\sum_{l=1}^{L}\phi_{yl}\ln z_l,\\
+\epsilon_{z_j} &= \phi_j+\phi_{yj}\ln y+\psi_{z_jt}t\\
+&\quad+\sum_{m=1}^{M-1}\eta_{mj}\ln p_m
++\sum_{l=1}^{L}\phi_{jl}\ln z_l,\quad j=1,2.
 \end{aligned}
 \end{equation}
 
